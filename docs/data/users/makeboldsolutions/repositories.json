@@ -4,7 +4,7 @@
     "total_repositories": 15,
     "total_stars": 10,
     "total_forks": 5,
-    "total_commits": 1471,
+    "total_commits": 1458,
     "activity_calendar": {
       "2026-09-26": 32,
       "2026-09-27": 13,
@@ -38,7 +38,6 @@
       "2026-08-28": 9,
       "2026-08-30": 2,
       "2026-11-13": 1,
-      "2025-12-02": 7,
       "2025-12-14": 8,
       "2026-01-04": 10,
       "2026-01-30": 8,
@@ -121,10 +120,8 @@
       "2026-11-15": 15,
       "2026-11-16": 25,
       "2026-11-18": 3,
-      "2026-11-21": 14,
-      "2025-12-03": 1,
-      "2025-12-04": 5,
-      "2025-12-06": 2,
+      "2026-11-21": 15,
+      "2026-11-22": 1,
       "2025-12-07": 1,
       "2025-12-15": 1,
       "2025-12-18": 1,
@@ -193,12 +190,6 @@
     },
     "weekly_activity": [
       {
-        "week": "2025-W47",
-        "label": "Nov 17",
-        "commits": 0,
-        "active_repos": 0
-      },
-      {
         "week": "2025-W48",
         "label": "Nov 24",
         "commits": 0,
@@ -207,8 +198,8 @@
       {
         "week": "2025-W49",
         "label": "Dec 1",
-        "commits": 16,
-        "active_repos": 5
+        "commits": 1,
+        "active_repos": 1
       },
       {
         "week": "2025-W50",
@@ -507,8 +498,14 @@
       {
         "week": "2026-W47",
         "label": "Nov 16",
-        "commits": 42,
-        "active_repos": 3
+        "commits": 44,
+        "active_repos": 4
+      },
+      {
+        "week": "2026-W48",
+        "label": "Nov 23",
+        "commits": 0,
+        "active_repos": 0
       }
     ]
   },
@@ -520,7 +517,7 @@
         "text": "> Automated GitHub profile statistics generator with beautiful SVG visualizations and AI-powered repository analysis Built with Python. Actively maintained with regular updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.729092",
+        "generated_at": "2026-11-29T05:21:48.385267",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -538,34 +535,34 @@
       "languages": {},
       "created_at": "2025-12-28T17:01:51+00:00",
       "updated_at": "2026-11-08T04:09:11+00:00",
-      "pushed_at": "2026-11-22T03:14:01+00:00",
-      "total_commits": 360,
-      "recent_commits_90d": 72,
+      "pushed_at": "2026-11-22T05:21:14+00:00",
+      "total_commits": 362,
+      "recent_commits_90d": 74,
       "first_commit_date": "2025-12-28T17:01:51+00:00",
-      "last_commit_date": "2026-11-21T00:00:00+00:00",
+      "last_commit_date": "2026-11-22T00:00:00+00:00",
       "commit_history": {
         "repository_name": "github-stats-spark",
-        "total_commits": 360,
-        "recent_90d": 72,
-        "recent_180d": 86,
-        "recent_365d": 360,
-        "last_commit_date": "2026-11-21T00:00:00+00:00",
+        "total_commits": 362,
+        "recent_90d": 74,
+        "recent_180d": 87,
+        "recent_365d": 362,
+        "last_commit_date": "2026-11-22T00:00:00+00:00",
         "patterns": [
           "highly_active",
           "recently_updated",
           "accelerating"
         ],
-        "commit_frequency": 24.0,
+        "commit_frequency": 24.67,
         "consistency_score": 0,
-        "activity_rate": 0.8,
-        "days_since_last_commit": 1,
+        "activity_rate": 0.822,
+        "days_since_last_commit": 7,
         "first_commit_date": "2025-12-28T17:01:51+00:00"
       },
       "commit_metrics": null,
       "avg_commit_size": null,
       "largest_commit": null,
       "smallest_commit": null,
-      "commit_velocity": 24.0,
+      "commit_velocity": 24.67,
       "tech_stack": {
         "repository_name": "github-stats-spark",
         "languages": {},
@@ -658,7 +655,7 @@
           {
             "name": "anthropic",
             "current_version": "0.101.0",
-            "latest_version": "2.12.0",
+            "latest_version": "2.14.0",
             "ecosystem": "pypi",
             "versions_behind": 2,
             "is_outdated": true,
@@ -686,7 +683,7 @@
           {
             "name": "packaging",
             "current_version": "25.0",
-            "latest_version": "26.3",
+            "latest_version": "26.4",
             "ecosystem": "pypi",
             "versions_behind": 1,
             "is_outdated": true,
@@ -756,7 +753,7 @@
           {
             "name": "uvicorn",
             "current_version": "0.30.0",
-            "latest_version": "0.54.0",
+            "latest_version": "0.55.0",
             "ecosystem": "pypi",
             "versions_behind": 0,
             "is_outdated": true,
@@ -816,12 +813,12 @@
       "has_tests": true,
       "has_docs": true,
       "language_count": 7,
-      "size_kb": 33827,
+      "size_kb": 34132,
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 328,
-      "days_since_last_push": 0,
+      "age_days": 335,
+      "days_since_last_push": 7,
       "ai_summary": null,
       "attention_score": 7.3,
       "attention_metrics": {
@@ -856,8 +853,8 @@
           },
           "staleness": {
             "score": 0.0,
-            "days_since_last_push": 0,
-            "recent_commits_90d": 72,
+            "days_since_last_push": 7,
+            "recent_commits_90d": 74,
             "open_issues": 0
           },
           "dependencies": {
@@ -873,7 +870,7 @@
         }
       },
       "rank": 1,
-      "composite_score": 89.52,
+      "composite_score": 89.55,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -965,7 +962,7 @@
         "text": "*A Make Bold Spark Game* \u2014 created by [Make Bold Solutions](https://makeboldspark.com) Built with GDScript. Actively maintained with regular updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.729285",
+        "generated_at": "2026-11-29T05:21:48.385418",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -1003,7 +1000,7 @@
         "commit_frequency": 69.67,
         "consistency_score": 0,
         "activity_rate": 2.322,
-        "days_since_last_commit": 12,
+        "days_since_last_commit": 19,
         "first_commit_date": "2026-09-28T15:25:46+00:00"
       },
       "commit_metrics": null,
@@ -1022,12 +1019,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 54,
-      "days_since_last_push": 11,
+      "age_days": 61,
+      "days_since_last_push": 18,
       "ai_summary": null,
-      "attention_score": 3.5,
+      "attention_score": 6.5,
       "attention_metrics": {
-        "score": 3.5,
+        "score": 6.5,
         "tier": "healthy",
         "needs_attention": false,
         "reasons": [],
@@ -1055,8 +1052,8 @@
             }
           },
           "staleness": {
-            "score": 0.0,
-            "days_since_last_push": 11,
+            "score": 12.0,
+            "days_since_last_push": 18,
             "recent_commits_90d": 209,
             "open_issues": 0
           },
@@ -1073,7 +1070,7 @@
         }
       },
       "rank": 2,
-      "composite_score": 88.21,
+      "composite_score": 88.23,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -1144,8 +1141,8 @@
           "availability": "available",
           "reason": "none",
           "recent_runs": 20,
-          "success_count": 3,
-          "failure_count": 5,
+          "success_count": 0,
+          "failure_count": 1,
           "last_run_status": "completed",
           "last_run_conclusion": "skipped",
           "last_run_age_days": 0
@@ -1165,7 +1162,7 @@
         "text": "**Live Site**: [ui.makeboldspark.com](https://ui.makeboldspark.com) Built with HTML. Actively maintained with regular updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.729421",
+        "generated_at": "2026-11-29T05:21:48.385521",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -1183,7 +1180,7 @@
       "languages": {},
       "created_at": "2019-04-25T18:45:29+00:00",
       "updated_at": "2026-11-05T05:11:58+00:00",
-      "pushed_at": "2026-11-18T14:04:50+00:00",
+      "pushed_at": "2026-11-25T14:05:01+00:00",
       "total_commits": 149,
       "recent_commits_90d": 26,
       "first_commit_date": "2019-04-25T18:45:29+00:00",
@@ -1192,7 +1189,7 @@
         "repository_name": "UISampleSpark",
         "total_commits": 149,
         "recent_90d": 26,
-        "recent_180d": 61,
+        "recent_180d": 58,
         "recent_365d": 149,
         "last_commit_date": "2026-11-04T00:00:00+00:00",
         "patterns": [
@@ -1203,7 +1200,7 @@
         "commit_frequency": 8.67,
         "consistency_score": 0,
         "activity_rate": 0.289,
-        "days_since_last_commit": 18,
+        "days_since_last_commit": 25,
         "first_commit_date": "2019-04-25T18:45:29+00:00"
       },
       "commit_metrics": null,
@@ -1222,12 +1219,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 2767,
+      "age_days": 2774,
       "days_since_last_push": 3,
       "ai_summary": null,
-      "attention_score": 13.6,
+      "attention_score": 14.2,
       "attention_metrics": {
-        "score": 13.6,
+        "score": 14.2,
         "tier": "healthy",
         "needs_attention": false,
         "reasons": [
@@ -1235,13 +1232,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 40.2,
+            "score": 42.6,
             "availability": "available",
             "reason": "none",
             "total_open": 3,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 12
+            "oldest_open_age_days": 19
           },
           "security": {
             "score": 10.0,
@@ -1275,7 +1272,7 @@
         }
       },
       "rank": 3,
-      "composite_score": 59.44,
+      "composite_score": 59.22,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -1283,7 +1280,7 @@
         "total_open": 3,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 12,
+        "oldest_open_age_days": 19,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -1315,7 +1312,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 3,
-          "oldest_open_age_days": 12
+          "oldest_open_age_days": 19
         },
         "issues": {
           "availability": "available",
@@ -1367,7 +1364,7 @@
         "text": "**Live Site**: [makeboldspark.com](https://makeboldspark.com) Built with C#. Actively maintained with regular updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.729528",
+        "generated_at": "2026-11-29T05:21:48.385587",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -1394,17 +1391,17 @@
         "repository_name": "MakeBoldSpark.com",
         "total_commits": 105,
         "recent_90d": 28,
-        "recent_180d": 79,
+        "recent_180d": 74,
         "recent_365d": 105,
         "last_commit_date": "2026-11-15T00:00:00+00:00",
         "patterns": [
           "active",
-          "recently_updated"
+          "current"
         ],
         "commit_frequency": 9.33,
         "consistency_score": 0,
         "activity_rate": 0.311,
-        "days_since_last_commit": 7,
+        "days_since_last_commit": 14,
         "first_commit_date": "2026-05-07T02:16:07+00:00"
       },
       "commit_metrics": null,
@@ -1423,8 +1420,8 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 199,
-      "days_since_last_push": 6,
+      "age_days": 206,
+      "days_since_last_push": 13,
       "ai_summary": null,
       "attention_score": 3.5,
       "attention_metrics": {
@@ -1457,7 +1454,7 @@
           },
           "staleness": {
             "score": 0.0,
-            "days_since_last_push": 6,
+            "days_since_last_push": 13,
             "recent_commits_90d": 28,
             "open_issues": 0
           },
@@ -1474,7 +1471,7 @@
         }
       },
       "rank": 4,
-      "composite_score": 42.46,
+      "composite_score": 37.61,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -1549,7 +1546,7 @@
           "failure_count": 4,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 6
+          "last_run_age_days": 13
         },
         "sources": [
           "rest.pulls.list",
@@ -1566,7 +1563,7 @@
         "text": "[![Version](https://img.shields.io/badge/version-1.0.18-blue.svg)](https://github.com/MakeBoldSolutions/TailwindSpark) [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![React](https://img.shields.io/badge/React-19.1.1-61dafb.svg)](https://reactjs.org/) [![TypeScript](https Built with TypeScript. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.729974",
+        "generated_at": "2026-11-29T05:21:48.385884",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -1584,7 +1581,7 @@
       "languages": {},
       "created_at": "2025-07-29T16:30:33+00:00",
       "updated_at": "2026-10-12T02:51:23+00:00",
-      "pushed_at": "2026-11-16T14:07:30+00:00",
+      "pushed_at": "2026-11-23T14:07:17+00:00",
       "total_commits": 145,
       "recent_commits_90d": 3,
       "first_commit_date": "2025-07-29T16:30:33+00:00",
@@ -1603,7 +1600,7 @@
         "commit_frequency": 1.0,
         "consistency_score": 0,
         "activity_rate": 0.033,
-        "days_since_last_commit": 42,
+        "days_since_last_commit": 49,
         "first_commit_date": "2025-07-29T16:30:33+00:00"
       },
       "commit_metrics": null,
@@ -2005,7 +2002,7 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 480,
+      "age_days": 487,
       "days_since_last_push": 5,
       "ai_summary": null,
       "attention_score": 33.4,
@@ -2025,7 +2022,7 @@
             "total_open": 13,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 33
+            "oldest_open_age_days": 40
           },
           "security": {
             "score": 10.0,
@@ -2059,7 +2056,7 @@
         }
       },
       "rank": 5,
-      "composite_score": 34.36,
+      "composite_score": 34.38,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -2067,7 +2064,7 @@
         "total_open": 13,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 33,
+        "oldest_open_age_days": 40,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -2099,7 +2096,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 13,
-          "oldest_open_age_days": 33
+          "oldest_open_age_days": 40
         },
         "issues": {
           "availability": "available",
@@ -2130,8 +2127,8 @@
           "availability": "available",
           "reason": "none",
           "recent_runs": 20,
-          "success_count": 15,
-          "failure_count": 5,
+          "success_count": 11,
+          "failure_count": 9,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
           "last_run_age_days": 0
@@ -2151,7 +2148,7 @@
         "text": "[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download) [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/) [![Bui Built with PowerShell. Actively maintained with regular updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.790385",
+        "generated_at": "2026-11-29T05:21:48.463697",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -2189,7 +2186,7 @@
         "commit_frequency": 6.67,
         "consistency_score": 0,
         "activity_rate": 0.222,
-        "days_since_last_commit": 20,
+        "days_since_last_commit": 27,
         "first_commit_date": "2025-06-19T21:15:05+00:00"
       },
       "commit_metrics": null,
@@ -2233,7 +2230,7 @@
           {
             "name": "lint-staged",
             "current_version": "17.0.4",
-            "latest_version": "17.6.1",
+            "latest_version": "17.6.3",
             "ecosystem": "npm",
             "versions_behind": 0,
             "is_outdated": true,
@@ -2269,8 +2266,8 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 520,
-      "days_since_last_push": 19,
+      "age_days": 527,
+      "days_since_last_push": 26,
       "ai_summary": null,
       "attention_score": 7.5,
       "attention_metrics": {
@@ -2303,7 +2300,7 @@
           },
           "staleness": {
             "score": 12.0,
-            "days_since_last_push": 19,
+            "days_since_last_push": 26,
             "recent_commits_90d": 20,
             "open_issues": 0
           },
@@ -2320,7 +2317,7 @@
         }
       },
       "rank": 6,
-      "composite_score": 31.0,
+      "composite_score": 31.03,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -2395,7 +2392,7 @@
           "failure_count": 0,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 19
+          "last_run_age_days": 26
         },
         "sources": [
           "rest.pulls.list",
@@ -2412,7 +2409,7 @@
         "text": "[![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0) [![License](https://img.shields.io/github/license/MakeBoldSolutions/RequestSpark)](https://github.com/MakeBoldSolutions/RequestSpark/blob/main/LICENSE) [![GitHub Issues](https://img.shields. Built with C#. Key features: **Postman Collection Integration**: Import and execute existing Postman collections, **Automated Regression Testing**: Run comprehensive API test suites automatically, **Performance Analysis**: Compare response times across multiple API instances. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.790634",
+        "generated_at": "2026-11-29T05:21:48.463859",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -2449,7 +2446,7 @@
         "commit_frequency": 0.0,
         "consistency_score": 0,
         "activity_rate": 0.0,
-        "days_since_last_commit": 87,
+        "days_since_last_commit": 94,
         "first_commit_date": "2021-09-30T13:38:06+00:00"
       },
       "commit_metrics": null,
@@ -2468,12 +2465,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 1878,
-      "days_since_last_push": 79,
+      "age_days": 1885,
+      "days_since_last_push": 86,
       "ai_summary": null,
-      "attention_score": 29.1,
+      "attention_score": 29.7,
       "attention_metrics": {
-        "score": 29.1,
+        "score": 29.7,
         "tier": "watch",
         "needs_attention": true,
         "reasons": [
@@ -2482,13 +2479,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 67.4,
+            "score": 69.8,
             "availability": "available",
             "reason": "none",
             "total_open": 2,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 124
+            "oldest_open_age_days": 131
           },
           "security": {
             "score": 10.0,
@@ -2505,7 +2502,7 @@
           },
           "staleness": {
             "score": 35.0,
-            "days_since_last_push": 79,
+            "days_since_last_push": 86,
             "recent_commits_90d": 0,
             "open_issues": 0
           },
@@ -2530,7 +2527,7 @@
         "total_open": 2,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 124,
+        "oldest_open_age_days": 131,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -2562,7 +2559,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 2,
-          "oldest_open_age_days": 124
+          "oldest_open_age_days": 131
         },
         "issues": {
           "availability": "available",
@@ -2592,12 +2589,12 @@
         "actions": {
           "availability": "available",
           "reason": "none",
-          "recent_runs": 20,
+          "recent_runs": 18,
           "success_count": 15,
-          "failure_count": 5,
+          "failure_count": 3,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 34
+          "last_run_age_days": 41
         },
         "sources": [
           "rest.pulls.list",
@@ -2605,7 +2602,7 @@
           "rest.actions.runs"
         ]
       },
-      "attention_rank": 5
+      "attention_rank": 6
     },
     {
       "name": "ArtSpark",
@@ -2614,7 +2611,7 @@
         "text": "**A comprehensive .NET solution for the Art Institute of Chicago's public API, featuring a complete client library, revolutionary AI chat system with multiple personas, and web applications showcasing modern .NET development practices.** Built with C#. Key features: \u2705 **Complete API Coverage**: All 33 endpoints across 6 categories, \u2705 **Strongly Typed Models**: Comprehensive C# models for all resource types, \u2705 **Async/Await Support**: Modern asynchronous programming patterns. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.790868",
+        "generated_at": "2026-11-29T05:21:48.464017",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -2634,31 +2631,32 @@
       "updated_at": "2026-08-31T02:50:08+00:00",
       "pushed_at": "2026-11-13T23:18:24+00:00",
       "total_commits": 24,
-      "recent_commits_90d": 3,
+      "recent_commits_90d": 1,
       "first_commit_date": "2023-01-30T15:23:30+00:00",
       "last_commit_date": "2026-11-13T00:00:00+00:00",
       "commit_history": {
         "repository_name": "ArtSpark",
         "total_commits": 24,
-        "recent_90d": 3,
+        "recent_90d": 1,
         "recent_180d": 12,
         "recent_365d": 24,
         "last_commit_date": "2026-11-13T00:00:00+00:00",
         "patterns": [
           "maintained",
-          "current"
+          "current",
+          "declining"
         ],
-        "commit_frequency": 1.0,
+        "commit_frequency": 0.33,
         "consistency_score": 0,
-        "activity_rate": 0.033,
-        "days_since_last_commit": 9,
+        "activity_rate": 0.011,
+        "days_since_last_commit": 16,
         "first_commit_date": "2023-01-30T15:23:30+00:00"
       },
       "commit_metrics": null,
       "avg_commit_size": null,
       "largest_commit": null,
       "smallest_commit": null,
-      "commit_velocity": 1.0,
+      "commit_velocity": 0.33,
       "tech_stack": null,
       "has_readme": true,
       "has_license": true,
@@ -2670,12 +2668,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 1391,
-      "days_since_last_push": 8,
+      "age_days": 1398,
+      "days_since_last_push": 15,
       "ai_summary": null,
-      "attention_score": 9.8,
+      "attention_score": 13.4,
       "attention_metrics": {
-        "score": 9.8,
+        "score": 13.4,
         "tier": "healthy",
         "needs_attention": false,
         "reasons": [
@@ -2683,13 +2681,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 25.3,
+            "score": 27.8,
             "availability": "available",
             "reason": "none",
             "total_open": 1,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 38
+            "oldest_open_age_days": 45
           },
           "security": {
             "score": 10.0,
@@ -2705,9 +2703,9 @@
             }
           },
           "staleness": {
-            "score": 0.0,
-            "days_since_last_push": 8,
-            "recent_commits_90d": 3,
+            "score": 12.0,
+            "days_since_last_push": 15,
+            "recent_commits_90d": 1,
             "open_issues": 0
           },
           "dependencies": {
@@ -2723,7 +2721,7 @@
         }
       },
       "rank": 8,
-      "composite_score": 27.55,
+      "composite_score": 27.05,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -2731,7 +2729,7 @@
         "total_open": 1,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 38,
+        "oldest_open_age_days": 45,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -2763,7 +2761,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 1,
-          "oldest_open_age_days": 38
+          "oldest_open_age_days": 45
         },
         "issues": {
           "availability": "available",
@@ -2798,7 +2796,7 @@
           "failure_count": 0,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 34
+          "last_run_age_days": 41
         },
         "sources": [
           "rest.pulls.list",
@@ -2815,7 +2813,7 @@
         "text": "> A compassionate support network platform helping people share updates with their trusted circle during life's challenging moments. Built with PowerShell. Key features: Create and manage journey conversations, Post updates with text and images, Invite trusted supporters via email. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.792067",
+        "generated_at": "2026-11-29T05:21:48.464745",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -2852,7 +2850,7 @@
         "commit_frequency": 1.33,
         "consistency_score": 0,
         "activity_rate": 0.044,
-        "days_since_last_commit": 42,
+        "days_since_last_commit": 49,
         "first_commit_date": "2026-02-01T15:22:40+00:00"
       },
       "commit_metrics": null,
@@ -4262,12 +4260,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 293,
-      "days_since_last_push": 23,
+      "age_days": 300,
+      "days_since_last_push": 30,
       "ai_summary": null,
-      "attention_score": 16.4,
+      "attention_score": 17.0,
       "attention_metrics": {
-        "score": 16.4,
+        "score": 17.0,
         "tier": "healthy",
         "needs_attention": false,
         "reasons": [
@@ -4276,13 +4274,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 20.0,
+            "score": 22.5,
             "availability": "available",
             "reason": "none",
             "total_open": 1,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 23
+            "oldest_open_age_days": 30
           },
           "security": {
             "score": 10.0,
@@ -4299,7 +4297,7 @@
           },
           "staleness": {
             "score": 12.0,
-            "days_since_last_push": 23,
+            "days_since_last_push": 30,
             "recent_commits_90d": 4,
             "open_issues": 0
           },
@@ -4316,7 +4314,7 @@
         }
       },
       "rank": 9,
-      "composite_score": 25.67,
+      "composite_score": 25.7,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -4324,7 +4322,7 @@
         "total_open": 1,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 23,
+        "oldest_open_age_days": 30,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -4356,7 +4354,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 1,
-          "oldest_open_age_days": 23
+          "oldest_open_age_days": 30
         },
         "issues": {
           "availability": "available",
@@ -4391,7 +4389,7 @@
           "failure_count": 0,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 19
+          "last_run_age_days": 26
         },
         "sources": [
           "rest.pulls.list",
@@ -4408,7 +4406,7 @@
         "text": "**BootstrapSpark** demonstrates enterprise-grade React development with React 19, TypeScript, and Vite \u2014 live at [Bootstrap.makeboldspark.com](https://Bootstrap.makeboldspark.com). Built with TypeScript. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.792883",
+        "generated_at": "2026-11-29T05:21:48.465274",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -4427,16 +4425,16 @@
       "created_at": "2024-10-11T23:31:56+00:00",
       "updated_at": "2026-10-12T12:22:12+00:00",
       "pushed_at": "2026-10-12T12:22:08+00:00",
-      "total_commits": 81,
+      "total_commits": 80,
       "recent_commits_90d": 2,
       "first_commit_date": "2024-10-11T23:31:56+00:00",
       "last_commit_date": "2026-10-12T00:00:00+00:00",
       "commit_history": {
         "repository_name": "BootstrapSpark",
-        "total_commits": 81,
+        "total_commits": 80,
         "recent_90d": 2,
         "recent_180d": 13,
-        "recent_365d": 81,
+        "recent_365d": 80,
         "last_commit_date": "2026-10-12T00:00:00+00:00",
         "patterns": [
           "maintained",
@@ -4445,7 +4443,7 @@
         "commit_frequency": 0.67,
         "consistency_score": 0,
         "activity_rate": 0.022,
-        "days_since_last_commit": 41,
+        "days_since_last_commit": 48,
         "first_commit_date": "2024-10-11T23:31:56+00:00"
       },
       "commit_metrics": null,
@@ -5127,8 +5125,8 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 771,
-      "days_since_last_push": 40,
+      "age_days": 778,
+      "days_since_last_push": 47,
       "ai_summary": null,
       "attention_score": 17.1,
       "attention_metrics": {
@@ -5164,7 +5162,7 @@
           },
           "staleness": {
             "score": 35.0,
-            "days_since_last_push": 40,
+            "days_since_last_push": 47,
             "recent_commits_90d": 2,
             "open_issues": 0
           },
@@ -5181,7 +5179,7 @@
         }
       },
       "rank": 10,
-      "composite_score": 23.32,
+      "composite_score": 23.31,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -5256,7 +5254,7 @@
           "failure_count": 11,
           "last_run_status": "completed",
           "last_run_conclusion": "failure",
-          "last_run_age_days": 40
+          "last_run_age_days": 47
         },
         "sources": [
           "rest.pulls.list",
@@ -5273,7 +5271,7 @@
         "text": "> **The strategic travel planner for art lovers.** > Curate, prioritize, and optimize your museum visits across North America. Built with Python. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.793059",
+        "generated_at": "2026-11-29T05:21:48.465395",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -5310,7 +5308,7 @@
         "commit_frequency": 0.0,
         "consistency_score": 0,
         "activity_rate": 0.0,
-        "days_since_last_commit": 87,
+        "days_since_last_commit": 94,
         "first_commit_date": "2026-01-15T13:24:02+00:00"
       },
       "commit_metrics": null,
@@ -5329,12 +5327,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 310,
-      "days_since_last_push": 9,
+      "age_days": 317,
+      "days_since_last_push": 16,
       "ai_summary": null,
-      "attention_score": 28.4,
+      "attention_score": 31.5,
       "attention_metrics": {
-        "score": 28.4,
+        "score": 31.5,
         "tier": "watch",
         "needs_attention": true,
         "reasons": [
@@ -5342,13 +5340,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 99.7,
+            "score": 100.0,
             "availability": "available",
             "reason": "none",
             "total_open": 6,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 79
+            "oldest_open_age_days": 86
           },
           "security": {
             "score": 10.0,
@@ -5364,8 +5362,8 @@
             }
           },
           "staleness": {
-            "score": 0.0,
-            "days_since_last_push": 9,
+            "score": 12.0,
+            "days_since_last_push": 16,
             "recent_commits_90d": 0,
             "open_issues": 0
           },
@@ -5382,7 +5380,7 @@
         }
       },
       "rank": 11,
-      "composite_score": 23.13,
+      "composite_score": 23.16,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -5390,7 +5388,7 @@
         "total_open": 6,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 79,
+        "oldest_open_age_days": 86,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -5422,7 +5420,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 6,
-          "oldest_open_age_days": 79
+          "oldest_open_age_days": 86
         },
         "issues": {
           "availability": "available",
@@ -5457,7 +5455,7 @@
           "failure_count": 0,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 2
+          "last_run_age_days": 9
         },
         "sources": [
           "rest.pulls.list",
@@ -5465,7 +5463,7 @@
           "rest.actions.runs"
         ]
       },
-      "attention_rank": 6
+      "attention_rank": 5
     },
     {
       "name": "InquirySpark",
@@ -5474,7 +5472,7 @@
         "text": "Spark Your Inquiry, Ignite Insights. Built with C#. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.793164",
+        "generated_at": "2026-11-29T05:21:48.465460",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -5493,16 +5491,16 @@
       "created_at": "2023-10-24T13:14:08+00:00",
       "updated_at": "2026-07-15T00:22:09+00:00",
       "pushed_at": "2026-07-24T01:27:28+00:00",
-      "total_commits": 76,
+      "total_commits": 62,
       "recent_commits_90d": 0,
       "first_commit_date": "2023-10-24T13:14:08+00:00",
       "last_commit_date": "2026-07-02T00:00:00+00:00",
       "commit_history": {
         "repository_name": "InquirySpark",
-        "total_commits": 76,
+        "total_commits": 62,
         "recent_90d": 0,
         "recent_180d": 1,
-        "recent_365d": 76,
+        "recent_365d": 62,
         "last_commit_date": "2026-07-02T00:00:00+00:00",
         "patterns": [
           "minimal_activity",
@@ -5511,7 +5509,7 @@
         "commit_frequency": 0.0,
         "consistency_score": 0,
         "activity_rate": 0.0,
-        "days_since_last_commit": 143,
+        "days_since_last_commit": 150,
         "first_commit_date": "2023-10-24T13:14:08+00:00"
       },
       "commit_metrics": null,
@@ -5530,12 +5528,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 1124,
-      "days_since_last_push": 121,
+      "age_days": 1131,
+      "days_since_last_push": 128,
       "ai_summary": null,
-      "attention_score": 39.2,
+      "attention_score": 39.8,
       "attention_metrics": {
-        "score": 39.2,
+        "score": 39.8,
         "tier": "watch",
         "needs_attention": true,
         "reasons": [
@@ -5544,13 +5542,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 77.9,
+            "score": 80.3,
             "availability": "available",
             "reason": "none",
             "total_open": 2,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 154
+            "oldest_open_age_days": 161
           },
           "security": {
             "score": 10.0,
@@ -5567,7 +5565,7 @@
           },
           "staleness": {
             "score": 65.0,
-            "days_since_last_push": 121,
+            "days_since_last_push": 128,
             "recent_commits_90d": 0,
             "open_issues": 0
           },
@@ -5584,7 +5582,7 @@
         }
       },
       "rank": 12,
-      "composite_score": 15.89,
+      "composite_score": 15.51,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -5592,7 +5590,7 @@
         "total_open": 2,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 154,
+        "oldest_open_age_days": 161,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -5624,7 +5622,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 2,
-          "oldest_open_age_days": 154
+          "oldest_open_age_days": 161
         },
         "issues": {
           "availability": "available",
@@ -5659,7 +5657,7 @@
           "failure_count": 3,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 108
+          "last_run_age_days": 115
         },
         "sources": [
           "rest.pulls.list",
@@ -5676,7 +5674,7 @@
         "text": "[![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0) [![Build](https://img.shields.io/github/actions/workflow/status/markhazleton/DataSpark/ci.yml?branch=main)](https://github.com/markhazleton/DataSpark/actions) [![Coverage](https://img.shield Built with HTML. Key features: Discover SQLite database files in a directory., Export all tables or a filtered list to CSV., Generate schema reports (text, JSON, Markdown).. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.793272",
+        "generated_at": "2026-11-29T05:21:48.465553",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -5713,7 +5711,7 @@
         "commit_frequency": 0.0,
         "consistency_score": 0,
         "activity_rate": 0.0,
-        "days_since_last_commit": 143,
+        "days_since_last_commit": 150,
         "first_commit_date": "2017-11-06T16:04:58+00:00"
       },
       "commit_metrics": null,
@@ -5732,12 +5730,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 3302,
-      "days_since_last_push": 124,
+      "age_days": 3309,
+      "days_since_last_push": 131,
       "ai_summary": null,
-      "attention_score": 33.6,
+      "attention_score": 34.2,
       "attention_metrics": {
-        "score": 33.6,
+        "score": 34.2,
         "tier": "watch",
         "needs_attention": true,
         "reasons": [
@@ -5746,13 +5744,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 55.4,
+            "score": 57.8,
             "availability": "available",
             "reason": "none",
             "total_open": 1,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 124
+            "oldest_open_age_days": 131
           },
           "security": {
             "score": 10.0,
@@ -5769,7 +5767,7 @@
           },
           "staleness": {
             "score": 65.0,
-            "days_since_last_push": 124,
+            "days_since_last_push": 131,
             "recent_commits_90d": 0,
             "open_issues": 0
           },
@@ -5794,7 +5792,7 @@
         "total_open": 1,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 124,
+        "oldest_open_age_days": 131,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -5826,7 +5824,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 1,
-          "oldest_open_age_days": 124
+          "oldest_open_age_days": 131
         },
         "issues": {
           "availability": "available",
@@ -5861,7 +5859,7 @@
           "failure_count": 8,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 121
+          "last_run_age_days": 128
         },
         "sources": [
           "rest.pulls.list",
@@ -5878,7 +5876,7 @@
         "text": "The marketing website for Make Bold Solutions \u2014 a fractional CFO firm led by Lesley Hazleton, CPA, based in Wichita, Kansas. Built with HTML. Maintained project with periodic updates.",
         "ai_generated": false,
         "generation_method": "enhanced-template",
-        "generated_at": "2026-11-22T04:51:06.974625",
+        "generated_at": "2026-11-29T05:21:48.628914",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 60
@@ -5915,7 +5913,7 @@
         "commit_frequency": 0.0,
         "consistency_score": 0,
         "activity_rate": 0.0,
-        "days_since_last_commit": 132,
+        "days_since_last_commit": 139,
         "first_commit_date": "2025-12-10T17:14:44+00:00"
       },
       "commit_metrics": null,
@@ -5959,7 +5957,7 @@
           {
             "name": "eslint",
             "current_version": "10.7.0",
-            "latest_version": "10.15.0",
+            "latest_version": "10.16.0",
             "ecosystem": "npm",
             "versions_behind": 0,
             "is_outdated": true,
@@ -6009,8 +6007,8 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 346,
-      "days_since_last_push": 131,
+      "age_days": 353,
+      "days_since_last_push": 138,
       "ai_summary": null,
       "attention_score": 21.2,
       "attention_metrics": {
@@ -6045,7 +6043,7 @@
           },
           "staleness": {
             "score": 65.0,
-            "days_since_last_push": 131,
+            "days_since_last_push": 138,
             "recent_commits_90d": 0,
             "open_issues": 0
           },
@@ -6062,7 +6060,7 @@
         }
       },
       "rank": 14,
-      "composite_score": 14.06,
+      "composite_score": 14.08,
       "pull_request_summary": {
         "availability": "available",
         "reason": "none",
@@ -6137,7 +6135,7 @@
           "failure_count": 1,
           "last_run_status": "completed",
           "last_run_conclusion": "failure",
-          "last_run_age_days": 131
+          "last_run_age_days": 138
         },
         "sources": [
           "rest.pulls.list",
@@ -6154,7 +6152,7 @@
         "text": "An open-source PHP documentation & data exploration platform by Mark Hazleton (WebSpark suite) showcasing hybrid server-side + modern asset pipeline techniques. Written in PHP.",
         "ai_generated": false,
         "generation_method": "basic-template",
-        "generated_at": "2026-11-22T04:51:06.975254",
+        "generated_at": "2026-11-29T05:21:48.629343",
         "model_used": null,
         "tokens_used": 0,
         "confidence_score": 40
@@ -6191,7 +6189,7 @@
         "commit_frequency": 0.0,
         "consistency_score": 0,
         "activity_rate": 0.0,
-        "days_since_last_commit": 143,
+        "days_since_last_commit": 150,
         "first_commit_date": "2023-09-08T16:08:13+00:00"
       },
       "commit_metrics": null,
@@ -6607,12 +6605,12 @@
       "is_fork": false,
       "is_private": false,
       "is_archived": false,
-      "age_days": 1170,
-      "days_since_last_push": 123,
+      "age_days": 1177,
+      "days_since_last_push": 130,
       "ai_summary": null,
-      "attention_score": 38.4,
+      "attention_score": 39.0,
       "attention_metrics": {
-        "score": 38.4,
+        "score": 39.0,
         "tier": "watch",
         "needs_attention": true,
         "reasons": [
@@ -6622,13 +6620,13 @@
         ],
         "components": {
           "pull_requests": {
-            "score": 55.0,
+            "score": 57.5,
             "availability": "available",
             "reason": "none",
             "total_open": 1,
             "draft_count": 0,
             "review_requested_count": 0,
-            "oldest_open_age_days": 123
+            "oldest_open_age_days": 130
           },
           "security": {
             "score": 10.0,
@@ -6645,7 +6643,7 @@
           },
           "staleness": {
             "score": 65.0,
-            "days_since_last_push": 123,
+            "days_since_last_push": 130,
             "recent_commits_90d": 0,
             "open_issues": 0
           },
@@ -6670,7 +6668,7 @@
         "total_open": 1,
         "draft_count": 0,
         "review_requested_count": 0,
-        "oldest_open_age_days": 123,
+        "oldest_open_age_days": 130,
         "source": "rest.pulls.list"
       },
       "security_summary": {
@@ -6702,7 +6700,7 @@
           "availability": "available",
           "reason": "none",
           "total_open": 1,
-          "oldest_open_age_days": 123
+          "oldest_open_age_days": 130
         },
         "issues": {
           "availability": "available",
@@ -6737,7 +6735,7 @@
           "failure_count": 0,
           "last_run_status": "completed",
           "last_run_conclusion": "success",
-          "last_run_age_days": 77
+          "last_run_age_days": 84
         },
         "sources": [
           "rest.pulls.list",
@@ -6749,7 +6747,7 @@
     }
   ],
   "metadata": {
-    "generated_at": "2026-11-22T04:51:06.976124+00:00",
+    "generated_at": "2026-11-29T05:21:48.629937+00:00",
     "schema_version": "2.3.0",
     "generator": "unified_data_generator",
     "schema_features": [

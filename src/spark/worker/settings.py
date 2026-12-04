@@ -72,6 +72,10 @@ class WorkerSettings:
     backup_interval_seconds: int = 24 * 3600  # 0 disables scheduled backups
     backup_keep: int = 14
     security_interval_seconds: int = 6 * 3600  # 0 disables the refresh
+    # GitHub Pages public export; off unless a repository is named.
+    pages_repository: str = ""
+    pages_branch: str = "pages-data"
+    pages_connection: str = ""
 
     def __post_init__(self) -> None:
         if self.db_path is None:
@@ -83,6 +87,10 @@ class WorkerSettings:
         if self.db_path is None:  # pragma: no cover - __post_init__ fills it
             raise SettingsError("db_path is not set")
         return self.db_path
+
+    @property
+    def pages_enabled(self) -> bool:
+        return bool(self.pages_repository)
 
     @property
     def heartbeat_path(self) -> Path:
@@ -129,6 +137,21 @@ class WorkerSettings:
                 env.get("SPARK_SECURITY_INTERVAL"), interval
             ),
         )
+        pages_repository = env.get("SPARK_PAGES_REPOSITORY", "").strip()
+        if pages_repository:
+            if not re.fullmatch(r"[\w.-]+/[\w.-]+", pages_repository):
+                raise SettingsError("SPARK_PAGES_REPOSITORY must look like owner/name")
+            connection = env.get("SPARK_PAGES_CONNECTION", "").strip()
+            if not connection:
+                raise SettingsError(
+                    "SPARK_PAGES_CONNECTION must name the admin connection whose "
+                    "token may push to SPARK_PAGES_REPOSITORY"
+                )
+            settings.pages_repository = pages_repository
+            settings.pages_connection = connection
+            settings.pages_branch = (
+                env.get("SPARK_PAGES_BRANCH", "").strip() or "pages-data"
+            )
         if env.get("SPARK_STAGE_DIR"):
             settings.stage_dir = Path(env["SPARK_STAGE_DIR"])
         return settings

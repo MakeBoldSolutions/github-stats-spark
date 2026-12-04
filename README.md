@@ -64,7 +64,7 @@ Stats Spark is a comprehensive GitHub analytics suite that transforms your GitHu
 - **Performance Optimized**: Lighthouse CI configured targeting <2s First Contentful Paint with 0.9+ performance score
 - **Offline Support**: IndexedDB caching with Dexie for offline access and 7-day retention
 - **Accessibility**: WCAG 2.1 AA compliant with screen reader support and keyboard navigation
-- **GitHub Pages Deployment**: Automatically updates with your latest statistics
+- **GitHub Pages Deployment**: The self-hosted stack publishes every enabled source's public dashboard after each collection
 
 ### Enterprise-Ready
 

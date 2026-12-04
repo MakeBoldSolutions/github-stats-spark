@@ -2,10 +2,12 @@ import PropTypes from "prop-types";
 import { OfflineIndicator } from "@/components/Mobile/OfflineIndicator/OfflineIndicator";
 import CollectionStatus from "@/components/Common/CollectionStatus";
 import ScopeSelector from "@/components/Common/ScopeSelector";
+import SourcePicker from "@/components/Common/SourcePicker";
 
 /**
  * The banner: brand, section navigation, and (self-hosted only) the scope
- * selector every section follows. Navigation lists only visible sections,
+ * selector every section follows; on the public site, the source picker
+ * when more than one source is published. Navigation lists only visible sections,
  * so the public dashboard shows Overview, Insights and Health as before.
  */
 export default function AppHeader({
@@ -16,6 +18,8 @@ export default function AppHeader({
   portfolio,
   scope,
   onScopeChange,
+  publicSources = [],
+  currentSource = "",
   onRetry,
 }) {
   return (
@@ -71,6 +75,9 @@ export default function AppHeader({
       </div>
       <OfflineIndicator onRetry={onRetry} />
       <CollectionStatus />
+      {!portfolio && (
+        <SourcePicker sources={publicSources} current={currentSource} />
+      )}
       {portfolio && (
         <ScopeSelector
           portfolio={portfolio}
@@ -96,5 +103,7 @@ AppHeader.propTypes = {
   portfolio: PropTypes.object,
   scope: PropTypes.object,
   onScopeChange: PropTypes.func,
+  publicSources: PropTypes.array,
+  currentSource: PropTypes.string,
   onRetry: PropTypes.func.isRequired,
 };

@@ -122,6 +122,20 @@ def mark_validated(registry: Registry, connection_id: int) -> None:
         )
 
 
+def token_by_name(registry: Registry, box: SecretBox, name: str) -> str:
+    """The stored token of the connection called ``name`` (the worker only).
+
+    Raises ``SecretError`` when it is missing, expired or unreadable."""
+    row = registry.conn.execute(
+        "SELECT * FROM connection WHERE name = ?", (name,)
+    ).fetchone()
+    if not row or not row["secret_encrypted"]:
+        raise SecretError(f"no connection named {name!r} with a stored token")
+    if is_expired(row["expires_at"]):
+        raise SecretError(f"connection {name!r} expired on {row['expires_at']}")
+    return box.decrypt(row["secret_encrypted"])
+
+
 def resolve_token(
     registry: Registry,
     box: SecretBox,

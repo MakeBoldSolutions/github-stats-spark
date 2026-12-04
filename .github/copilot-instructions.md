@@ -53,8 +53,8 @@ spark config --validate
 ### Deployment Flow
 
 1. Python generates `data/users/{username}/repositories.json` (unified data source)
-2. Frontend builds to `docs/` directory (GitHub Pages serves from here)
-3. GitHub Actions workflow runs weekly, commits generated files
+2. Frontend builds to `docs/` (a build output; not committed)
+3. GitHub Pages: the self-hosted worker pushes an allowlisted public export of every enabled source to the `pages-data` branch, and `publish-pages.yml` builds and deploys it (see `.documentation/guides/github-pages-publishing.md`)
 
 ## Module Architecture
 
@@ -161,9 +161,9 @@ Frontend expects `data/users/{username}/repositories.json` with schema version 2
 
 ### GitHub Actions Workflow
 
-- **Trigger**: Weekly on Sundays 00:00 UTC, manual dispatch, push to main
-- **Secrets required**: `GITHUB_TOKEN` (auto-provided), `ANTHROPIC_API_KEY` (optional)
-- **Artifacts**: Commits generated files (output/, data/, docs/) with `[skip ci]` message
+- **publish-pages.yml**: on the worker's `pages-data-updated` dispatch, manual dispatch, or a dashboard change on main; builds from `main` with the `pages-data` export, checks it with `src/spark/pages/check.py`, deploys with `actions/deploy-pages`
+- **validate.yml**: lint, types, tests and audits on push to main
+- No workflow collects data or commits generated files
 
 ## Common Tasks
 
@@ -220,7 +220,7 @@ spark cache --clear  # Or delete .cache/ directory
 - [config/spark.yml](config/spark.yml) - Central configuration (themes, thresholds, features)
 - [config/themes.yml](config/themes.yml) - Theme definitions (WCAG AA compliance required)
 - [frontend/src/App.jsx](frontend/src/App.jsx) - React app root with routing/state
-- [.github/workflows/generate-stats.yml](.github/workflows/generate-stats.yml) - CI/CD automation
+- [.github/workflows/publish-pages.yml](.github/workflows/publish-pages.yml) - GitHub Pages deployment from the public export
 - [data/users/markhazleton/repositories.json](data/users/markhazleton/repositories.json) - Unified data contract between backend/frontend
 - [.documentation/memory/constitution.md](.documentation/memory/constitution.md) - Project constitution (NON-NEGOTIABLE rules)
 

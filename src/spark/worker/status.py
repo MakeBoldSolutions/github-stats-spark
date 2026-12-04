@@ -71,6 +71,7 @@ class StatusStore:
             "last_attempt",
             "backup",
             "security",
+            "pages",
         ):
             if key in previous:
                 self.state[key] = previous[key]
@@ -132,6 +133,23 @@ class StatusStore:
             "repositories_read": read,
             "open_alerts": open_alerts,
             "reason": sanitize(reason),
+        }
+        self._save()
+
+    def record_pages(self, *, at: datetime, record: Dict[str, Any]) -> None:
+        """Publish the latest GitHub Pages export (counts, commit, reason)."""
+        previous = self.state.get("pages") or {}
+        succeeded = record.get("outcome") in ("published", "unchanged")
+        self.state["pages"] = {
+            "outcome": record.get("outcome"),
+            "last_attempt_at": iso(at),
+            "last_success_at": (
+                iso(at) if succeeded else previous.get("last_success_at")
+            ),
+            "sources": record.get("sources", 0),
+            "repositories": record.get("repositories", 0),
+            "commit": record.get("commit") if succeeded else previous.get("commit"),
+            "reason": sanitize(record.get("reason", "")),
         }
         self._save()
 

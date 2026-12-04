@@ -523,3 +523,38 @@ def test_build_command_scopes_a_repository_run():
     )
     assert command[-4:] == ["--slug", "acme--widget", "--repository", "Widget"]
     assert "--slug" not in build_command("acme", Path("c.yml"), [])
+
+
+def test_a_successful_run_publishes_pages_when_configured(
+    settings, monkeypatch, needs_symlinks
+):
+    calls = []
+
+    def fake_publish(worker_settings, box, at, log):
+        calls.append(at)
+        return {"outcome": "published", "sources": 1, "repositories": 1, "commit": "c1"}
+
+    monkeypatch.setattr("spark.worker.loop.publish_pages", fake_publish)
+    _make(settings, _good_runner()).publish_pages()
+    assert calls == []  # off unless a repository is configured
+
+    settings.pages_repository, settings.pages_connection = "acme/site", "pages"
+    outcome = _make(settings, _good_runner()).run_once()
+    status = json.loads(settings.status_path.read_text())
+    assert outcome == "success", status["last_attempt"]["reason"]
+    assert calls and status["pages"]["outcome"] == "published"
+    assert status["pages"]["commit"] == "c1"
+
+
+def test_a_failed_run_does_not_publish_pages(settings, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        "spark.worker.loop.publish_pages", lambda *a, **k: calls.append(1) or {}
+    )
+    settings.pages_repository, settings.pages_connection = "acme/site", "pages"
+
+    def failing(command, cwd, env, timeout_seconds, stop_event, tick):
+        return RunResult(exit_code=1)
+
+    assert _make(settings, failing).run_once() == "failed"
+    assert calls == []

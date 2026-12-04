@@ -4,6 +4,8 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import useRepositoryData from "@/hooks/useRepositoryData";
 import { sameRepo, useDashboardShell } from "@/hooks/useDashboardShell";
 import usePortfolio from "@/hooks/usePortfolio";
+import usePublicSources from "@/hooks/usePublicSources";
+import { getSelectedUser } from "@/services/dataService";
 import useScope from "@/hooks/useScope";
 import useAdminAvailable from "@/hooks/useAdminAvailable";
 import useDependabot from "@/hooks/useDependabot";
@@ -54,7 +56,8 @@ const RepositoryDetail = lazy(
 /**
  * GitHub Stats Spark Dashboard - Root App Component
  *
- * Public (GitHub Pages): one profile, Overview, Insights and Health.
+ * Public (GitHub Pages): one source at a time (?user=<slug>, chosen from
+ * data/sources.json), Overview, Insights and Health.
  * Self-hosted (a portfolio.json exists): a scope selector that every
  * section follows, alert counts from the stored Dependabot alerts, and the
  * Security and Admin sections when their data is available.
@@ -65,6 +68,7 @@ function App() {
   const { loading: portfolioLoading, portfolio } = usePortfolio();
   const [scope, setScope] = useScope();
   const selfHosted = Boolean(portfolio);
+  const publicSources = usePublicSources(!portfolioLoading && !selfHosted);
   const {
     data: collected,
     loading: dataLoading,
@@ -186,6 +190,8 @@ function App() {
             portfolio={portfolio}
             scope={scope}
             onScopeChange={setScope}
+            publicSources={publicSources}
+            currentSource={selfHosted ? "" : getSelectedUser()}
             onRetry={() => refetch({ cacheBust: false })}
           />
 

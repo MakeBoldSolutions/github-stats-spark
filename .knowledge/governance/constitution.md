@@ -64,7 +64,8 @@ Repository build outputs and coverage artifacts are **not source code** and MUST
 
 The platform MAY run as a private, self-hosted deployment (for example Docker on a trusted LAN)
 under the terms below. Self-hosted mode MUST be explicit and opt-in; the CLI, GitHub Actions, and
-GitHub Pages path is unchanged and remains bound by Principles II and IV.
+GitHub Pages path remains bound by Principles II and IV, and Pages content MAY come from the
+public export defined below.
 
 - **Private and client data.** Private repositories, security findings, and client-identifying
   data MAY be stored and shown only to the authenticated administrator. Each source or
@@ -82,6 +83,13 @@ GitHub Pages path is unchanged and remains bound by Principles II and IV.
   metadata remains change-driven under Principle IV.
 - **Scope.** The deployment is for a single trusted administrator. Exposing it to the public
   internet, or adding other users, requires a further amendment.
+- **Public export.** A self-hosted deployment MAY publish a public export to GitHub Pages. The
+  export MUST be built from an allowlist of fields safe to publish, MUST contain only public
+  repositories, and MUST NOT contain security findings, client-identifying data, or anything else
+  the allowlist does not name; an export that fails this check MUST NOT be published, and a test
+  MUST enforce it. The publishing credential is a third-party secret under the Secrets rule and
+  MUST be limited to the target repository. Publishing is outbound only and does not expose the
+  deployment to the public internet.
 
 ---
 
@@ -138,7 +146,7 @@ GitHub Pages path is unchanged and remains bound by Principles II and IV.
 
 - Primary user-facing documentation lives in `/.documentation`
 - Approved metadata/framework exceptions are limited to the root `README.md`, `frontend/README.md`, `frontend/public/README.md`, `docs/README.md`, and `output/README.md`
-- `/docs` is the GitHub Pages publishing source tree (built site artifacts), not the project documentation corpus; governance and harvest workflows MUST treat it as deployment/source output, not as archival documentation content
+- `/docs` is a deployment output, not the project documentation corpus; governance and harvest workflows MUST treat it as deployment/source output, not as archival documentation content. Since v1.3.0 GitHub Pages is deployed by a workflow from the self-hosted public export, not from a committed `/docs` tree
 - Generated outputs go to `output/` and `data/`
 - Examples use canonical demo account: `MakeBoldSolutions`
 - Canonical repository reference is `https://github.com/MakeBoldSolutions/github-stats-spark` — no `github.com/markhazleton/*` references
@@ -168,6 +176,19 @@ Before merging code, ask:
 ---
 
 <!-- SYNC IMPACT REPORT
+Version change: 1.2.0 → 1.3.0 (MINOR: self-hosted mode may feed GitHub Pages through a public,
+allowlisted export; the privacy rules are unchanged)
+Applied amendments: approved by the developer 2026-12-04 (ps-024 public multi-source Pages)
+Modified principles:
+  - VII Self-Hosted Mode: added the Public export rule; the Pages path wording no longer says
+    "unchanged"
+Modified sections: Documentation Standards (/docs no longer the Pages source)
+Removed sections: none
+Templates requiring updates: none (no template references Principle VII or /docs as Pages source) ✅
+Follow-up TODOs: none
+-->
+
+<!-- PREVIOUS SYNC IMPACT REPORT
 Version change: 1.1.1 → 1.2.0 (MINOR: new principle and materially expanded guidance; the
 public CLI/Pages path is unchanged, so no backward-incompatible redefinition)
 Applied amendments: self-hosted mode, approved by the developer in the roadmap review
@@ -191,4 +212,4 @@ Follow-up TODOs:
   - Open decision for ps-005: LAN HTTP vs internal TLS; whether private names appear in notifications
 -->
 
-*Last Amended: 2026-11-16 (v1.2.0 — scoped self-hosted mode)*
+*Last Amended: 2026-12-04 (v1.3.0 — self-hosted public export to Pages)*

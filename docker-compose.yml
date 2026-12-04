@@ -88,6 +88,12 @@ services:
       SPARK_BACKUP_KEEP: ${SPARK_BACKUP_KEEP:-14}
       # Dependabot alert refresh, on its own timer ("off" disables it).
       SPARK_SECURITY_INTERVAL: ${SPARK_SECURITY_INTERVAL:-6h}
+      # Public export to GitHub Pages after each successful collection; off
+      # unless a repository is named. The token comes from the admin
+      # connection named here (fine-grained, Contents: write on that repo only).
+      SPARK_PAGES_REPOSITORY: ${SPARK_PAGES_REPOSITORY:-}
+      SPARK_PAGES_CONNECTION: ${SPARK_PAGES_CONNECTION:-}
+      SPARK_PAGES_BRANCH: ${SPARK_PAGES_BRANCH:-pages-data}
     volumes:
       - spark-data:/app/data
       - spark-backups:/app/backups

@@ -25,6 +25,7 @@ from spark.registry.connections import resolve_token
 from spark.registry.secrets import SecretBox, SecretError, load_key
 from spark.registry.discovery import run_discovery
 from spark.registry.export import write_portfolio
+from spark.pages.publisher import publish_pages
 from spark.worker import publish
 from spark.worker import security as security_refresh
 from spark.worker.rate_limit import fetch_rate_limit
@@ -184,7 +185,17 @@ class CollectionWorker:
             rate_limit=self.rate_limit_fn(token) if token else None,
         )
         self.log(f"Collection {outcome}: {reason or 'ok'}")
+        if outcome in ("success", "partial"):
+            self.publish_pages()
         return outcome
+
+    def publish_pages(self) -> None:
+        """Publish the public export to GitHub Pages when it is configured."""
+        if not self.settings.pages_enabled:
+            return
+        at = self.now()
+        record = publish_pages(self.settings, self.secret_box, at, log=self.log)
+        self.status.record_pages(at=at, record=record)
 
     def _refresh_registry(self, token: str, stage):
         """Discover sources and write portfolio.json into the stage.

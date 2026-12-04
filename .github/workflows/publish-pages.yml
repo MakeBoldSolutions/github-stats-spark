@@ -1,0 +1,92 @@
+# Publish GitHub Pages from the self-hosted public export.
+#
+# The home-server worker collects every enabled source, builds an allowlisted
+# public export (no alerts, client data or private repositories), pushes it to
+# the `pages-data` branch, and sends a `pages-data-updated` dispatch. This
+# workflow builds the dashboard from `main` with that data, checks the built
+# site again, and deploys it. A push to main that changes the dashboard also
+# redeploys it with the latest export.
+
+name: Publish GitHub Pages
+
+on:
+  repository_dispatch:
+    types: [pages-data-updated]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "src/spark/pages/check.py"
+      - ".github/workflows/publish-pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout dashboard source (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout public export (pages-data)
+        uses: actions/checkout@v4
+        with:
+          ref: pages-data
+          path: _export
+
+      - name: Use the export as the site's data
+        run: |
+          test -s _export/data/sources.json || {
+            echo "::error::pages-data has no data/sources.json"; exit 1; }
+          rm -rf data output frontend/public/data
+          cp -r _export/data data
+          if [ -d _export/output ]; then cp -r _export/output output; else mkdir output; fi
+          echo "Sources:"; python3 -c "import json;[print(' -', s['slug'], s['repository_count']) for s in json.load(open('data/sources.json'))['sources']]"
+
+      - name: Check the export before building
+        run: python3 src/spark/pages/check.py _export
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build dashboard
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check the built site
+        run: |
+          test -f docs/index.html && test -d docs/assets || {
+            echo "::error::build produced no site"; exit 1; }
+          python3 src/spark/pages/check.py docs
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

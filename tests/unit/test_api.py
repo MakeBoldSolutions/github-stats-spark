@@ -362,6 +362,14 @@ def test_saving_tokens_needs_an_encryption_key(db_path, fake_world):
     assert response.json()["detail"]["code"] == "no_encryption_key"
 
 
+def test_a_pasted_token_with_surrounding_whitespace_is_accepted(admin):
+    created = admin.post(
+        "/api/connections",
+        json={"name": "pasted", "token": f"  {TOKEN}\n"},
+    )
+    assert created.status_code == 201, created.text
+
+
 def test_source_can_use_a_connection_and_deleting_it_detaches(admin):
     conn = admin.post(
         "/api/connections", json={"name": "acme-pat", "token": TOKEN}

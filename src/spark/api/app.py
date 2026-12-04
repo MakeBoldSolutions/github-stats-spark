@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from github import Auth, Github
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from spark.api import security
 from spark.api.catalog_routes import build_router, http_error
@@ -68,6 +68,13 @@ class ConnectionIn(BaseModel):
     token: str = Field(max_length=300)
     owner: Optional[str] = Field(default=None, max_length=80)
     expires_at: Optional[str] = Field(default=None, max_length=40)
+
+    @field_validator("token")
+    @classmethod
+    def _trim_token(cls, value: str) -> str:
+        # A copied token often carries a space or line break, which GitHub
+        # rejects as "Bad credentials".
+        return value.strip()
 
 
 def create_app(

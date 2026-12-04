@@ -4,8 +4,10 @@ The export is an allowlist projection, not a filtered copy. Only the fields
 named here are written; anything else the collector adds later is dropped
 (and reported) until someone decides it is safe to publish. Security findings
 never leave the server: alert counts are replaced by a "not published" state
-and the attention score is recomputed without them. Private repositories are
-dropped. Client, project, application and classification data live only in
+and the attention score is recomputed without them. Private repositories (and
+any of unknown visibility) are dropped, and so is everything about them: a
+screenshot is copied only when a published repository points to it, so an
+old file left behind by a repository that has since gone private is not. Client, project, application and classification data live only in
 ``portfolio.json`` and the registry, neither of which is read here.
 
 Layout written under ``dest``::
@@ -13,8 +15,7 @@ Layout written under ``dest``::
     data/sources.json
     data/users/<slug>/repositories.json
     output/users/<slug>/*.svg
-    output/users/<slug>/screenshots/*.png|jpg|jpeg|webp
-    output/users/<slug>/reports/*.md
+    output/users/<slug>/screenshots/<file>  (only those a published repository uses)
 """
 
 from __future__ import annotations
@@ -74,6 +75,7 @@ REPOSITORY_FIELDS = frozenset(
         "composite_score",
         "pull_request_summary",
         "screenshot",
+        "screenshot_audit",
     }
 )
 # Fields rebuilt by this module because they carry security findings.
@@ -107,11 +109,8 @@ METADATA_FIELDS = frozenset(
         "attention_formula_version",
     }
 )
-OUTPUT_SUFFIXES = {
-    "": {".svg"},
-    "screenshots": {".png", ".jpg", ".jpeg", ".webp"},
-    "reports": {".md"},
-}
+SVG_SUFFIX = ".svg"
+SCREENSHOT_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 NOT_PUBLISHED = "not_published"
 # The same weights and penalty as the collector (unified_data_generator).
@@ -165,7 +164,9 @@ def build_export(
         _write_json(target, public)
         result.files += 1
         result.files += _copy_output(
-            output_dir / "users" / slug, dest / "output" / "users" / slug
+            output_dir / "users" / slug,
+            dest / "output" / "users" / slug,
+            _screenshots_used(public["repositories"]),
         )
         result.repositories += len(public["repositories"])
         result.dropped_private += private_count
@@ -323,19 +324,38 @@ def _attention(metrics: Any) -> Optional[Dict[str, Any]]:
     }
 
 
-def _copy_output(source: Path, target: Path) -> int:
-    copied = 0
-    for folder, suffixes in OUTPUT_SUFFIXES.items():
-        directory = source / folder if folder else source
-        if not directory.is_dir():
-            continue
-        for path in sorted(directory.iterdir()):
-            if path.is_file() and path.suffix.lower() in suffixes:
-                destination = (target / folder if folder else target) / path.name
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, destination)
-                copied += 1
-    return copied
+def _screenshots_used(repositories: List[Dict[str, Any]]) -> set:
+    """File names of the screenshots the published repositories point to."""
+    names = set()
+    for repo in repositories:
+        shot = repo.get("screenshot")
+        if isinstance(shot, dict) and isinstance(shot.get("path"), str):
+            names.add(shot["path"].replace("\\", "/").rsplit("/", 1)[-1])
+    return names
+
+
+def _copy_output(source: Path, target: Path, screenshots: set) -> int:
+    """The source's SVGs, and only the screenshots in ``screenshots``."""
+    wanted = []
+    if source.is_dir():
+        wanted += [
+            (p, target / p.name)
+            for p in sorted(source.iterdir())
+            if p.is_file() and p.suffix.lower() == SVG_SUFFIX
+        ]
+    shots = source / "screenshots"
+    if shots.is_dir():
+        wanted += [
+            (p, target / "screenshots" / p.name)
+            for p in sorted(shots.iterdir())
+            if p.is_file()
+            and p.suffix.lower() in SCREENSHOT_SUFFIXES
+            and p.name in screenshots
+        ]
+    for path, destination in wanted:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, destination)
+    return len(wanted)
 
 
 def _read_json(path: Path) -> Optional[Dict[str, Any]]:

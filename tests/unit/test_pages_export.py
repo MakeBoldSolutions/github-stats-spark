@@ -65,8 +65,22 @@ def _source(root: Path, slug: str, repos, svgs=("overview.svg",)):
     (out / "screenshots").mkdir(parents=True, exist_ok=True)
     for name in svgs:
         (out / name).write_text("<svg/>")
-    (out / "screenshots" / "site.png").write_bytes(b"\x89PNG")
+    for repo in repos:
+        name = f"{repo['name']}.png"
+        repo["screenshot"] = {"path": f"output/users/{slug}/screenshots/{name}"}
+        (out / "screenshots" / name).write_bytes(b"\x89PNG")
     (out / "notes.txt").write_text("not published")
+    (out / "reports").mkdir(exist_ok=True)
+    (out / "reports" / "screenshot-audit.md").write_text("lists every repo")
+    (folder / "repositories.json").write_text(
+        json.dumps(
+            {
+                "profile": {"username": slug, "total_repositories": len(repos)},
+                "repositories": repos,
+                "metadata": {"generated_at": NOW},
+            }
+        )
+    )
 
 
 def _sources(*slugs):
@@ -87,8 +101,9 @@ def test_export_writes_every_source_and_an_index(tmp_path):
     assert index["sources"][0]["repository_count"] == 2
     assert result.repositories == 3
     assert (dest / "output" / "users" / "acme" / "overview.svg").exists()
-    assert (dest / "output" / "users" / "acme" / "screenshots" / "site.png").exists()
+    assert (dest / "output" / "users" / "acme" / "screenshots" / "a.png").exists()
     assert not (dest / "output" / "users" / "acme" / "notes.txt").exists()
+    assert not (dest / "output" / "users" / "acme" / "reports").exists()
     assert check_tree(dest) == []
 
 
@@ -183,7 +198,9 @@ def test_export_never_reads_portfolio_or_status(tmp_path):
             '{"r": {"security": {"dependabot": {}}}}',
             "must never be published",
         ),
-        ("output/users/acme/report.md", "token ghp_" + "a" * 36, "credential"),
+        ("output/users/acme/report.md", "", "not an allowed output file"),
+        ("output/users/acme/x.svg", "token ghp_" + "a" * 36, "credential"),
+        ("output/users/acme/screenshots/stray.png", "", "no published repository"),
     ],
 )
 def test_check_refuses_what_must_not_be_published(tmp_path, path, content, expected):
@@ -207,3 +224,16 @@ def test_check_accepts_a_built_site(tmp_path):
 
     assert check_tree(tmp_path) == []
     assert check_main([str(tmp_path)]) == 0
+
+
+def test_a_private_repository_takes_its_screenshot_with_it(tmp_path):
+    # A repository that went private keeps its old screenshot on disk.
+    _source(tmp_path, "acme", [_repo("a"), _repo("secret", private=True)])
+    dest = tmp_path / "export"
+
+    build_export(tmp_path / "data", tmp_path / "output", _sources("acme"), dest, NOW)
+
+    shots = dest / "output" / "users" / "acme" / "screenshots"
+    assert sorted(p.name for p in shots.iterdir()) == ["a.png"]
+    assert "secret" not in (dest / "data/users/acme/repositories.json").read_text()
+    assert check_tree(dest) == []

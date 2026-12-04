@@ -21,8 +21,8 @@ send pages-data-updated ───────dispatch──▶   workflow "Publi
 | Published | Never published |
 | --- | --- |
 | Each source's repositories, commit history, languages, dependencies, pull request counts, attention score | Dependabot and code-scanning alerts or counts (shown as "not published"; the attention score is recomputed without them) |
-| The stat SVGs, website screenshots and screenshot reports | Clients, projects, applications and classification domains (`portfolio.json`) |
-| `data/sources.json`, the index the site's source switcher reads | Private repositories, `status.json`, the registry, backups and tokens |
+| The stat SVGs, and the website screenshots of published repositories | Clients, projects, applications and classification domains (`portfolio.json`) |
+| `data/sources.json`, the index the site's source switcher reads | Private repositories and anything about them (a repository of unknown visibility counts as private; a screenshot left behind by one that went private is not copied), `status.json`, the screenshot reports, the registry, backups and tokens |
 
 The export is built from an allowlist in `src/spark/pages/export.py`: a field the collector
 adds later is left out (and logged) until someone adds it there. `src/spark/pages/check.py`

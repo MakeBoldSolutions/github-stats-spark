@@ -15,7 +15,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, List
+from typing import Any, Dict, List, Set
 
 FORBIDDEN_NAMES = {"portfolio.json", "status.json", ".releases", "backups"}
 FORBIDDEN_SUFFIXES = {".db", ".sqlite", ".sqlite3", ".key", ".pem", ".env"}
@@ -36,12 +36,13 @@ FORBIDDEN_KEYS = {
     "secret",
     "password",
 }
-OUTPUT_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".md"}
+OUTPUT_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp"}
 TEXT_SUFFIXES = {".json", ".md", ".svg"}
 TOKEN_PATTERN = re.compile(
     r"(ghp_|gho_|ghu_|ghs_|ghr_|github_pat_)[A-Za-z0-9_]{16,}|sk-ant-[A-Za-z0-9_-]{16,}"
 )
 DATA_FILE = re.compile(r"^users/[a-z0-9][a-z0-9-]*/repositories\.json$")
+SCREENSHOT = re.compile(r"^output/users/([^/]+)/screenshots/([^/]+)$")
 
 
 def check_tree(root: Path) -> List[str]:
@@ -49,6 +50,7 @@ def check_tree(root: Path) -> List[str]:
     problems: List[str] = []
     if not root.is_dir():
         return [f"{root} is not a directory"]
+    used = _screenshots_used(root)
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root).as_posix()
         if path.name in FORBIDDEN_NAMES:
@@ -66,9 +68,32 @@ def check_tree(root: Path) -> List[str]:
         if top == "output" and path.suffix.lower() not in OUTPUT_SUFFIXES:
             problems.append(f"{rel}: not an allowed output file")
             continue
+        shot = SCREENSHOT.match(rel)
+        if shot and shot.group(2) not in used.get(shot.group(1), set()):
+            problems.append(f"{rel}: no published repository uses this screenshot")
+            continue
         if path.suffix.lower() in TEXT_SUFFIXES:
             problems.extend(_check_text(path, rel))
     return problems
+
+
+def _screenshots_used(root: Path) -> Dict[str, Set[str]]:
+    """Screenshot file names each source's published repositories point to."""
+    used: Dict[str, Set[str]] = {}
+    users = root / "data" / "users"
+    if not users.is_dir():
+        return used
+    for data in users.glob("*/repositories.json"):
+        try:
+            payload = json.loads(data.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        names = used.setdefault(data.parent.name, set())
+        for repo in payload.get("repositories") or []:
+            shot = repo.get("screenshot") if isinstance(repo, dict) else None
+            if isinstance(shot, dict) and isinstance(shot.get("path"), str):
+                names.add(shot["path"].replace("\\", "/").rsplit("/", 1)[-1])
+    return used
 
 
 def _check_text(path: Path, rel: str) -> List[str]:

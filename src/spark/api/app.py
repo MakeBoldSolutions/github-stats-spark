@@ -197,7 +197,13 @@ def create_app(
             secure=cookie_secure,
             path="/api",
         )
-        return {"username": body.username, "csrf_token": csrf}
+        # Same shape as GET /api/session: the admin UI keeps this response
+        # as its session, so a missing flag would disable saving tokens.
+        return {
+            "username": body.username,
+            "csrf_token": csrf,
+            "encryption_available": box.available,
+        }
 
     # -- session --------------------------------------------------------------
     @app.get("/api/session")

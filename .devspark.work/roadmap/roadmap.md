@@ -30,7 +30,7 @@ manageable by one person; add dependencies and services only when demonstrated n
 
 ## Current Baseline
 
-Evidence from the repository on `main` (after ps-022 unified operator experience, merge 26fcc91). Rows marked Missing or Partial are
+Evidence from the repository on `main` (after ps-024 public multi-source Pages, merge a58a30f, and its follow-up 45c50c0). Rows marked Missing or Partial are
 the remaining roadmap.
 
 | Area | Status | Evidence |
@@ -47,7 +47,7 @@ the remaining roadmap.
 | React dashboard: attention view, drill-down, filters, export, offline cache | Implemented | `frontend/src/components/*`, `services/dataService.js` |
 | Scope selector (portfolio, client, source, repository, domain filters) | Implemented (ps-022) | `ScopeSelector.jsx`, `useScope.js`, `utils/scope.js`; held in the URL (`?user=` still read); every section follows it; self-hosted only |
 | Repository "fix score" prompt | Implemented, generic | `FixScorePromptSection.jsx`; no DevSpark dependency; per-signal guidance |
-| GitHub Pages publication (public only) and CI | Implemented | `.github/workflows/generate-stats.yml`, `validate.yml` |
+| GitHub Pages publication of every enabled source (public only) and CI | Implemented (ps-024) | worker builds an allowlisted export (`src/spark/pages/`), pushes it to `pages-data`, and `publish-pages.yml` deploys it; `validate.yml`; `generate-stats.yml` and the committed `docs/` retired |
 | Tests (pytest 572, vitest 213, Lighthouse CI config, a11y audit); CI validation green | Implemented | `tests/`, `frontend/tests`, `frontend/scripts` |
 | Docker/Compose, scheduler, long-running worker, status, healthcheck | Implemented (ps-001, 002) | `docker-compose.yml`, `docker/`, `src/spark/worker/`; stack runs under Portainer on 192.168.1.197:8086 |
 | SQLite registry, sources, connections, dedupe, discovery, `portfolio.json` | Implemented (ps-003) | `src/spark/registry/` |
@@ -68,7 +68,8 @@ original conflicts (Principle II forbade private data; Principle IV forbade time
 resolved by the new Principle VII, Self-Hosted Mode, which permits private and client data and
 time-based security and monitoring refresh only in an explicit, authenticated, single-administrator
 deployment. The public CLI and Pages path stays under the original rules. ps-005 implements the data
-boundary that Principle VII requires.
+boundary that Principle VII requires. v1.3.0 (2026-12-04, ps-024) adds the Public export rule: the
+self-hosted deployment may feed Pages through an allowlisted, public-only export that a test enforces.
 
 ## Target Architecture
 
@@ -129,6 +130,7 @@ without a schema rewrite. No tenants, billing, or multi-admin in this roadmap.
 - **Foundation:** container deployment, scheduling, status, persistence, backup (ps-001, 002, 003, 009), delivered.
 - **Portfolio and sources:** registry, domain model, admin API/UI, GitHub connections, discovery, per-source dashboards and switching (ps-003, 004, 021 delivered), classification domains and managed lists (ps-023, delivered), tiering (ps-020, open).
 - **Unified experience:** one scope selector, fixed sections, shared components, cross-links (ps-022, delivered).
+- **Public site:** every enabled source published to GitHub Pages from the server's allowlisted export (ps-024, delivered).
 - **Access and privacy:** admin authentication (ps-004, delivered), private/client data boundary (ps-005, unblocked: constitution v1.2.0 amended 2026-11-16).
 - **GitHub intelligence:** Dependabot detail and lifecycle (ps-006, delivered), alert history, CI/PR/release evidence (ps-007, 010).
 - **Website health:** availability/TLS, Lighthouse lab audits (ps-011, 012).
@@ -170,7 +172,8 @@ without a schema rewrite. No tenants, billing, or multi-admin in this roadmap.
    [ps-018 Client and executive reports](specs/ps-018-client-and-executive-reports.md),
    [ps-019 Optional AI-assisted narrative](specs/ps-019-ai-assisted-narrative.md)
 8. **Operations:** [ps-009 Operational hardening](specs/complete/ps-009-operational-hardening.md)
-9. **Unified experience:** [ps-022 Unified operator experience](specs/complete/ps-022-unified-operator-experience.md)
+9. **Unified experience:** [ps-022 Unified operator experience](specs/complete/ps-022-unified-operator-experience.md),
+   [ps-024 Public multi-source GitHub Pages](specs/complete/ps-024-public-multi-source-pages.md)
 
 ### Sequence and dependencies
 
@@ -186,10 +189,12 @@ ps-004 → ps-021 (delivered: org/repo dashboards and switching; extends ps-003/
 ps-003 → ps-020 (tiering; recovered from archive tag archive/004-portfolio-intelligence; feeds ps-018)
 ps-004 → ps-023 (classification domains) → ps-022 (unified UI; also needs ps-006, ps-021) → ps-011 and later views
 ps-023 → ps-020 (tier overrides come from the Tier domain)
+ps-021, ps-022 → ps-024 (delivered: public Pages for every enabled source, published by the worker)
 ```
 
-Done so far: 001, 002, 003, 004, 006, 009, 021, 022, 023 (021 was added after the original sequence, at the
-developer's request; 022 and 023 were added 2026-11-21 after a UI consistency review). Recommended order
+Done so far: 001, 002, 003, 004, 006, 009, 021, 022, 023, 024 (021 was added after the original sequence, at the
+developer's request; 022 and 023 were added 2026-11-21 after a UI consistency review; 024 was added and
+delivered 2026-12-04 at the developer's request). Recommended order
 for the rest: 011, 007, 010, 005 (before any private or client-owned
 data is stored, which is required before client reporting), 012, 013, 020, 014, 015, 008, 016, 017, 018, 019.
 `order` values in the items reflect this. History starts accumulating at ps-006, because its value
@@ -214,6 +219,9 @@ adds monitoring without waiting on a decision.
 - **The constitution is amended for a scoped self-hosted mode** (v1.2.0, 2026-11-16, Principle VII:
   private/client data, time-based security and monitoring refresh). The public CLI/Pages path stays under
   the existing rules.
+- **The server publishes the public site** (approved 2026-12-04, ps-024; constitution v1.3.0): every enabled
+  source is public with no opt-out; the worker exports, checks and pushes to `pages-data` with a token limited
+  to this repository; Pages deploys from GitHub Actions; alert counts are never published.
 - **ntfy is the notification channel** (ps-008).
 - **Consistency before more views** (approved 2026-11-21): ps-023 then ps-022 come before ps-011. Defaults
   adopted: seeded domains Tier, Type, Lifecycle (single-choice) and Stack (multi-choice), values retired not
@@ -261,6 +269,7 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-006 Dependabot dashboard and lifecycle](specs/complete/ps-006-dependabot-security-dashboard.md) | Security view of every alert (open, dismissed, fixed) with coverage reasons, filters, CSV export, and stored history |
 | [ps-023 Classification domains and managed lists](specs/complete/ps-023-classification-domains.md) | Clients, projects, applications, and domain values chosen from managed lists; Lists and Domains admin tabs; bulk classify; classifications in `portfolio.json` |
 | [ps-022 Unified operator experience](specs/complete/ps-022-unified-operator-experience.md) | One scope selector every section follows; one alert count from the stored alerts; Security and the drawer linked; shared header, filter, table and coverage components; Admin section and mobile More menu |
+| [ps-024 Public multi-source GitHub Pages](specs/complete/ps-024-public-multi-source-pages.md) | All five enabled sources on github-stats.makeboldspark.com with a source switcher, published by the worker after each collection; alerts, client data and private repositories never published |
 
 Smaller changes made outside the roadmap items: a header user picker (later extended by ps-021), a
 follow-up fix so a restarted worker keeps reporting the existing backup, and a generic "fix score"
@@ -273,7 +282,8 @@ Known gaps and notes:
 - ps-009: backups are on the same disk as the data; an off-host copy is the administrator's step
   (a cron example is in the Docker deployment guide).
 - Credentials still to tidy: the initial admin password sits in the stack environment and should be
-  changed and removed; the Portainer and GitHub token files should be rotated.
+  changed and removed; the Portainer token file should be rotated. The collection `GITHUB_TOKEN` was replaced
+  2026-12-04 (the old one was revoked); the local `~/github.token` copy still holds the revoked token.
 - The constitution amendment landed as v1.2.0 (2026-11-16, Principle VII Self-Hosted Mode); ps-005 is unblocked.
 - ps-006: the attention view still scores from `fetcher.py`'s first-page summary rather than the new
   collector (the spec's "extract collection from `fetcher.py`" was not done); since ps-022 the displayed
@@ -293,6 +303,12 @@ Known gaps and notes:
   image was built 2026-11-22 06:20 UTC, after the merge, and the served bundle has the scope selector
   (checked 2026-12-04). Still to confirm on the server: choose a client and a domain filter and check
   Security and Health follow it with the same counts.
+- ps-024: deployed and confirmed 2026-12-04 (worker published 5 sources and 38 repositories; the Publish
+  GitHub Pages workflow deployed on the worker's dispatch; `/data/portfolio.json` and `/data/status.json` 404;
+  no private repositories; alert counts zero and marked not published). Public attention scores exclude the
+  security component, so they are lower than on the server. The `pages` connection's optional owner label reads
+  "makeboldsoltuions" (cosmetic). Follow-up PR #10 holds `opentelemetry-api` below 1.46.0, which breaks
+  FastAPI 0.165.1; lift it once FastAPI supports 1.46.
 
 ## Where we are and what is next
 
@@ -301,9 +317,11 @@ server. It collects every enabled user, organization, and repository source on a
 dashboard per source behind a scope selector (portfolio, client, source, repository) that every section follows, and is managed through a signed-in admin UI backed by SQLite
 with encrypted tokens and verified backups. ps-006 adds a Security view of every Dependabot alert with
 stored history. ps-023 replaces free-text assignment with managed lists and administrator-defined
-classification domains; ps-022 unifies the sections, shared components and alert counts. CI validation on `main` is green (lint, types, tests, dependency audits). On 2026-12-04 the stack
-was healthy but the last successful collection was 2026-11-29 00:50 UTC; the worker restarted at 14:58 UTC
-and that run succeeded at 15:01 UTC. The last security refresh (2026-11-29) was partial: 23 of 45 repositories read.
+classification domains; ps-022 unifies the sections, shared components and alert counts. ps-024 publishes every
+enabled source to github-stats.makeboldspark.com after each successful collection. CI validation on `main` is
+green (lint, types, tests, dependency audits). The server runs `main` at 45c50c0 (redeployed 2026-12-04 after a
+registry backup). Collection had stalled from 2026-11-29 to 2026-12-04; it has run normally since. The last
+security refresh before the token change (2026-11-29) read 23 of 45 repositories.
 
 **Next steps, in recommended order** (all unblocked unless noted):
 
@@ -319,7 +337,10 @@ and that run succeeded at 15:01 UTC. The last security refresh (2026-11-29) was 
    ps-015 (how a deployment is evidenced), ps-016 and ps-017 (provider access), ps-019 (AI provider and
    client-data policy).
 
-**Housekeeping that is not a roadmap item:** confirm a security refresh on real repositories; work down this repository's open Dependabot alerts; change the admin password and remove it
-from the stack environment; rotate the Portainer and GitHub token files; set up an off-host backup copy;
+**Housekeeping that is not a roadmap item:** check the next security refresh: the new collection token
+looks fine-grained (GitHub reports no scopes), which may read Dependabot alerts for only one owner, so compare
+`repositories_read` with the 23 of 45 before; replace the stale `~/github.token`; fix the `pages` connection's
+owner label; work down this repository's open Dependabot alerts; change the admin password and remove it
+from the stack environment; rotate the Portainer token file; set up an off-host backup copy;
 consider a per-source "collect now"; and have the collector count a lint or test script in `package.json`
 as tests so static sites are not flagged for missing tests.

@@ -1,6 +1,6 @@
 # ps-024 Public multi-source GitHub Pages
 
-**Status**: In Progress (implementation done; merge and post-deploy steps remain)
+**Status**: Complete (merged a58a30f, follow-up 45c50c0; deployed and confirmed 2026-12-04)
 
 ## Intended outcome
 Every enabled user, organization and repository source is published to
@@ -28,6 +28,8 @@ allowlisted public export, pushes it to `pages-data`, and `publish-pages.yml` de
    site; `/data/portfolio.json` and `/data/status.json` return 404; a repository's security
    panel shows "not published".
 
-## Next useful action
-Open the PR (`/devspark-create-pr`), then carry out the post-deploy steps above. Add ps-024
-to the roadmap with `/devspark-roadmap`.
+## Post-deploy evidence (2026-12-04)
+All obligations above met: Pages source set to GitHub Actions before merge; registry backed up and stack
+redeployed; `pages` connection stored; `status.json` `pages.outcome` = `published` (5 sources, 38 repositories,
+74cae39); Publish GitHub Pages deployed on the worker's dispatch; all five `?user=` dashboards and
+`/data/sources.json` live; `/data/portfolio.json` and `/data/status.json` 404; security "not published".

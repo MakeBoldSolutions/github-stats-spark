@@ -289,17 +289,21 @@ Known gaps and notes:
   unnamed failing source) fixed in 4108483 but not independently confirmed; the developer chose to merge.
   The attention score is still computed at collection time. On server data the per-source files hold 38
   repositories while the portfolio and Security list 45 (the collector writes fewer records than
-  discovery finds), so Overview and Security can list different sets. Not yet deployed: back up, redeploy,
-  then choose a client and a domain filter and confirm Security and Health follow it with the same counts.
+  discovery finds), so Overview and Security can list different sets. Deployed to the server: the web
+  image was built 2026-11-22 06:20 UTC, after the merge, and the served bundle has the scope selector
+  (checked 2026-12-04). Still to confirm on the server: choose a client and a domain filter and check
+  Security and Health follow it with the same counts.
 
 ## Where we are and what is next
 
-**Current state (2026-11-22).** The dashboard runs as a three-container stack (web, api, worker) on the home
+**Current state (2026-12-04).** The dashboard runs as a three-container stack (web, api, worker) on the home
 server. It collects every enabled user, organization, and repository source on a schedule, publishes one
 dashboard per source behind a scope selector (portfolio, client, source, repository) that every section follows, and is managed through a signed-in admin UI backed by SQLite
 with encrypted tokens and verified backups. ps-006 adds a Security view of every Dependabot alert with
 stored history. ps-023 replaces free-text assignment with managed lists and administrator-defined
-classification domains; ps-022 unifies the sections, shared components and alert counts. CI validation on `main` is green (lint, types, tests, dependency audits).
+classification domains; ps-022 unifies the sections, shared components and alert counts. CI validation on `main` is green (lint, types, tests, dependency audits). On 2026-12-04 the stack
+was healthy but the last successful collection was 2026-11-29 00:50 UTC; the worker restarted at 14:58 UTC
+and that run succeeded at 15:01 UTC. The last security refresh (2026-11-29) was partial: 23 of 45 repositories read.
 
 **Next steps, in recommended order** (all unblocked unless noted):
 

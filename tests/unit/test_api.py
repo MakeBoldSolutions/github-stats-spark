@@ -98,6 +98,13 @@ def test_health_is_public_and_everything_else_requires_sign_in(client):
         assert response.status_code == 401, (method, path)
 
 
+def test_sign_in_reports_encryption_like_the_session_check(client):
+    signed_in = sign_in(client).json()
+    session = client.get("/api/session").json()
+    assert signed_in["encryption_available"] is True
+    assert set(signed_in) == set(session)
+
+
 def test_bad_credentials_are_rejected_without_revealing_which_part(client):
     wrong_pw = sign_in(client, password="wrong password!!")
     no_user = sign_in(client, username="nobody")
@@ -353,6 +360,14 @@ def test_saving_tokens_needs_an_encryption_key(db_path, fake_world):
     response = c.post("/api/connections", json={"name": "n", "token": TOKEN})
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "no_encryption_key"
+
+
+def test_a_pasted_token_with_surrounding_whitespace_is_accepted(admin):
+    created = admin.post(
+        "/api/connections",
+        json={"name": "pasted", "token": f"  {TOKEN}\n"},
+    )
+    assert created.status_code == 201, created.text
 
 
 def test_source_can_use_a_connection_and_deleting_it_detaches(admin):

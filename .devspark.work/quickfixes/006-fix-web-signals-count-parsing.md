@@ -70,7 +70,7 @@ None. `.knowledge/` holds only the constitution, and no existing knowledge cover
 
 - **Completed**: 2026-12-05
 - **Commit**: 9e335a1
-- **PR**:
+- **PR**: #12
 
 ---
 

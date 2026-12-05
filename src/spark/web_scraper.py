@@ -27,6 +27,9 @@ logger = get_logger()
 _GITHUB_BASE = "https://github.com"
 _USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 _TIMEOUT = 10
+# A count such as "1,234". It must start with a digit: link text that only
+# contains commas ("hosting, code review, and ...") is not a number.
+_COUNT = re.compile(r"(\d[\d,]*)")
 
 
 def scrape_repo_signals(owner: str, repo_name: str) -> Dict[str, Any]:
@@ -78,7 +81,7 @@ def scrape_repo_signals(owner: str, repo_name: str) -> Dict[str, Any]:
         for a in soup.find_all("a", href=True):
             if "/commits/" in str(a.get("href", "") or ""):
                 text = a.get_text(strip=True)
-                match = re.search(r"([\d,]+)", text)
+                match = _COUNT.search(text)
                 if match:
                     result["total_commits"] = int(match.group(1).replace(",", ""))
                     break
@@ -89,7 +92,7 @@ def scrape_repo_signals(owner: str, repo_name: str) -> Dict[str, Any]:
             text = a.get_text(strip=True)
             if not text:
                 continue
-            match = re.search(r"([\d,]+)", text)
+            match = _COUNT.search(text)
             count = int(match.group(1).replace(",", "")) if match else None
 
             if "/stargazers" in href and count is not None:

@@ -131,7 +131,7 @@ without a schema rewrite. No tenants, billing, or multi-admin in this roadmap.
 ## Capability Map
 
 - **Foundation:** container deployment, scheduling, status, persistence, backup (ps-001, 002, 003, 009), delivered.
-- **Portfolio and sources:** registry, domain model, admin API/UI, GitHub connections, discovery, per-source dashboards and switching (ps-003, 004, 021 delivered), classification domains and managed lists (ps-023, delivered), tiering (ps-020, open).
+- **Portfolio and sources:** registry, domain model, admin API/UI, GitHub connections, discovery, per-source dashboards and switching (ps-003, 004, 021 delivered), per-source collect now (ps-025, open), classification domains and managed lists (ps-023, delivered), tiering (ps-020, open).
 - **Unified experience:** one scope selector, fixed sections, shared components, cross-links (ps-022, delivered).
 - **Public site:** every enabled source published to GitHub Pages from the server's allowlisted export (ps-024, delivered).
 - **Access and privacy:** admin authentication (ps-004, delivered), private/client data boundary (ps-005, unblocked: constitution v1.2.0 amended 2026-11-16).
@@ -155,7 +155,8 @@ without a schema rewrite. No tenants, billing, or multi-admin in this roadmap.
    [ps-005 Private and client data boundary](specs/ps-005-private-data-boundary.md),
    [ps-020 Portfolio classification and signal scoring](specs/ps-020-portfolio-classification-and-signal-scoring.md),
    [ps-021 Organization and repository dashboards with source switching](specs/complete/ps-021-source-dashboards-and-switching.md),
-   [ps-023 Classification domains and managed lists](specs/complete/ps-023-classification-domains.md)
+   [ps-023 Classification domains and managed lists](specs/complete/ps-023-classification-domains.md),
+   [ps-025 Per-source collect now](specs/ps-025-per-source-collect-now.md)
 3. **GitHub and security intelligence:**
    [ps-006 Dependabot dashboard and lifecycle](specs/complete/ps-006-dependabot-security-dashboard.md),
    [ps-007 Alert history and remediation metrics](specs/ps-007-alert-history-and-trends.md),
@@ -189,6 +190,7 @@ ps-001 → ps-002 → ps-003 ─┬→ ps-004 → ps-005
                           └→ ps-016 → ps-017           │
 ps-003 → ps-009 (backup/restore is pulled forward once history exists)
 ps-004 → ps-021 (delivered: org/repo dashboards and switching; extends ps-003/004 collection)
+ps-004, ps-021 → ps-025 (per-source collect now)
 ps-003 → ps-020 (tiering; recovered from archive tag archive/004-portfolio-intelligence; feeds ps-018)
 ps-004 → ps-023 (classification domains) → ps-022 (unified UI; also needs ps-006, ps-021) → ps-011 and later views
 ps-023 → ps-020 (tier overrides come from the Tier domain)
@@ -198,7 +200,7 @@ ps-021, ps-022 → ps-024 (delivered: public Pages for every enabled source, pub
 Done so far: 001, 002, 003, 004, 006, 009, 011, 021, 022, 023, 024 (021 was added after the original sequence, at the
 developer's request; 022 and 023 were added 2026-11-21 after a UI consistency review; 024 was added and
 delivered 2026-12-04 at the developer's request). Recommended order
-for the rest: 007, 010, 005 (before any private or client-owned
+for the rest: 025, 007, 010, 005 (before any private or client-owned
 data is stored, which is required before client reporting), 012, 013, 020, 014, 015, 008, 016, 017, 018, 019.
 `order` values in the items reflect this. History starts accumulating at ps-006, because its value
 compounds; note GitHub rate limits cannot be banked, so value comes from retained observations and
@@ -288,7 +290,7 @@ signal is `None` (that pipeline is not used by the deployed stack). Neither is d
 Known gaps and notes:
 
 - ps-021: a "collect now" for a single source is not built (the existing Refresh now collects
-  everything), and a single-repository source is covered by tests but has not been tried on the server.
+  everything; now ps-025), and a single-repository source is covered by tests but has not been tried on the server.
 - ps-009: backups are on the same disk as the data; an off-host copy is the administrator's step
   (a cron example is in the Docker deployment guide).
 - Credentials still to tidy: the initial admin password sits in the stack environment and should be
@@ -344,14 +346,15 @@ security refresh before the token change (2026-11-29) read 23 of 45 repositories
 
 1. **Deploy `main`** (ps-011 plus the PR #12 web-signals fix) and run ps-011's post-deploy checks (see the
    ps-011 note above); confirm the next collection logs no `web_signals` failures.
-2. **ps-007 Alert history and trends** builds on the alert records ps-006 now keeps.
-3. **ps-010 GitHub delivery evidence** (releases, CI runs, deployments).
-4. **ps-005 Private and client data boundary**, required before any private or client-owned data or
+2. **ps-025 Per-source collect now** (small; re-score one source right after work on it).
+3. **ps-007 Alert history and trends** builds on the alert records ps-006 now keeps.
+4. **ps-010 GitHub delivery evidence** (releases, CI runs, deployments).
+5. **ps-005 Private and client data boundary**, required before any private or client-owned data or
    client reports. Open decisions: LAN HTTP or internal TLS, and whether private names may appear in
    notifications.
-5. **ps-013** (read DevSpark roadmaps) and **ps-020** (portfolio tiering, now unblocked by ps-023) can slot in at any
+6. **ps-013** (read DevSpark roadmaps) and **ps-020** (portfolio tiering, now unblocked by ps-023) can slot in at any
    point.
-6. **Blocked on a developer decision:** ps-012 (Chromium host budget), ps-014 (which application first),
+7. **Blocked on a developer decision:** ps-012 (Chromium host budget), ps-014 (which application first),
    ps-015 (how a deployment is evidenced), ps-016 and ps-017 (provider access), ps-019 (AI provider and
    client-data policy).
 
@@ -360,6 +363,6 @@ looks fine-grained (GitHub reports no scopes), which may read Dependabot alerts 
 `repositories_read` with the 23 of 45 before; replace the stale `~/github.token`; fix the `pages` connection's
 owner label; work down this repository's open Dependabot alerts; change the admin password and remove it
 from the stack environment; rotate the Portainer token file; set up an off-host backup copy;
-consider a per-source "collect now"; decide whether to take star/watcher/issue/PR counts from the API in the
+decide whether to take star/watcher/issue/PR counts from the API in the
 scraper or drop those scraped signals, since GitHub's page no longer shows them; and have the collector count a lint or test script in `package.json`
 as tests so static sites are not flagged for missing tests.

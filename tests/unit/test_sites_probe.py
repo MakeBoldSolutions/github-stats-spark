@@ -230,3 +230,28 @@ def test_the_real_guard_refuses_the_local_test_server(local_site):
         timeout=5,
     )
     assert result.failure == probe.BLOCKED
+
+
+def test_one_cap_covers_connect_and_headers(monkeypatch):
+    """The remaining budget caps connect and response headers together, so a
+    slow connect followed by slow headers cannot run to twice the timeout."""
+    seen = {}
+
+    class SpyPool:
+        def __init__(self, **options):
+            seen["timeout"] = options["timeout"]
+
+        def urlopen(self, *args, **kwargs):
+            raise TimeoutError("stop here")
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(probe.urllib3, "HTTPConnectionPool", SpyPool)
+    hop = probe.Hop(
+        "http://site.example.com/", "http", "site.example.com", 80, "/", PUBLIC
+    )
+    with pytest.raises(ProbeFailure) as failure:
+        probe.urllib3_fetch(hop, 7.5)
+    assert failure.value.kind == probe.TIMEOUT
+    assert seen["timeout"].total == 7.5

@@ -136,7 +136,9 @@ def urllib3_fetch(hop: Hop, timeout: float) -> Response:
     options: Dict[str, Any] = dict(
         host=hop.address,
         port=hop.port,
-        timeout=urllib3.Timeout(connect=timeout, read=timeout),
+        # One cap for connect and response headers together, so a hop never
+        # runs past the check's remaining budget.
+        timeout=urllib3.Timeout(total=timeout),
         retries=False,
         maxsize=1,
     )

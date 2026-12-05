@@ -2,7 +2,7 @@
 
 **Status**: Complete
 
-Implemented 2026-12-05; ready to merge, not yet deployed.
+Implemented and merged 2026-12-05 (PR #11, merge f9cad45); not yet deployed.
 
 ## Intended outcome
 The administrator registers environments (production, staging, dev, each with a URL) on an
@@ -65,4 +65,4 @@ exception (v1.2.0).
    started again; registering `http://localhost/` or `http://192.168.1.197:8086/` is refused.
 
 ## Next useful action
-`/devspark-create-pr`, then the post-deploy obligations above.
+Merged 2026-12-05 (PR #11, merge f9cad45). Deploy, then the post-deploy obligations above.

@@ -30,7 +30,7 @@ manageable by one person; add dependencies and services only when demonstrated n
 
 ## Current Baseline
 
-Evidence from the repository on `main` (after ps-024 public multi-source Pages, merge a58a30f, and its follow-up 45c50c0). Rows marked Missing or Partial are
+Evidence from the repository on `main` (after ps-011 website availability, merge f9cad45). Rows marked Missing or Partial are
 the remaining roadmap.
 
 | Area | Status | Evidence |
@@ -48,16 +48,17 @@ the remaining roadmap.
 | Scope selector (portfolio, client, source, repository, domain filters) | Implemented (ps-022) | `ScopeSelector.jsx`, `useScope.js`, `utils/scope.js`; held in the URL (`?user=` still read); every section follows it; self-hosted only |
 | Repository "fix score" prompt | Implemented, generic | `FixScorePromptSection.jsx`; no DevSpark dependency; per-signal guidance |
 | GitHub Pages publication of every enabled source (public only) and CI | Implemented (ps-024) | worker builds an allowlisted export (`src/spark/pages/`), pushes it to `pages-data`, and `publish-pages.yml` deploys it; `validate.yml`; `generate-stats.yml` and the committed `docs/` retired |
-| Tests (pytest 572, vitest 213, Lighthouse CI config, a11y audit); CI validation green | Implemented | `tests/`, `frontend/tests`, `frontend/scripts` |
+| Tests (pytest 703, vitest 234, Lighthouse CI config, a11y audit); CI validation green | Implemented | `tests/`, `frontend/tests`, `frontend/scripts` |
 | Docker/Compose, scheduler, long-running worker, status, healthcheck | Implemented (ps-001, 002) | `docker-compose.yml`, `docker/`, `src/spark/worker/`; stack runs under Portainer on 192.168.1.197:8086 |
 | SQLite registry, sources, connections, dedupe, discovery, `portfolio.json` | Implemented (ps-003) | `src/spark/registry/` |
 | Backend API, admin authentication, encrypted token store, admin UI | Implemented (ps-004) | `src/spark/api/`, `frontend/src/components/Admin/`; Argon2id, server-side sessions, CSRF, Fernet |
 | Backup, restore, rotation, resource limits, log rotation, secrets override | Implemented (ps-009) | `src/spark/backup.py`, `docker-compose*.yml`; backups sit on the same host disk |
-| Clients/projects/applications model, classification domains | Implemented (ps-023) | managed lists with create/rename/retire/merge and duplicate suggestions; unknown names rejected; administrator-defined domains (Tier, Type, Lifecycle, Stack seeded) assigned by dropdown or in bulk; exported in `portfolio.json` (`registry/catalog.py`, `registry/domains.py`, Lists and Domains tabs). Environments and websites are not modelled until ps-011 |
+| Clients/projects/applications model, classification domains | Implemented (ps-023) | managed lists with create/rename/retire/merge and duplicate suggestions; unknown names rejected; administrator-defined domains (Tier, Type, Lifecycle, Stack seeded) assigned by dropdown or in bulk; exported in `portfolio.json` (`registry/catalog.py`, `registry/domains.py`, Lists and Domains tabs). Environments with URLs belong to applications since ps-011 |
 | Unified operator UI (one scope, shared components, cross-links) | Implemented (ps-022) | sections from `config/sections.js`; shared `PageHeader`, `FilterBar`, `DataTable`, `CoverageState`, `ExportButton`; stored alert counts everywhere (`utils/storedAlerts.js`); Security rows open the drawer, which has a Security panel; public Pages views unchanged |
 | Persistent history, observations, alert lifecycle | Partial | ps-006 keeps every alert record and writes a counts observation per collection; trends and remediation metrics are ps-007 |
 | Releases/tags, CI run history, deployments, Dependabot PRs | Missing | Actions *summary* only (ps-010) |
-| Website availability, TLS, Lighthouse, synthetic checks | Missing | `screenshot.py` / `web_scraper.py` capture screenshots and page signals for repo sites only |
+| Website registry, availability, TLS expiry, incidents | Implemented (ps-011) | `src/spark/sites/` (SSRF guard, probe, store, export), `worker/sites.py` on its own thread (`SPARK_SITES_*`), Admin → Sites, Sites section (`data/sites/sites.json`, server only); migration 5 |
+| Lighthouse, site screenshots, synthetic checks | Missing | `screenshot.py` / `web_scraper.py` capture screenshots and page signals for repo sites only |
 | Search/analytics integrations, reports (client/PDF), notifications | Missing | markdown/SVG reports for a GitHub user exist |
 | Tiering and signal scoring of the portfolio | Missing | recoverable from tag `archive/004-portfolio-intelligence` (ps-020) |
 | DevSpark roadmap consumption | Unverified | format is inspectable: `roadmap.md` plus `specs/ps-NNN-*.md` with YAML front matter (`id`, `status`, `depends_on`, `blockers`, `delivery`); read-only parse appears feasible |
@@ -133,7 +134,7 @@ without a schema rewrite. No tenants, billing, or multi-admin in this roadmap.
 - **Public site:** every enabled source published to GitHub Pages from the server's allowlisted export (ps-024, delivered).
 - **Access and privacy:** admin authentication (ps-004, delivered), private/client data boundary (ps-005, unblocked: constitution v1.2.0 amended 2026-11-16).
 - **GitHub intelligence:** Dependabot detail and lifecycle (ps-006, delivered), alert history, CI/PR/release evidence (ps-007, 010).
-- **Website health:** availability/TLS, Lighthouse lab audits and site screenshots (ps-011, 012).
+- **Website health:** availability/TLS (ps-011, delivered), Lighthouse lab audits and site screenshots (ps-012).
 - **Delivery intelligence:** DevSpark roadmap visibility, synthetic smoke checks, release/verification timeline (ps-013, 014, 015).
 - **Digital presence:** search visibility, traffic and field performance (ps-016, 017).
 - **Communication:** notifications, client/executive reports, optional AI narrative (ps-008, 018, 019).
@@ -158,7 +159,7 @@ without a schema rewrite. No tenants, billing, or multi-admin in this roadmap.
    [ps-007 Alert history and remediation metrics](specs/ps-007-alert-history-and-trends.md),
    [ps-010 GitHub delivery evidence](specs/ps-010-github-delivery-evidence.md)
 4. **Website health:**
-   [ps-011 Website registry and availability](specs/ps-011-website-availability-monitoring.md),
+   [ps-011 Website registry and availability](specs/complete/ps-011-website-availability-monitoring.md),
    [ps-012 Lighthouse audits](specs/ps-012-lighthouse-audits.md)
 5. **Active development intelligence:**
    [ps-013 DevSpark roadmap visibility](specs/ps-013-devspark-roadmap-visibility.md),
@@ -192,10 +193,10 @@ ps-023 → ps-020 (tier overrides come from the Tier domain)
 ps-021, ps-022 → ps-024 (delivered: public Pages for every enabled source, published by the worker)
 ```
 
-Done so far: 001, 002, 003, 004, 006, 009, 021, 022, 023, 024 (021 was added after the original sequence, at the
+Done so far: 001, 002, 003, 004, 006, 009, 011, 021, 022, 023, 024 (021 was added after the original sequence, at the
 developer's request; 022 and 023 were added 2026-11-21 after a UI consistency review; 024 was added and
 delivered 2026-12-04 at the developer's request). Recommended order
-for the rest: 011, 007, 010, 005 (before any private or client-owned
+for the rest: 007, 010, 005 (before any private or client-owned
 data is stored, which is required before client reporting), 012, 013, 020, 014, 015, 008, 016, 017, 018, 019.
 `order` values in the items reflect this. History starts accumulating at ps-006, because its value
 compounds; note GitHub rate limits cannot be banked, so value comes from retained observations and
@@ -203,8 +204,7 @@ incremental requests, not from collecting faster.
 
 **Smallest useful first increment (done): ps-001** (existing dashboard in Docker on port 8086). The smallest
 increment that *monitors real things* is ps-001 → 003 → 006, with ps-011 giving an early website view. Of
-that path ps-001, ps-003, and ps-006 are delivered; ps-011 (website availability) is the next item that
-adds monitoring without waiting on a decision.
+that path ps-001, ps-003, ps-006 and ps-011 (website availability, 2026-12-05) are delivered.
 
 ## Decisions
 
@@ -222,6 +222,10 @@ adds monitoring without waiting on a decision.
 - **The server publishes the public site** (approved 2026-12-04, ps-024; constitution v1.3.0): every enabled
   source is public with no opt-out; the worker exports, checks and pushes to `pages-data` with a token limited
   to this repository; Pages deploys from GitHub Actions; alert counts are never published.
+- **Website checks** (approved 2026-12-05, ps-011, defaults accepted): probes from the home server only;
+  every 5 minutes, 10 s timeout, 4 at a time; up = final 2xx/3xx; incident after 2 consecutive failures,
+  closed on the first success; certificates flagged at 21 and 7 days; raw checks 30 days, summaries kept;
+  environments retired, never deleted; site data stays on the server, never in the Pages export.
 - **ntfy is the notification channel** (ps-008).
 - **Consistency before more views** (approved 2026-11-21): ps-023 then ps-022 come before ps-011. Defaults
   adopted: seeded domains Tier, Type, Lifecycle (single-choice) and Stack (multi-choice), values retired not
@@ -256,7 +260,7 @@ Decisions.
 
 ## Delivered
 
-All on `main` and running on the home server (stack `github-stats-spark`, Portainer).
+All on `main` and running on the home server (stack `github-stats-spark`, Portainer), except where a note says deployment is pending.
 
 | Item | Result |
 | --- | --- |
@@ -270,6 +274,7 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-023 Classification domains and managed lists](specs/complete/ps-023-classification-domains.md) | Clients, projects, applications, and domain values chosen from managed lists; Lists and Domains admin tabs; bulk classify; classifications in `portfolio.json` |
 | [ps-022 Unified operator experience](specs/complete/ps-022-unified-operator-experience.md) | One scope selector every section follows; one alert count from the stored alerts; Security and the drawer linked; shared header, filter, table and coverage components; Admin section and mobile More menu |
 | [ps-024 Public multi-source GitHub Pages](specs/complete/ps-024-public-multi-source-pages.md) | All five enabled sources on github-stats.makeboldspark.com with a source switcher, published by the worker after each collection; alerts, client data and private repositories never published |
+| [ps-011 Website registry and availability](specs/complete/ps-011-website-availability-monitoring.md) | Admin → Sites registers environment URLs on applications; the worker checks them every 5 minutes behind an SSRF guard; Sites section with state, response, uptime 24h/7d/30d, certificate expiry, incidents and export (merged 2026-12-05; deployment pending) |
 
 Smaller changes made outside the roadmap items: a header user picker (later extended by ps-021), a
 follow-up fix so a restarted worker keeps reporting the existing backup, and a generic "fix score"
@@ -309,23 +314,30 @@ Known gaps and notes:
   security component, so they are lower than on the server. The `pages` connection's optional owner label reads
   "makeboldsoltuions" (cosmetic). Follow-up PR #10 holds `opentelemetry-api` below 1.46.0, which breaks
   FastAPI 0.165.1; lift it once FastAPI supports 1.46.
+- ps-011: merged 2026-12-05 (PR #11, merge f9cad45), not yet deployed. To do on the server: back up the
+  registry, redeploy (migration 5), register a real URL and a stoppable test URL, confirm down → incident → up,
+  and that `http://localhost/` and an internal IP are refused. Two Low review findings (per-hop timeout,
+  undeclared urllib3/certifi) were fixed in f140108 and await an independent reviewer's confirmation.
+  `data/sites/sites.json` is served without authentication like every `/data/` file (trusted LAN only).
+  Also on `main`: minimatch bumped to 11.0.10 (3456fd4) to clear a low npm audit advisory that failed CI.
 
 ## Where we are and what is next
 
-**Current state (2026-12-04).** The dashboard runs as a three-container stack (web, api, worker) on the home
+**Current state (2026-12-05).** The dashboard runs as a three-container stack (web, api, worker) on the home
 server. It collects every enabled user, organization, and repository source on a schedule, publishes one
 dashboard per source behind a scope selector (portfolio, client, source, repository) that every section follows, and is managed through a signed-in admin UI backed by SQLite
 with encrypted tokens and verified backups. ps-006 adds a Security view of every Dependabot alert with
 stored history. ps-023 replaces free-text assignment with managed lists and administrator-defined
 classification domains; ps-022 unifies the sections, shared components and alert counts. ps-024 publishes every
-enabled source to github-stats.makeboldspark.com after each successful collection. CI validation on `main` is
+enabled source to github-stats.makeboldspark.com after each successful collection. ps-011 (merged 2026-12-05,
+not yet deployed) adds website registration and availability checks with a Sites section. CI validation on `main` is
 green (lint, types, tests, dependency audits). The server runs `main` at 45c50c0 (redeployed 2026-12-04 after a
 registry backup). Collection had stalled from 2026-11-29 to 2026-12-04; it has run normally since. The last
 security refresh before the token change (2026-11-29) read 23 of 45 repositories.
 
 **Next steps, in recommended order** (all unblocked unless noted):
 
-1. **ps-011 Website availability**, the first new section (Sites), built on the ps-022 sections and shared components.
+1. **Deploy ps-011** and run its post-deploy checks (see the ps-011 note above).
 2. **ps-007 Alert history and trends** builds on the alert records ps-006 now keeps.
 3. **ps-010 GitHub delivery evidence** (releases, CI runs, deployments).
 4. **ps-005 Private and client data boundary**, required before any private or client-owned data or

@@ -70,6 +70,16 @@ Provide a JSON response with exactly these fields:
 Respond ONLY with valid JSON, no markdown fencing."""
 
 
+def _signal(web_signals: Dict[str, Any], key: str, default: Any) -> Any:
+    """A scraped value, or ``default`` when the page did not show it.
+
+    The scraper always sets every key and uses None for a value it could not
+    read, so ``dict.get(key, default)`` would return that None instead of the
+    API's value."""
+    value = web_signals.get(key)
+    return default if value is None else value
+
+
 def _build_prompt(detail: Dict[str, Any]) -> str:
     """Build the LLM prompt from a repo detail dict."""
     base = detail.get("base", {})
@@ -113,12 +123,12 @@ def _build_prompt(detail: Dict[str, Any]) -> str:
         has_ci_cd=qi.get("has_ci_cd", False),
         has_tests=qi.get("has_tests", False),
         has_docs=qi.get("has_docs", False),
-        total_commits=ws.get("total_commits", "?"),
-        stars=ws.get("stars", base.get("stars", 0)),
-        forks=ws.get("forks", base.get("forks", 0)),
-        watchers=ws.get("watchers", base.get("watchers", 0)),
-        open_issues=ws.get("open_issues", 0),
-        open_prs=ws.get("open_prs", 0),
+        total_commits=_signal(ws, "total_commits", "?"),
+        stars=_signal(ws, "stars", base.get("stars", 0)),
+        forks=_signal(ws, "forks", base.get("forks", 0)),
+        watchers=_signal(ws, "watchers", base.get("watchers", 0)),
+        open_issues=_signal(ws, "open_issues", 0),
+        open_prs=_signal(ws, "open_prs", 0),
         issue_close_ratio=ch.get("issue_close_ratio", "N/A"),
         topics=", ".join(ch.get("topics", [])) or "(none)",
         has_releases=ch.get("release_count", 0) > 0,
@@ -312,9 +322,9 @@ def build_repositories_json(
                 if base.get("has_pages")
                 else None
             ),
-            "stars": ws.get("stars", base.get("stars", 0)),
-            "forks": ws.get("forks", base.get("forks", 0)),
-            "watchers": ws.get("watchers", base.get("watchers", 0)),
+            "stars": _signal(ws, "stars", base.get("stars", 0)),
+            "forks": _signal(ws, "forks", base.get("forks", 0)),
+            "watchers": _signal(ws, "watchers", base.get("watchers", 0)),
             "language": base.get("primary_language"),
             "languages": list(langs.keys()),
             "language_stats": language_stats,
@@ -328,8 +338,8 @@ def build_repositories_json(
             "is_archived": base.get("is_archived", False),
             # Commit signals from web scraping
             "total_commits": ws.get("total_commits"),
-            "open_issues": ws.get("open_issues", 0),
-            "open_prs": ws.get("open_prs", 0),
+            "open_issues": _signal(ws, "open_issues", 0),
+            "open_prs": _signal(ws, "open_prs", 0),
             # Quality indicators
             "has_readme": bool(detail.get("readme")),
             "has_license": qi.get("has_license", False),

@@ -30,7 +30,8 @@ manageable by one person; add dependencies and services only when demonstrated n
 
 ## Current Baseline
 
-Evidence from the repository on `main` (after ps-011 website availability, merge f9cad45). Rows marked Missing or Partial are
+Evidence from the repository on `main` at b672ae5 (2026-12-05: ps-011 website availability, merge f9cad45,
+then the scraper quickfixes PR #12 and #13). Re-checked against the code 2026-12-05. Rows marked Missing or Partial are
 the remaining roadmap.
 
 | Area | Status | Evidence |
@@ -48,7 +49,7 @@ the remaining roadmap.
 | Scope selector (portfolio, client, source, repository, domain filters) | Implemented (ps-022) | `ScopeSelector.jsx`, `useScope.js`, `utils/scope.js`; held in the URL (`?user=` still read); every section follows it; self-hosted only |
 | Repository "fix score" prompt | Implemented, generic | `FixScorePromptSection.jsx`; no DevSpark dependency; per-signal guidance |
 | GitHub Pages publication of every enabled source (public only) and CI | Implemented (ps-024) | worker builds an allowlisted export (`src/spark/pages/`), pushes it to `pages-data`, and `publish-pages.yml` deploys it; `validate.yml`; `generate-stats.yml` and the committed `docs/` retired |
-| Tests (pytest 703, vitest 234, Lighthouse CI config, a11y audit); CI validation green | Implemented | `tests/`, `frontend/tests`, `frontend/scripts` |
+| Tests (pytest 710, vitest 234, Lighthouse CI config, a11y audit); CI validation green | Implemented | `tests/`, `frontend/tests`, `frontend/scripts` |
 | Docker/Compose, scheduler, long-running worker, status, healthcheck | Implemented (ps-001, 002) | `docker-compose.yml`, `docker/`, `src/spark/worker/`; stack runs under Portainer on 192.168.1.197:8086 |
 | SQLite registry, sources, connections, dedupe, discovery, `portfolio.json` | Implemented (ps-003) | `src/spark/registry/` |
 | Backend API, admin authentication, encrypted token store, admin UI | Implemented (ps-004) | `src/spark/api/`, `frontend/src/components/Admin/`; Argon2id, server-side sessions, CSRF, Fernet |
@@ -59,6 +60,7 @@ the remaining roadmap.
 | Releases/tags, CI run history, deployments, Dependabot PRs | Missing | Actions *summary* only (ps-010) |
 | Website registry, availability, TLS expiry, incidents | Implemented (ps-011) | `src/spark/sites/` (SSRF guard, probe, store, export), `worker/sites.py` on its own thread (`SPARK_SITES_*`), Admin → Sites, Sites section (`data/sites/sites.json`, server only); migration 5 |
 | Lighthouse, site screenshots, synthetic checks | Missing | `screenshot.py` / `web_scraper.py` capture screenshots and page signals for repo sites only |
+| Scraped GitHub page signals (`web_signals`) | Partial | count parsing fixed (PR #12, 9e335a1); GitHub's page no longer renders star, watcher, issue and PR counts, so those scraped values are `None`; the summary pipeline falls back to API counts (PR #13, f09f482) |
 | Search/analytics integrations, reports (client/PDF), notifications | Missing | markdown/SVG reports for a GitHub user exist |
 | Tiering and signal scoring of the portfolio | Missing | recoverable from tag `archive/004-portfolio-intelligence` (ps-020) |
 | DevSpark roadmap consumption | Unverified | format is inspectable: `roadmap.md` plus `specs/ps-NNN-*.md` with YAML front matter (`id`, `status`, `depends_on`, `blockers`, `delivery`); read-only parse appears feasible |
@@ -277,8 +279,11 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-011 Website registry and availability](specs/complete/ps-011-website-availability-monitoring.md) | Admin → Sites registers environment URLs on applications; the worker checks them every 5 minutes behind an SSRF guard; Sites section with state, response, uptime 24h/7d/30d, certificate expiry, incidents and export (merged 2026-12-05; deployment pending) |
 
 Smaller changes made outside the roadmap items: a header user picker (later extended by ps-021), a
-follow-up fix so a restarted worker keeps reporting the existing backup, and a generic "fix score"
-prompt that no longer refers to a DevSpark command.
+follow-up fix so a restarted worker keeps reporting the existing backup, a generic "fix score"
+prompt that no longer refers to a DevSpark command, and two quickfixes on 2026-12-05: PR #12 (9e335a1)
+so a comma in GitHub's navigation text no longer fails `web_signals` for every repository (the server's
+worker log showed it failing), and PR #13 (f09f482) so the summary pipeline uses API counts when a scraped
+signal is `None` (that pipeline is not used by the deployed stack). Neither is deployed yet.
 
 Known gaps and notes:
 
@@ -337,7 +342,8 @@ security refresh before the token change (2026-11-29) read 23 of 45 repositories
 
 **Next steps, in recommended order** (all unblocked unless noted):
 
-1. **Deploy ps-011** and run its post-deploy checks (see the ps-011 note above).
+1. **Deploy `main`** (ps-011 plus the PR #12 web-signals fix) and run ps-011's post-deploy checks (see the
+   ps-011 note above); confirm the next collection logs no `web_signals` failures.
 2. **ps-007 Alert history and trends** builds on the alert records ps-006 now keeps.
 3. **ps-010 GitHub delivery evidence** (releases, CI runs, deployments).
 4. **ps-005 Private and client data boundary**, required before any private or client-owned data or
@@ -354,5 +360,6 @@ looks fine-grained (GitHub reports no scopes), which may read Dependabot alerts 
 `repositories_read` with the 23 of 45 before; replace the stale `~/github.token`; fix the `pages` connection's
 owner label; work down this repository's open Dependabot alerts; change the admin password and remove it
 from the stack environment; rotate the Portainer token file; set up an off-host backup copy;
-consider a per-source "collect now"; and have the collector count a lint or test script in `package.json`
+consider a per-source "collect now"; decide whether to take star/watcher/issue/PR counts from the API in the
+scraper or drop those scraped signals, since GitHub's page no longer shows them; and have the collector count a lint or test script in `package.json`
 as tests so static sites are not flagged for missing tests.

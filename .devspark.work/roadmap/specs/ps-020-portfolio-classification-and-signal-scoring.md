@@ -28,7 +28,10 @@ SignalDistribution dashboard components, a documented portfolio JSON contract, a
 tests. It also carries unrelated changes (cache refresh executor, summarizer, a stray `test_output.txt`)
 that should not be ported. Its tests have not been run against current `main`.
 
-Today the portfolio (ps-003) is a flat de-duplicated list; only the attention score ranks repositories.
+Today the portfolio (ps-003) is a de-duplicated list that ps-023 classifies by hand: a seeded Tier domain
+(Core, Supporting, Archive) is assigned per repository from the admin UI and exported in `portfolio.json`.
+Nothing assigns a tier automatically or scores signals; only the attention score ranks repositories (its
+critical/elevated/watch/healthy bands are attention severity, not portfolio tier).
 
 ## Scope and Independence
 

@@ -18,9 +18,14 @@ history, or public reports.
 
 ## Current Reality
 
-Constitution Principle II forbids private data; `exclude_private=True` is the default; Actions commits
-`data/` and `docs/` publicly. `is_private` is captured per repository. Authentication from ps-004
-protects configuration only.
+Constitution v1.2.0 Principle VII permits private and client data only in the authenticated self-hosted
+mode; Principle II still governs the public CLI and Pages. Collection still defaults to
+`exclude_private=True`, and `is_private` is captured per repository. Since ps-024 nothing commits `data/`
+or `docs/`: the worker builds an allowlisted Pages export (`src/spark/pages/`) that drops private and
+unknown-visibility repositories and every client, project, application and classification field, and a
+test enforces it; that covers the Pages half of the boundary. Authentication from ps-004 protects the
+admin API only: every `/data/` file, including `portfolio.json` and the ps-011 `data/sites/sites.json`, is
+served without sign-in on the trusted LAN.
 
 ## Scope and Independence
 

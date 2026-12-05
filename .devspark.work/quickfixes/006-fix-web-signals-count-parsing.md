@@ -45,21 +45,31 @@ None. `.knowledge/` holds only the constitution, and no existing knowledge cover
 
 ## Validation Checklist
 
-- [ ] Change addresses stated problem
-- [ ] No unintended side effects identified
-- [ ] Relevant tests updated/added (if applicable)
-- [ ] Documentation updated (if applicable)
+- [x] Change addresses stated problem
+- [x] No unintended side effects identified
+- [x] Relevant tests updated/added (if applicable)
+- [x] Documentation updated (if applicable): not applicable; no documented behavior changed
 
 ## Gate Acknowledgements
 
 ## Implementation Notes
 
 - 2026-12-05: reproduced against the live page for MarkHazleton/WebSpark.PrismSpark. `scrape_repo_signals` raised `ValueError: invalid literal for int() with base 10: ''`. The comma-only matches came from GitHub's navigation links (`/platform`, `/features/copilot`, `/features/code-quality`, the changelog and Universe links).
+- Fix (9e335a1): one `_COUNT` pattern, `(\d[\d,]*)`, used for total commits and stars/forks/watchers.
+  The Counter-span path already caught `ValueError` and is unchanged.
+- Tests: `tests/unit/test_web_scraper.py` (new, 5 tests) passes. With the old pattern, the page tests fail.
+  `python -m pytest -q tests` gave 708 passed; black and flake8 were clean on the changed files.
+- Live check after the fix: WebSpark.PrismSpark and WebSpark.Bootswatch return HTTP 200 with total
+  commits 23 and 64 and forks 0, with no exception.
+- Not fixed here (separate concern): GitHub's page no longer renders star and watcher counts in link
+  text (the stargazers link is empty, there is no watchers link) or issue/PR `Counter` spans, so those
+  signals stay `None`. The scraper skips them safely. Restoring them needs a change to where the
+  scraper reads them, or to take them from the API.
 
 ## Completion
 
-- **Completed**:
-- **Commit**:
+- **Completed**: 2026-12-05
+- **Commit**: 9e335a1
 - **PR**:
 
 ---

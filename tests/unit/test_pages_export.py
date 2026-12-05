@@ -176,6 +176,7 @@ def test_export_never_reads_portfolio_or_status(tmp_path):
         ("data/portfolio.json", "{}", "must never be published"),
         ("data/status.json", "{}", "must never be published"),
         ("data/registry.db", "", "file type"),
+        ("data/sites/sites.json", "{}", "not an allowed data file"),
         ("data/users/acme/other.json", "{}", "not an allowed data file"),
         ("output/users/acme/x.html", "", "not an allowed output file"),
         (

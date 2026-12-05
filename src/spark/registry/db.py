@@ -240,6 +240,55 @@ MIGRATIONS: List[str] = [
         UNION ALL SELECT 'stack', 'static-site', 'Static site', 40
     ) v ON v.domain = d.key;
     """,
+    # 5: website environments and their availability checks. An environment
+    # is never deleted, only retired, so its history stays. Raw checks are
+    # pruned after a retention period; the daily summary and incidents stay.
+    """
+    CREATE TABLE site_environment (
+        id INTEGER PRIMARY KEY,
+        application_id INTEGER NOT NULL REFERENCES application(id),
+        kind TEXT NOT NULL
+            CHECK (kind IN ('production', 'staging', 'development')),
+        url TEXT NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        retired_at TEXT,
+        created_at TEXT NOT NULL,
+        UNIQUE (application_id, url)
+    );
+    CREATE TABLE site_check (
+        id INTEGER PRIMARY KEY,
+        environment_id INTEGER NOT NULL REFERENCES site_environment(id),
+        checked_at TEXT NOT NULL,
+        up INTEGER NOT NULL,
+        failure TEXT,
+        detail TEXT,
+        status_code INTEGER,
+        response_ms INTEGER,
+        final_url TEXT,
+        redirects TEXT,
+        tls_expires_at TEXT
+    );
+    CREATE INDEX site_check_lookup ON site_check (environment_id, checked_at);
+    CREATE TABLE site_daily (
+        environment_id INTEGER NOT NULL REFERENCES site_environment(id),
+        day TEXT NOT NULL,
+        checks INTEGER NOT NULL DEFAULT 0,
+        up_checks INTEGER NOT NULL DEFAULT 0,
+        response_ms_total INTEGER NOT NULL DEFAULT 0,
+        response_ms_count INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (environment_id, day)
+    );
+    CREATE TABLE site_incident (
+        id INTEGER PRIMARY KEY,
+        environment_id INTEGER NOT NULL REFERENCES site_environment(id),
+        started_at TEXT NOT NULL,
+        ended_at TEXT,
+        failure TEXT,
+        detail TEXT,
+        failed_checks INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX site_incident_lookup ON site_incident (environment_id, started_at);
+    """,
 ]
 
 

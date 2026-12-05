@@ -108,6 +108,16 @@ export const adminApi = {
     request("PATCH", `/domain-values/${id}`, changes),
   removeDomainValue: (id) => request("DELETE", `/domain-values/${id}`),
 
+  environments: (includeRetired = false) =>
+    request(
+      "GET",
+      `/environments${includeRetired ? "?include_retired=true" : ""}`,
+    ),
+  addEnvironment: (applicationId, environment) =>
+    request("POST", `/applications/${applicationId}/environments`, environment),
+  editEnvironment: (id, changes) =>
+    request("PATCH", `/environments/${id}`, changes),
+
   connections: () => request("GET", "/connections"),
   addConnection: (connection) => request("POST", "/connections", connection),
   removeConnection: (id) => request("DELETE", `/connections/${id}`),

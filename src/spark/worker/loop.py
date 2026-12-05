@@ -28,6 +28,7 @@ from spark.registry.export import write_portfolio
 from spark.pages.publisher import publish_pages
 from spark.worker import publish
 from spark.worker import security as security_refresh
+from spark.worker.sites import SiteMonitor
 from spark.worker.rate_limit import fetch_rate_limit
 from spark.worker.runner import RunResult, build_command, run_collection
 from spark.worker.settings import WorkerSettings
@@ -453,6 +454,7 @@ class CollectionWorker:
             else self.now() + timedelta(seconds=s.interval_seconds)
         )
         self.status.schedule(next_due)
+        SiteMonitor(s, log=self.log).start(self.stop_event)
         while not self.stop_event.is_set():
             self.heartbeat()
             self.backup_if_due()

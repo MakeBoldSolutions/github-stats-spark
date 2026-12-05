@@ -9,6 +9,7 @@ import { getSelectedUser } from "@/services/dataService";
 import useScope from "@/hooks/useScope";
 import useAdminAvailable from "@/hooks/useAdminAvailable";
 import useDependabot from "@/hooks/useDependabot";
+import useSites from "@/hooks/useSites";
 import LoadingState from "@/components/Common/LoadingState";
 import FilterControls from "@/components/Common/FilterControls";
 import PageHeader from "@/components/Common/PageHeader";
@@ -36,6 +37,7 @@ import {
   storedCoverage,
   withStoredAlerts,
 } from "@/utils/storedAlerts";
+import { scopeSitesFile } from "@/utils/sites";
 
 // Composes the shell (header, sections, footer, drawer, toasts). Data
 // loading lives in the hooks and utils above; cross-cutting view state in
@@ -49,6 +51,7 @@ const AttentionView = lazy(
 );
 const SourcesView = lazy(() => import("@/components/Admin/SourcesView"));
 const SecurityView = lazy(() => import("@/components/Security/SecurityView"));
+const SitesView = lazy(() => import("@/components/Sites/SitesView"));
 const RepositoryDetail = lazy(
   () => import("@/components/DrillDown/RepositoryDetail"),
 );
@@ -81,6 +84,7 @@ function App() {
   });
   const adminAvailable = useAdminAvailable();
   const alertFile = useDependabot();
+  const sitesFile = useSites();
 
   // One source per number: stored alerts replace the collected summary.
   const data = useMemo(() => {
@@ -104,6 +108,10 @@ function App() {
   const scopedAlerts = useMemo(
     () => scopeAlertFile(alertFile, scopeKeys),
     [alertFile, scopeKeys],
+  );
+  const scopedSites = useMemo(
+    () => (selfHosted ? scopeSitesFile(sitesFile, scope, portfolio) : null),
+    [selfHosted, sitesFile, scope, portfolio],
   );
 
   const {
@@ -129,6 +137,7 @@ function App() {
 
   const sections = visibleSections({
     security: Boolean(alertFile),
+    sites: Boolean(selfHosted && sitesFile),
     admin: adminAvailable,
   });
   const header = selfHosted
@@ -138,6 +147,9 @@ function App() {
           { label: "Repository data", at: data?.metadata?.generated_at },
           ...(alertFile
             ? [{ label: "Security", at: alertFile.generated_at }]
+            : []),
+          ...(sitesFile
+            ? [{ label: "Sites", at: sitesFile.generated_at }]
             : []),
         ],
       }
@@ -170,7 +182,8 @@ function App() {
   // Admin and Security do not depend on dashboard data, so a data failure must not hide them.
   const onAdminView = adminAvailable && currentView === "admin";
   const onSecurityView = currentView === "security";
-  const standaloneView = onAdminView || onSecurityView;
+  const onSitesView = currentView === "sites";
+  const standaloneView = onAdminView || onSecurityView || onSitesView;
   const loading = (dataLoading || portfolioLoading) && !standaloneView;
   const error = standaloneView ? null : dataError;
   const emptyScope =
@@ -234,6 +247,30 @@ function App() {
                     ) : (
                       <p className="text-muted" role="status">
                         Dependabot data is not available in this deployment yet.
+                      </p>
+                    )}
+                  </section>
+                )}
+
+                {onSitesView && (
+                  <section aria-labelledby="sites-view-heading">
+                    <PageHeader
+                      eyebrow="Sites"
+                      title="Website availability"
+                      titleId="sites-view-heading"
+                      {...header}
+                    />
+                    {scopedSites ? (
+                      <Suspense
+                        fallback={
+                          <LoadingState message="Loading sites view..." />
+                        }
+                      >
+                        <SitesView file={scopedSites} onToast={addToast} />
+                      </Suspense>
+                    ) : (
+                      <p className="text-muted" role="status">
+                        Website checks are not available in this deployment yet.
                       </p>
                     )}
                   </section>

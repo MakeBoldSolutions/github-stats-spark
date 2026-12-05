@@ -1,0 +1,705 @@
+{
+  "metadata": {
+    "attention_formula_version": "1.0",
+    "generated_at": "2026-12-05T15:50:33.096995+00:00",
+    "generator": "unified_data_generator",
+    "schema_features": [
+      "attention_metrics",
+      "dependency_version_coverage",
+      "activity_calendar"
+    ],
+    "schema_version": "2.3.0"
+  },
+  "profile": {
+    "activity_calendar": {
+      "2026-03-09": 4,
+      "2026-03-11": 4
+    },
+    "total_commits": 8,
+    "total_forks": 0,
+    "total_repositories": 2,
+    "total_stars": 0,
+    "username": "ShareSmallBiz",
+    "weekly_activity": [
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 1",
+        "week": "2025-W49"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 8",
+        "week": "2025-W50"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 15",
+        "week": "2025-W51"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 22",
+        "week": "2025-W52"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 29",
+        "week": "2026-W01"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 5",
+        "week": "2026-W02"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 12",
+        "week": "2026-W03"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 19",
+        "week": "2026-W04"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 26",
+        "week": "2026-W05"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 2",
+        "week": "2026-W06"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 9",
+        "week": "2026-W07"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 16",
+        "week": "2026-W08"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 23",
+        "week": "2026-W09"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 2",
+        "week": "2026-W10"
+      },
+      {
+        "active_repos": 2,
+        "commits": 8,
+        "label": "Mar 9",
+        "week": "2026-W11"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 16",
+        "week": "2026-W12"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 23",
+        "week": "2026-W13"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 30",
+        "week": "2026-W14"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 6",
+        "week": "2026-W15"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 13",
+        "week": "2026-W16"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 20",
+        "week": "2026-W17"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 27",
+        "week": "2026-W18"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 4",
+        "week": "2026-W19"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 11",
+        "week": "2026-W20"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 18",
+        "week": "2026-W21"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 25",
+        "week": "2026-W22"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 1",
+        "week": "2026-W23"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 8",
+        "week": "2026-W24"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 15",
+        "week": "2026-W25"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 22",
+        "week": "2026-W26"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 29",
+        "week": "2026-W27"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 6",
+        "week": "2026-W28"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 13",
+        "week": "2026-W29"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 20",
+        "week": "2026-W30"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 27",
+        "week": "2026-W31"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 3",
+        "week": "2026-W32"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 10",
+        "week": "2026-W33"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 17",
+        "week": "2026-W34"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 24",
+        "week": "2026-W35"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 31",
+        "week": "2026-W36"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 7",
+        "week": "2026-W37"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 14",
+        "week": "2026-W38"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 21",
+        "week": "2026-W39"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 28",
+        "week": "2026-W40"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 5",
+        "week": "2026-W41"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 12",
+        "week": "2026-W42"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 19",
+        "week": "2026-W43"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 26",
+        "week": "2026-W44"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 2",
+        "week": "2026-W45"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 9",
+        "week": "2026-W46"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 16",
+        "week": "2026-W47"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 23",
+        "week": "2026-W48"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 30",
+        "week": "2026-W49"
+      }
+    ]
+  },
+  "repositories": [
+    {
+      "age_days": 680,
+      "ai_summary": null,
+      "attention_metrics": {
+        "components": {
+          "dependencies": {
+            "currency_score": 100,
+            "latest_version_coverage_percentage": 100.0,
+            "outdated_count": 0,
+            "outdated_percentage": 0.0,
+            "score": 0.0,
+            "total_dependencies": 0,
+            "unknown_versions_count": 0,
+            "version_coverage_percentage": 100.0
+          },
+          "pull_requests": {
+            "availability": "available",
+            "draft_count": 1,
+            "oldest_open_age_days": 28,
+            "reason": "none",
+            "review_requested_count": 0,
+            "score": 25.8,
+            "total_open": 1
+          },
+          "security": {
+            "active_alert_counts": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total_open": 0
+            },
+            "availability": "partial",
+            "overall_state": "unknown",
+            "reason": "not_published",
+            "score": 10.0
+          },
+          "staleness": {
+            "days_since_last_push": 47,
+            "open_issues": 0,
+            "recent_commits_90d": 0,
+            "score": 35.0
+          }
+        },
+        "needs_attention": false,
+        "reasons": [
+          "pull_requests",
+          "staleness"
+        ],
+        "score": 18.7,
+        "tier": "healthy"
+      },
+      "attention_rank": 2,
+      "attention_score": 18.7,
+      "avg_commit_size": null,
+      "commit_history": {
+        "activity_rate": 0.0,
+        "commit_frequency": 0.0,
+        "consistency_score": 0,
+        "days_since_last_commit": 269,
+        "first_commit_date": "2025-01-23T20:37:35+00:00",
+        "last_commit_date": "2026-03-11T00:00:00+00:00",
+        "patterns": [
+          "minimal_activity"
+        ],
+        "recent_180d": 0,
+        "recent_365d": 8,
+        "recent_90d": 0,
+        "repository_name": "ShareSmallBiz.com",
+        "total_commits": 8
+      },
+      "commit_metrics": null,
+      "commit_velocity": 0.0,
+      "composite_score": 17.05,
+      "created_at": "2025-01-23T20:37:35+00:00",
+      "days_since_last_push": 47,
+      "description": "The Website for ShareSmallBiz.com",
+      "diagnostics_summary": {
+        "actions": {
+          "availability": "available",
+          "failure_count": 0,
+          "last_run_age_days": 28,
+          "last_run_conclusion": "success",
+          "last_run_status": "completed",
+          "reason": "none",
+          "recent_runs": 6,
+          "success_count": 6
+        },
+        "availability": "partial",
+        "issues": {
+          "availability": "available",
+          "oldest_open_age_days": 615,
+          "reason": "none",
+          "stale_over_30d": 5,
+          "stale_over_90d": 5,
+          "total_open": 5
+        },
+        "pull_requests": {
+          "availability": "available",
+          "oldest_open_age_days": 28,
+          "reason": "none",
+          "total_open": 1
+        },
+        "reason": "permission_denied",
+        "security": {
+          "availability": "partial",
+          "reason": "not_published"
+        },
+        "sources": [
+          "rest.pulls.list",
+          "rest.issues.list",
+          "rest.actions.runs"
+        ]
+      },
+      "first_commit_date": "2025-01-23T20:37:35+00:00",
+      "forks": 0,
+      "has_ci_cd": false,
+      "has_docs": false,
+      "has_license": true,
+      "has_pages": false,
+      "has_readme": true,
+      "has_tests": false,
+      "homepage": null,
+      "is_archived": false,
+      "is_fork": false,
+      "is_private": false,
+      "language": "C#",
+      "language_count": 6,
+      "language_stats": {},
+      "languages": {},
+      "largest_commit": null,
+      "last_commit_date": "2026-03-11T00:00:00+00:00",
+      "name": "ShareSmallBiz.com",
+      "pages_url": null,
+      "pull_request_summary": {
+        "availability": "available",
+        "draft_count": 1,
+        "has_open_pull_requests": true,
+        "oldest_open_age_days": 28,
+        "reason": "none",
+        "review_requested_count": 0,
+        "source": "rest.pulls.list",
+        "total_open": 1
+      },
+      "pushed_at": "2026-10-18T19:35:53+00:00",
+      "rank": 1,
+      "recent_commits_90d": 0,
+      "security_summary": {
+        "active_alert_counts": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "total_open": 0
+        },
+        "availability": "partial",
+        "feature_status": {},
+        "overall_state": "unknown",
+        "reason": "not_published",
+        "sources": []
+      },
+      "size_kb": 32824,
+      "smallest_commit": null,
+      "stars": 0,
+      "summary": {
+        "ai_generated": false,
+        "confidence_score": 60,
+        "generated_at": "2026-12-05T15:50:33.094632",
+        "generation_method": "enhanced-template",
+        "model_used": null,
+        "text": "ShareSmallBiz.com is a web application built with .NET 9 and Bootstrap 5. Built with C#. Key features: Modern web technologies: .NET 9, Bootstrap 5, Scalable and versatile architecture. Maintained project with periodic updates.",
+        "tokens_used": 0
+      },
+      "tech_stack": null,
+      "total_commits": 8,
+      "updated_at": "2026-03-11T19:21:22+00:00",
+      "url": "https://github.com/ShareSmallBiz/ShareSmallBiz.com",
+      "watchers": 0,
+      "website_url": null
+    },
+    {
+      "age_days": 649,
+      "ai_summary": null,
+      "attention_metrics": {
+        "components": {
+          "dependencies": {
+            "currency_score": 100,
+            "latest_version_coverage_percentage": 100.0,
+            "outdated_count": 0,
+            "outdated_percentage": 0.0,
+            "score": 0.0,
+            "total_dependencies": 0,
+            "unknown_versions_count": 0,
+            "version_coverage_percentage": 100.0
+          },
+          "pull_requests": {
+            "availability": "available",
+            "draft_count": 0,
+            "oldest_open_age_days": null,
+            "reason": "none",
+            "review_requested_count": 0,
+            "score": 0.0,
+            "total_open": 0
+          },
+          "security": {
+            "active_alert_counts": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total_open": 0
+            },
+            "availability": "partial",
+            "overall_state": "unknown",
+            "reason": "not_published",
+            "score": 10.0
+          },
+          "staleness": {
+            "days_since_last_push": 649,
+            "open_issues": 0,
+            "recent_commits_90d": 0,
+            "score": 100.0
+          }
+        },
+        "needs_attention": true,
+        "reasons": [
+          "staleness"
+        ],
+        "score": 28.5,
+        "tier": "watch"
+      },
+      "attention_rank": 1,
+      "attention_score": 28.5,
+      "avg_commit_size": null,
+      "commit_history": {
+        "activity_rate": 0.0,
+        "commit_frequency": 0.0,
+        "consistency_score": 0,
+        "days_since_last_commit": null,
+        "first_commit_date": "2025-02-24T03:10:45+00:00",
+        "last_commit_date": null,
+        "patterns": [
+          "stale"
+        ],
+        "recent_180d": 0,
+        "recent_365d": 0,
+        "recent_90d": 0,
+        "repository_name": ".github",
+        "total_commits": 0
+      },
+      "commit_metrics": null,
+      "commit_velocity": 0.0,
+      "composite_score": 0.0,
+      "created_at": "2025-02-24T03:10:45+00:00",
+      "days_since_last_push": 649,
+      "description": null,
+      "diagnostics_summary": {
+        "actions": {
+          "availability": "available",
+          "failure_count": 0,
+          "last_run_age_days": null,
+          "last_run_conclusion": null,
+          "last_run_status": null,
+          "reason": "none",
+          "recent_runs": 0,
+          "success_count": 0
+        },
+        "availability": "partial",
+        "issues": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "stale_over_30d": 0,
+          "stale_over_90d": 0,
+          "total_open": 0
+        },
+        "pull_requests": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "total_open": 0
+        },
+        "reason": "permission_denied",
+        "security": {
+          "availability": "partial",
+          "reason": "not_published"
+        },
+        "sources": [
+          "rest.pulls.list",
+          "rest.issues.list",
+          "rest.actions.runs"
+        ]
+      },
+      "first_commit_date": "2025-02-24T03:10:45+00:00",
+      "forks": 0,
+      "has_ci_cd": false,
+      "has_docs": false,
+      "has_license": false,
+      "has_pages": false,
+      "has_readme": true,
+      "has_tests": false,
+      "homepage": null,
+      "is_archived": false,
+      "is_fork": false,
+      "is_private": false,
+      "language": null,
+      "language_count": 0,
+      "language_stats": {},
+      "languages": {},
+      "largest_commit": null,
+      "last_commit_date": "2025-02-24T03:12:07+00:00",
+      "name": ".github",
+      "pages_url": null,
+      "pull_request_summary": {
+        "availability": "available",
+        "draft_count": 0,
+        "has_open_pull_requests": false,
+        "oldest_open_age_days": null,
+        "reason": "none",
+        "review_requested_count": 0,
+        "source": "rest.pulls.list",
+        "total_open": 0
+      },
+      "pushed_at": "2025-02-24T03:12:07+00:00",
+      "rank": 2,
+      "recent_commits_90d": 0,
+      "security_summary": {
+        "active_alert_counts": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "total_open": 0
+        },
+        "availability": "partial",
+        "feature_status": {},
+        "overall_state": "unknown",
+        "reason": "not_published",
+        "sources": []
+      },
+      "size_kb": 3,
+      "smallest_commit": null,
+      "stars": 0,
+      "summary": {
+        "ai_generated": false,
+        "confidence_score": 60,
+        "generated_at": "2026-12-05T15:50:33.094912",
+        "generation_method": "enhanced-template",
+        "model_used": null,
+        "text": "No description available.",
+        "tokens_used": 0
+      },
+      "tech_stack": null,
+      "total_commits": 0,
+      "updated_at": "2025-02-24T03:12:10+00:00",
+      "url": "https://github.com/ShareSmallBiz/.github",
+      "watchers": 0,
+      "website_url": null
+    }
+  ]
+}

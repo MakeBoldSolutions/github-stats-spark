@@ -9,6 +9,7 @@ import RepositoriesPanel from "./RepositoriesPanel";
 import ConnectionsPanel from "./ConnectionsPanel";
 import ListsPanel from "./ListsPanel";
 import DomainsPanel from "./DomainsPanel";
+import SitesPanel from "./SitesPanel";
 import styles from "./Admin.module.css";
 
 const TABS = [
@@ -16,12 +17,14 @@ const TABS = [
   { id: "repositories", label: "Repositories" },
   { id: "lists", label: "Lists" },
   { id: "domains", label: "Domains" },
+  { id: "sites", label: "Sites" },
   { id: "tokens", label: "Tokens" },
 ];
 
 /**
  * Administration: sign-in, then manage sources, repositories, the managed
- * lists and domains they are classified with, and tokens.
+ * lists and domains they are classified with, website environments, and
+ * tokens.
  * Only offered when the self-hosted admin API is present.
  */
 export default function SourcesView({ onToast }) {
@@ -141,6 +144,9 @@ export default function SourcesView({ onToast }) {
             )}
             {tab === "domains" && (
               <DomainsPanel onUnauthorized={signedOut} onChanged={changed} />
+            )}
+            {tab === "sites" && (
+              <SitesPanel onUnauthorized={signedOut} onEditLists={openLists} />
             )}
             {tab === "tokens" && (
               <ConnectionsPanel

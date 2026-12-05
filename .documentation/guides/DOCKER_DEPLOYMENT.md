@@ -189,6 +189,27 @@ panel with its reason (alerts disabled, token cannot read them, GitHub unreachab
 so it is never shown as having zero alerts. The refresh stops early, and resumes next time, when the
 GitHub rate limit falls below `SPARK_MIN_RATE_REMAINING`.
 
+### Website availability
+Register each environment's URL on an application in **Admin → Sites** (production, staging or
+development). Every `SPARK_SITES_INTERVAL` (default `5m`, minimum `1m`, `off` disables it) the worker
+requests each enabled environment, `SPARK_SITES_CONCURRENCY` at a time (default 4), and records the
+status code, response time, redirects, certificate expiry and, when it fails, why: DNS, connection,
+TLS, timeout, an error status or too many redirects. A site is **up** when the final response is 2xx
+or 3xx within `SPARK_SITES_TIMEOUT` seconds (default 10). Two failed checks in a row open an
+incident; the next successful check closes it. Certificates are flagged at 21 days and again at 7.
+`/data/sites/sites.json` is rewritten after every round for the **Sites** view; it is never part of
+the public Pages export.
+
+The checks run on their own thread, so a long GitHub collection does not delay them. Raw results are
+kept 30 days; a daily summary per environment and every incident are kept after that. An environment
+is paused or retired, never deleted, so its history stays.
+
+Only public internet addresses are checked. A URL that names this server, the home network, a
+link-local or metadata address, or a name ending in `.local`, `.lan` or similar is refused when it is
+registered; every DNS answer and every redirect target is checked again before connecting, and the
+connection goes to the address that was checked. No credentials or cookies are sent. Uptime is what
+this server observed: an outage of the home connection shows as downtime on every site.
+
 ### Automatic backups
 The worker takes a **verified** backup shortly after start and then every `SPARK_BACKUP_INTERVAL`
 (default `24h`), into the `spark-backups` volume (`/app/backups`), keeping the newest

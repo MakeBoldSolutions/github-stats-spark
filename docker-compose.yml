@@ -88,6 +88,10 @@ services:
       SPARK_BACKUP_KEEP: ${SPARK_BACKUP_KEEP:-14}
       # Dependabot alert refresh, on its own timer ("off" disables it).
       SPARK_SECURITY_INTERVAL: ${SPARK_SECURITY_INTERVAL:-6h}
+      # Website availability checks, on their own timer ("off" disables them).
+      SPARK_SITES_INTERVAL: ${SPARK_SITES_INTERVAL:-5m}
+      SPARK_SITES_TIMEOUT: ${SPARK_SITES_TIMEOUT:-10}
+      SPARK_SITES_CONCURRENCY: ${SPARK_SITES_CONCURRENCY:-4}
       # Public export to GitHub Pages after each successful collection; off
       # unless a repository is named. The token comes from the admin
       # connection named here (fine-grained, Contents: write on that repo only).

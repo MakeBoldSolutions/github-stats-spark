@@ -45,6 +45,29 @@ def _security_interval(value: Optional[str], default: int) -> int:
     return max(15 * 60, parse_duration(value, "SPARK_SECURITY_INTERVAL"))
 
 
+def _sites_interval(value: Optional[str]) -> int:
+    """Seconds between website checks (default 5m, minimum 1m); ``off`` disables."""
+    if value is None or value.strip() == "":
+        return 5 * 60
+    if value.strip().lower() in {"off", "false", "no", "0"}:
+        return 0
+    return max(60, parse_duration(value, "SPARK_SITES_INTERVAL"))
+
+
+def _bounded_int(
+    value: Optional[str], name: str, default: int, low: int, high: int
+) -> int:
+    if value is None or value.strip() == "":
+        return default
+    try:
+        number = int(value)
+    except ValueError as error:
+        raise SettingsError(f"{name} must be a whole number (got {value!r})") from error
+    if not low <= number <= high:
+        raise SettingsError(f"{name} must be between {low} and {high}")
+    return number
+
+
 def _flag(value: Optional[str], default: bool) -> bool:
     if value is None or value.strip() == "":
         return default
@@ -72,6 +95,9 @@ class WorkerSettings:
     backup_interval_seconds: int = 24 * 3600  # 0 disables scheduled backups
     backup_keep: int = 14
     security_interval_seconds: int = 6 * 3600  # 0 disables the refresh
+    sites_interval_seconds: int = 5 * 60  # 0 disables website checks
+    sites_timeout_seconds: int = 10
+    sites_concurrency: int = 4
     # GitHub Pages public export; off unless a repository is named.
     pages_repository: str = ""
     pages_branch: str = "pages-data"
@@ -135,6 +161,13 @@ class WorkerSettings:
             backup_keep=max(1, int(env.get("SPARK_BACKUP_KEEP", "14"))),
             security_interval_seconds=_security_interval(
                 env.get("SPARK_SECURITY_INTERVAL"), interval
+            ),
+            sites_interval_seconds=_sites_interval(env.get("SPARK_SITES_INTERVAL")),
+            sites_timeout_seconds=_bounded_int(
+                env.get("SPARK_SITES_TIMEOUT"), "SPARK_SITES_TIMEOUT", 10, 1, 60
+            ),
+            sites_concurrency=_bounded_int(
+                env.get("SPARK_SITES_CONCURRENCY"), "SPARK_SITES_CONCURRENCY", 4, 1, 16
             ),
         )
         pages_repository = env.get("SPARK_PAGES_REPOSITORY", "").strip()

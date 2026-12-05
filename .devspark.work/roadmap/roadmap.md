@@ -133,7 +133,7 @@ without a schema rewrite. No tenants, billing, or multi-admin in this roadmap.
 - **Public site:** every enabled source published to GitHub Pages from the server's allowlisted export (ps-024, delivered).
 - **Access and privacy:** admin authentication (ps-004, delivered), private/client data boundary (ps-005, unblocked: constitution v1.2.0 amended 2026-11-16).
 - **GitHub intelligence:** Dependabot detail and lifecycle (ps-006, delivered), alert history, CI/PR/release evidence (ps-007, 010).
-- **Website health:** availability/TLS, Lighthouse lab audits (ps-011, 012).
+- **Website health:** availability/TLS, Lighthouse lab audits and site screenshots (ps-011, 012).
 - **Delivery intelligence:** DevSpark roadmap visibility, synthetic smoke checks, release/verification timeline (ps-013, 014, 015).
 - **Digital presence:** search visibility, traffic and field performance (ps-016, 017).
 - **Communication:** notifications, client/executive reports, optional AI narrative (ps-008, 018, 019).

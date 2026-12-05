@@ -54,7 +54,8 @@ services:
     image: github-stats-spark-worker:${SPARK_IMAGE_TAG:-local}
     pull_policy: build
     # Long-running scheduler. Collects on start (SPARK_RUN_ON_START) and then
-    # every SPARK_REFRESH_INTERVAL. To force a run now, restart this container.
+    # every SPARK_REFRESH_INTERVAL. To force a run now, use Collect all now in Admin
+    # (or Collect now on one source), or restart this container.
     restart: unless-stopped
     # Bounded so the stack coexists with other workloads on the home server.
     mem_limit: 1g

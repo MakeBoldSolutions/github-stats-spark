@@ -44,9 +44,13 @@ class SecurityRunResult:
 
 
 def _repository_tokens(
-    registry: Registry, box: SecretBox, default_token: str
+    registry: Registry,
+    box: SecretBox,
+    default_token: str,
+    source_id: Optional[int] = None,
 ) -> List[tuple]:
-    """(repository, token) for each public repository an enabled source reaches.
+    """(repository, token) for each public repository an enabled source reaches
+    (only ``source_id``'s repositories when given).
 
     A repository reached by several sources uses the first one whose
     connection can be used; ``None`` when none can."""
@@ -56,6 +60,11 @@ def _repository_tokens(
         if repo["is_private"]:
             continue
         reaching = [sources[s["id"]] for s in repo["sources"] if s["id"] in sources]
+        if source_id is not None:
+            if source_id not in {s["id"] for s in reaching}:
+                continue
+            # The requested source's own connection first.
+            reaching.sort(key=lambda s: s["id"] != source_id)
         if not reaching:
             continue
         token: Optional[str] = None
@@ -78,13 +87,15 @@ def refresh_dependabot(
     stop_event: Optional[threading.Event] = None,
     log: Callable[[str], None] = lambda msg: print(msg, flush=True),
     on_progress: Callable[[], None] = lambda: None,
+    source_id: Optional[int] = None,
 ) -> SecurityRunResult:
-    """Check every public repository and rewrite ``security/dependabot.json``."""
+    """Check every public repository (or only those ``source_id`` reaches) and
+    rewrite ``security/dependabot.json`` from all stored alerts."""
     stop_event = stop_event or threading.Event()
     result = SecurityRunResult()
     registry = Registry.open(settings.registry_path)
     try:
-        pairs = _repository_tokens(registry, box, default_token)
+        pairs = _repository_tokens(registry, box, default_token, source_id)
         for index, (repo, token) in enumerate(pairs):
             if stop_event.is_set():
                 result.skipped += len(pairs) - index

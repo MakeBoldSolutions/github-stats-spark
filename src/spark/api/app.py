@@ -27,7 +27,11 @@ from spark.registry.discovery import (
     validate_access,
 )
 from spark.registry.secrets import SecretBox, SecretError
-from spark.registry.store import RegistryError, normalize_identifier
+from spark.registry.store import (
+    CollectionBusyError,
+    RegistryError,
+    normalize_identifier,
+)
 
 COOKIE = "spark_session"
 
@@ -169,6 +173,9 @@ def create_app(
                     "repository_count",
                     "last_discovery_at",
                     "connection_id",
+                    "last_collection_at",
+                    "last_collection_outcome",
+                    "last_collection_reason",
                 )
             },
             "enabled": bool(source["enabled"]),
@@ -436,8 +443,33 @@ def create_app(
     def refresh(
         session=admin, registry: Registry = Depends(get_registry)
     ) -> Dict[str, Any]:
-        """Ask the worker to collect now; the worker picks this up within seconds."""
-        request_id = registry.request_refresh()
+        """Ask the worker to collect every source now; it starts within seconds.
+        Refused (409 ``busy``) while a collection runs or a request waits."""
+        return request_collection(registry, None)
+
+    @app.post("/api/sources/{source_id}/collect", status_code=202)
+    def collect_source(
+        source_id: int, session=admin, registry: Registry = Depends(get_registry)
+    ) -> Dict[str, Any]:
+        """Ask the worker to collect only this source now."""
+        try:
+            source = registry.get_source(source_id)
+        except RegistryError as error:
+            raise http_error(error) from error
+        if not source["enabled"]:
+            raise HTTPException(
+                409,
+                {"code": "disabled", "message": "enable the source to collect it"},
+            )
+        return {**request_collection(registry, source_id), "source_id": source_id}
+
+    def request_collection(
+        registry: Registry, source_id: Optional[int]
+    ) -> Dict[str, Any]:
+        try:
+            request_id = registry.request_refresh(source_id)
+        except CollectionBusyError as error:
+            raise HTTPException(409, {"code": "busy", "message": str(error)}) from error
         return {"requested": True, "id": request_id}
 
     return app

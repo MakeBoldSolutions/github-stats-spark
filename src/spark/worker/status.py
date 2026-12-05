@@ -158,6 +158,12 @@ class StatusStore:
         self.state["running_since"] = iso(started)
         self._save()
 
+    def mark_idle(self) -> None:
+        """End a run that does not count as a full collection attempt."""
+        self.state["state"] = "idle"
+        self.state.pop("running_since", None)
+        self._save()
+
     def record_attempt(
         self,
         *,

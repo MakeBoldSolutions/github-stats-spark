@@ -179,10 +179,62 @@ describe("<SourcesView />", () => {
     const user = userEvent.setup();
     render(<SourcesView />);
     await user.click(
-      await screen.findByRole("button", { name: "Collect now" }),
+      await screen.findByRole("button", { name: "Collect all now" }),
     );
     expect(refresh).toHaveBeenCalled();
     expect(await screen.findByText(/Collection requested/)).toBeInTheDocument();
+  });
+
+  it("collects one source on demand and shows its latest collection", async () => {
+    vi.spyOn(adminApi, "session").mockResolvedValue(session);
+    adminApi.sources.mockResolvedValue([
+      {
+        ...source,
+        last_collection_at: "2026-12-05T10:00:00+00:00",
+        last_collection_outcome: "failed",
+        last_collection_reason: "no repositories were collected",
+      },
+    ]);
+    const collect = vi
+      .spyOn(adminApi, "collectSource")
+      .mockResolvedValue({ requested: true });
+    const user = userEvent.setup();
+    render(<SourcesView />);
+    expect(
+      await screen.findByText(/Collection failed .*no repositories/),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Collect Acme now" }));
+    expect(collect).toHaveBeenCalledWith(1);
+    expect(await screen.findByText(/Collecting Acme/)).toBeInTheDocument();
+  });
+
+  it("explains a refused collection while another one runs", async () => {
+    vi.spyOn(adminApi, "session").mockResolvedValue(session);
+    vi.spyOn(adminApi, "collectSource").mockRejectedValue(
+      new ApiError(409, {
+        code: "busy",
+        message:
+          "Not started: a collection is running. Try again when it ends.",
+      }),
+    );
+    const user = userEvent.setup();
+    render(<SourcesView />);
+    await user.click(
+      await screen.findByRole("button", { name: "Collect Acme now" }),
+    );
+    expect(
+      await screen.findByText(/a collection is running/),
+    ).toBeInTheDocument();
+  });
+
+  it("offers no per-source collection for a disabled source", async () => {
+    vi.spyOn(adminApi, "session").mockResolvedValue(session);
+    adminApi.sources.mockResolvedValue([{ ...source, enabled: false }]);
+    render(<SourcesView />);
+    expect(await screen.findByText(/disabled/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Collect Acme now" }),
+    ).not.toBeInTheDocument();
   });
 
   it("never keeps the token after saving and warns when encryption is off", async () => {

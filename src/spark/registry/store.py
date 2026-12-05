@@ -30,6 +30,16 @@ class NotFoundError(RegistryError):
     """The record named by an id or repository name does not exist."""
 
 
+class CollectionBusyError(RegistryError):
+    """A collection is running, or a request is already waiting. Requests are
+    refused rather than queued, so runs never overlap or pile up."""
+
+
+# A lock whose holder has not reported for this long belongs to a worker that
+# stopped without releasing it; it no longer blocks requests.
+STALE_LOCK_SECONDS = 600
+
+
 class UnknownNameError(RegistryError):
     """A client, project or application name that is not in its managed list
     (or is retired). Names are never created as a side effect of assignment."""
@@ -375,13 +385,103 @@ class Registry:
         return self.get_source(source_id)
 
     # -- refresh requests (the API asks, the worker acts) -------------------
-    def request_refresh(self) -> int:
-        with self.conn:
-            return inserted_id(
-                self.conn.execute(
-                    "INSERT INTO refresh_request (requested_at) VALUES (?)",
-                    (now_iso(),),
+    def _immediate(self) -> None:
+        """Start a write transaction now, so a check and the write it guards
+        cannot interleave with another process doing the same."""
+        if self.conn.in_transaction:
+            self.conn.commit()
+        self.conn.execute("BEGIN IMMEDIATE")
+
+    def collection_busy(self) -> Optional[str]:
+        """Why a new collection request would be refused, or None."""
+        if self.pending_refresh():
+            return "a collection request is already waiting"
+        row = self.conn.execute(
+            "SELECT heartbeat_at FROM collection_lock WHERE id = 1"
+        ).fetchone()
+        if row:
+            seen = datetime.fromisoformat(row["heartbeat_at"])
+            age = (datetime.now(timezone.utc) - seen).total_seconds()
+            if age < STALE_LOCK_SECONDS:
+                return "a collection is running"
+        return None
+
+    def request_refresh(self, source_id: Optional[int] = None) -> int:
+        """Ask the worker to collect every source, or only ``source_id``.
+
+        Raises CollectionBusyError while a collection runs or a request waits."""
+        self._immediate()
+        try:
+            busy = self.collection_busy()
+            if busy:
+                raise CollectionBusyError(
+                    f"Not started: {busy}. Try again when it ends."
                 )
+            request_id = inserted_id(
+                self.conn.execute(
+                    "INSERT INTO refresh_request (requested_at, source_id)"
+                    " VALUES (?, ?)",
+                    (now_iso(), source_id),
+                )
+            )
+            self.conn.commit()
+            return request_id
+        except BaseException:
+            self.conn.rollback()
+            raise
+
+    def next_refresh_request(self) -> Optional[Dict[str, Any]]:
+        """The oldest waiting request (``id``, ``source_id``), left unhandled."""
+        row = self.conn.execute(
+            "SELECT id, source_id FROM refresh_request WHERE handled_at IS NULL"
+            " ORDER BY id LIMIT 1"
+        ).fetchone()
+        return dict(row) if row else None
+
+    def begin_collection(self, source_id: Optional[int] = None) -> int:
+        """Take the collection lock and mark every waiting request handled (this
+        run serves them). Returns how many requests it consumed."""
+        self._immediate()
+        try:
+            at = now_iso()
+            self.conn.execute(
+                "INSERT OR REPLACE INTO collection_lock"
+                " (id, source_id, started_at, heartbeat_at) VALUES (1, ?, ?, ?)",
+                (source_id, at, at),
+            )
+            consumed = self.conn.execute(
+                "UPDATE refresh_request SET handled_at = ? WHERE handled_at IS NULL",
+                (at,),
+            ).rowcount
+            self.conn.commit()
+            return consumed
+        except BaseException:
+            self.conn.rollback()
+            raise
+
+    def touch_collection(self) -> None:
+        """Show the lock's holder is still alive."""
+        with self.conn:
+            self.conn.execute(
+                "UPDATE collection_lock SET heartbeat_at = ? WHERE id = 1",
+                (now_iso(),),
+            )
+
+    def end_collection(self) -> None:
+        """Release the collection lock (also used when a worker starts)."""
+        with self.conn:
+            self.conn.execute("DELETE FROM collection_lock")
+
+    def record_source_collection(
+        self, source_id: int, outcome: str, reason: str = ""
+    ) -> None:
+        """Record a source's latest collection: success, failed or skipped."""
+        with self.conn:
+            self.conn.execute(
+                "UPDATE source SET last_collection_at = ?,"
+                " last_collection_outcome = ?, last_collection_reason = ?"
+                " WHERE id = ?",
+                (now_iso(), outcome, reason[:200], source_id),
             )
 
     def pending_refresh(self) -> bool:

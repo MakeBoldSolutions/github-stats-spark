@@ -29,8 +29,8 @@ How a run works: the worker runs `spark unified` in a staging directory, checks 
 produced, and only then swaps it into the served volumes with an atomic symlink rename. A failed or
 interrupted run publishes nothing, so the dashboard keeps the last good data. Each run updates
 `/data/status.json`, which the dashboard header shows as **up to date**, **refreshed with errors**,
-**refresh paused** (rate limit), or **last refresh failed**. To force a run now, restart the `worker`
-container. `docker compose ps` shows the worker as unhealthy if its loop stops.
+**refresh paused** (rate limit), or **last refresh failed**. To force a run now, use **Collect all now**
+in Admin (or restart the `worker` container). `docker compose ps` shows the worker as unhealthy if its loop stops.
 
 The first run after upgrading from the one-shot setup moves the existing `users` directory into
 `.releases/legacy-*` and replaces it with a link (a brief one-time gap). Only the two newest releases are kept.
@@ -58,7 +58,8 @@ keeps private data out of this release). Prefer a secret file over `GITHUB_TOKEN
 2. Stack variables: `SPARK_USER`, `GITHUB_TOKEN` (or the secret-file approach), `BIND_ADDRESS=192.168.1.197`,
    `WEB_PORT=8086`.
 3. Deploy. Both containers become healthy; the worker collects on start and then every interval.
-4. To collect immediately, use **Collect now** in Admin, or restart the `worker` container in Portainer.
+4. To collect immediately, use **Collect all now** in Admin (or **Collect now** on one source), or restart
+   the `worker` container in Portainer.
 5. Browse to `http://192.168.1.197:8086` from the LAN.
 
 The default bind is `127.0.0.1`; the app has no authentication yet, so keep it on the trusted LAN and do
@@ -134,7 +135,16 @@ dashboard shows a **Sources** page only when the API answers; on GitHub Pages it
   encrypted at rest. A token's expiry is tracked: the page warns when one is within 14 days, and a
   source whose token has expired reports `connection_unusable` instead of silently using another.
   Sources without a token use the stack's `GITHUB_TOKEN`.
-- **Collect now:** asks the worker to collect; it starts within seconds.
+- **Collect all now:** asks the worker to collect every source; it starts within seconds.
+- **Collect now** (on a source in the Sources table, or above a dashboard scoped to one source):
+  collects only that source, refreshes the Dependabot alerts of its repositories, and publishes Pages.
+  Other sources' data and the regular schedule are unchanged. Repository data is still fetched only
+  for repositories pushed since they were last collected. Each source shows its latest collection
+  (time, outcome, reason) in the Sources table.
+- **One collection at a time:** while a collection runs, or a request is already waiting, a new
+  request is refused with "a collection is running" (or "already waiting") rather than queued. Try
+  again when it ends. A lock left by a worker that stopped mid-run is released when the worker
+  starts, and ignored after 10 minutes without a heartbeat.
 
 **Scope and sections**
 - **Scope:** the bar under the header chooses what every section shows: the whole portfolio, a
@@ -151,8 +161,8 @@ dashboard shows a **Sources** page only when the API answers; on GitHub Pages it
   collection time. A repository whose alerts could not be read shows why, never zero.
 - **Links:** a repository name in Security opens that repository's details; the details drawer has a
   Security panel listing its open alerts.
-- **Reload data** (footer) re-reads the published files in the browser. **Collect now** (Admin) asks
-  the worker to collect from GitHub.
+- **Reload data** (footer) re-reads the published files in the browser. **Collect all now** and
+  **Collect now** (Admin) ask the worker to collect from GitHub.
 
 **Security notes**
 - Passwords are stored as Argon2id hashes; session cookies are `HttpOnly`, `SameSite=Strict`, and only
@@ -181,7 +191,8 @@ After the first collection, and then every `SPARK_SECURITY_INTERVAL` (default `6
 `off` disables it), the worker reads every Dependabot alert (open, dismissed and fixed, all pages) for
 each **public** repository an enabled source reaches. Alerts are kept in the database, one observation
 of the counts is added per read, and `/data/security/dependabot.json` is rewritten for the **Security**
-view. "Collect now" also triggers it. The result appears in `/data/status.json` under `security`.
+view. "Collect all now" also triggers it; "Collect now" on one source refreshes only that source's
+repositories and leaves the schedule and the `security` status entry unchanged. The result appears in `/data/status.json` under `security`.
 
 The token needs read access to Dependabot alerts: for a fine-grained token, the **Dependabot alerts**
 repository permission set to read. A repository that cannot be read is listed in the view's Coverage

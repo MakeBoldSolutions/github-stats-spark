@@ -289,6 +289,22 @@ MIGRATIONS: List[str] = [
     );
     CREATE INDEX site_incident_lookup ON site_incident (environment_id, started_at);
     """,
+    # 6: collect one source on demand. A request may name a source (NULL means
+    # every source). The worker holds the single collection_lock row while it
+    # collects, so the API can refuse a request instead of queueing one. Each
+    # source records its own latest collection.
+    """
+    ALTER TABLE refresh_request ADD COLUMN source_id INTEGER;
+    CREATE TABLE collection_lock (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        source_id INTEGER,
+        started_at TEXT NOT NULL,
+        heartbeat_at TEXT NOT NULL
+    );
+    ALTER TABLE source ADD COLUMN last_collection_at TEXT;
+    ALTER TABLE source ADD COLUMN last_collection_outcome TEXT;
+    ALTER TABLE source ADD COLUMN last_collection_reason TEXT;
+    """,
 ]
 
 

@@ -13,6 +13,7 @@ import useSites from "@/hooks/useSites";
 import LoadingState from "@/components/Common/LoadingState";
 import FilterControls from "@/components/Common/FilterControls";
 import PageHeader from "@/components/Common/PageHeader";
+import CollectSourceAction from "@/components/Common/CollectSourceAction";
 import ContributionHeatmap from "@/components/Visualizations/ContributionHeatmap";
 import ProfileHero from "@/components/ProfileHero/ProfileHero";
 import { Card, Button } from "@/components/Brand";
@@ -186,6 +187,13 @@ function App() {
   const standaloneView = onAdminView || onSecurityView || onSitesView;
   const loading = (dataLoading || portfolioLoading) && !standaloneView;
   const error = standaloneView ? null : dataError;
+  // The source the view is scoped to, when the admin can collect it.
+  const collectable =
+    adminAvailable && selfHosted && scope.source && !onAdminView
+      ? (portfolio.sources || []).find(
+          (source) => source.slug === scope.source && source.enabled,
+        )
+      : null;
   const emptyScope =
     selfHosted && data && (data.repositories || []).length === 0;
 
@@ -216,6 +224,12 @@ function App() {
           >
             <div className="container">
               <div className="mt-xl mb-xl">
+                {collectable && (
+                  <CollectSourceAction
+                    source={collectable}
+                    onToast={addToast}
+                  />
+                )}
                 {onAdminView && (
                   <Suspense
                     fallback={<LoadingState message="Loading admin..." />}

@@ -92,7 +92,7 @@ export default function SourcesView({ onToast }) {
             </span>
             <div className={styles.actions}>
               <Button size="sm" variant="secondary" onClick={collectNow}>
-                Collect now
+                Collect all now
               </Button>
               <Button size="sm" variant="ghost" onClick={signOut}>
                 Sign out

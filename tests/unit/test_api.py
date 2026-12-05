@@ -90,6 +90,7 @@ def test_health_is_public_and_everything_else_requires_sign_in(client):
         ("get", "/api/portfolio"),
         ("post", "/api/sources"),
         ("post", "/api/refresh"),
+        ("post", "/api/sources/1/collect"),
         ("post", "/api/connections"),
         ("patch", "/api/repositories"),
         ("delete", "/api/sources/1"),
@@ -392,6 +393,82 @@ def test_refresh_request_is_picked_up_once_by_the_worker_side(admin, db_path):
     assert registry.consume_refresh_requests() == 1
     assert registry.consume_refresh_requests() == 0
     registry.close()
+
+
+def _source_id(db_path, enabled=True):
+    registry = Registry.open(db_path)
+    source = registry.add_source("org", "Acme")
+    registry.set_source_enabled(source["id"], enabled)
+    registry.close()
+    return source["id"]
+
+
+def test_one_source_can_be_collected_on_demand(admin, db_path):
+    source_id = _source_id(db_path)
+    response = admin.post(f"/api/sources/{source_id}/collect")
+    assert response.status_code == 202
+    assert response.json()["source_id"] == source_id
+    registry = Registry.open(db_path)
+    assert registry.next_refresh_request()["source_id"] == source_id
+    registry.close()
+
+
+def test_a_second_request_is_refused_while_one_waits(admin, db_path):
+    source_id = _source_id(db_path)
+    assert admin.post(f"/api/sources/{source_id}/collect").status_code == 202
+    for path in (f"/api/sources/{source_id}/collect", "/api/refresh"):
+        response = admin.post(path)
+        assert response.status_code == 409, path
+        assert response.json()["detail"]["code"] == "busy"
+        assert "already waiting" in response.json()["detail"]["message"]
+
+
+def test_requests_are_refused_while_a_collection_runs(admin, db_path):
+    source_id = _source_id(db_path)
+    registry = Registry.open(db_path)
+    registry.begin_collection(None)
+    registry.close()
+    response = admin.post(f"/api/sources/{source_id}/collect")
+    assert response.status_code == 409
+    assert "running" in response.json()["detail"]["message"]
+
+    registry = Registry.open(db_path)
+    registry.end_collection()
+    registry.close()
+    assert admin.post(f"/api/sources/{source_id}/collect").status_code == 202
+
+
+def test_a_stale_lock_does_not_block_requests(admin, db_path):
+    registry = Registry.open(db_path)
+    registry.begin_collection(None)
+    with registry.conn:
+        registry.conn.execute(
+            "UPDATE collection_lock SET heartbeat_at = '2020-01-01T00:00:00+00:00'"
+        )
+    registry.close()
+    assert admin.post("/api/refresh").status_code == 202
+
+
+def test_a_disabled_or_missing_source_is_refused(admin, db_path):
+    source_id = _source_id(db_path, enabled=False)
+    response = admin.post(f"/api/sources/{source_id}/collect")
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "disabled"
+    assert admin.post("/api/sources/999/collect").status_code == 404
+    registry = Registry.open(db_path)
+    assert registry.next_refresh_request() is None
+    registry.close()
+
+
+def test_sources_show_their_latest_collection(admin, db_path):
+    source_id = _source_id(db_path)
+    registry = Registry.open(db_path)
+    registry.record_source_collection(source_id, "failed", "no repositories")
+    registry.close()
+    listed = admin.get("/api/sources").json()[0]
+    assert listed["last_collection_outcome"] == "failed"
+    assert listed["last_collection_reason"] == "no repositories"
+    assert listed["last_collection_at"]
 
 
 # -- credential resolution (used by the worker) -----------------------------------

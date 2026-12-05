@@ -35,6 +35,9 @@ from spark.worker.settings import WorkerSettings
 from spark.worker.status import StatusStore, utcnow
 
 HEARTBEAT_EVERY_SECONDS = 15
+# How often a running collection refreshes its lock in the registry; well
+# inside STALE_LOCK_SECONDS, after which the API stops honouring the lock.
+LOCK_TOUCH_SECONDS = 60
 RATE_LIMIT_RESUME_PAD_SECONDS = 60
 BACKUP_RETRY_SECONDS = 15 * 60
 
@@ -65,6 +68,8 @@ class CollectionWorker:
             settings.status_path, settings.interval_seconds, settings.users
         )
         self._last_beat = 0.0
+        self._locked = False
+        self._last_lock_touch = 0.0
 
     # -- liveness -----------------------------------------------------
     def heartbeat(self, force: bool = False) -> None:
@@ -77,15 +82,61 @@ class CollectionWorker:
             path.write_text(str(time.time()), encoding="utf-8")
         except OSError:
             pass  # liveness is best-effort; collection must not depend on it
+        if (
+            self._locked
+            and time.monotonic() - self._last_lock_touch >= LOCK_TOUCH_SECONDS
+        ):
+            self._last_lock_touch = time.monotonic()
+            self._with_registry(lambda registry: registry.touch_collection())
+
+    def _with_registry(self, action) -> None:
+        """Run a small registry write; never raises (a busy or missing database
+        must not stop collection)."""
+        try:
+            registry = Registry.open(self.settings.registry_path)
+            try:
+                action(registry)
+            finally:
+                registry.close()
+        except Exception as error:  # noqa: BLE001
+            self.log(f"Registry update skipped: {type(error).__name__}: {error}")
+
+    def _lock(self, source_id: Optional[int]) -> None:
+        """Hold the collection lock (the API refuses requests while it is held)
+        and consume the waiting requests this run serves."""
+        self._with_registry(lambda registry: registry.begin_collection(source_id))
+        self._locked = True
+        self._last_lock_touch = time.monotonic()
+
+    def _unlock(self) -> None:
+        self._locked = False
+        self._with_registry(lambda registry: registry.end_collection())
 
     # -- one collection cycle ------------------------------------------
-    def run_once(self) -> str:
-        """Run one cycle and return its outcome (success/partial/failed/skipped)."""
+    def run_once(self, source_id: Optional[int] = None) -> str:
+        """Run one cycle and return its outcome (success/partial/failed/skipped).
+
+        With ``source_id`` only that source is collected: the other sources'
+        published files stay as they are, and the schedule and the overall
+        status of the last full collection are not changed."""
+        self._lock(source_id)
+        try:
+            return self._collect(source_id)
+        finally:
+            self._unlock()
+
+    def _collect(self, source_id: Optional[int]) -> str:
         s = self.settings
+        scoped = source_id is not None
         token = os.environ.get("GITHUB_TOKEN", "")
         started = self.now()
 
         rate = self.rate_limit_fn(token) if token else None
+        if rate and rate["remaining"] < s.min_rate_remaining and source_id is not None:
+            reason = f"GitHub rate limit low ({rate['remaining']} remaining)"
+            self._record_source(source_id, "skipped", reason)
+            self.log(f"Source collection skipped: {reason}")
+            return "skipped"
         if rate and rate["remaining"] < s.min_rate_remaining:
             reset_at = datetime.fromisoformat(rate["reset_at"])
             resume = max(
@@ -120,8 +171,12 @@ class CollectionWorker:
 
             env = dict(os.environ)
             env["SPARK_CACHE_DIR"] = str(s.cache_dir)
-            jobs, problems, portfolio_count = self._refresh_registry(token, stage)
+            jobs, problems, portfolio_count = self._refresh_registry(
+                token, stage, source_id
+            )
             users = [job["label"] for job in jobs]
+            if scoped and not jobs:
+                reason = "the source is disabled, removed, or its token is unusable"
             ok_users, failed_users = [], []
             for job in jobs:
                 label = job["label"]
@@ -147,11 +202,14 @@ class CollectionWorker:
                 exit_code = result.exit_code
                 if result.ok and self._has_valid_data(stage, job["slug"]):
                     ok_users.append(label)
+                    self._record_source(job["source_id"], "success")
                 else:
                     failed_users.append(label)
-                    reason = self._failure_reason(result, label) or reason
+                    failure = self._failure_reason(result, label)
+                    reason = failure or reason
+                    self._record_source(job["source_id"], "failed", failure)
 
-            if ok_users or (not users and portfolio_count):
+            if ok_users or (not scoped and not users and portfolio_count):
                 release_id = started.strftime("%Y%m%dT%H%M%SZ")
                 publish.publish_tree(stage / "data", s.data_dir, release_id)
                 publish.publish_tree(stage / "output", s.output_dir, release_id)
@@ -170,6 +228,9 @@ class CollectionWorker:
             outcome, reason = "failed", f"{type(error).__name__}: {error}"
         finally:
             shutil.rmtree(stage, ignore_errors=True)
+
+        if source_id is not None:
+            return self._finish_source(source_id, outcome, reason)
 
         finished = self.now()
         delay = (
@@ -190,6 +251,38 @@ class CollectionWorker:
             self.publish_pages()
         return outcome
 
+    def _finish_source(self, source_id: int, outcome: str, reason: str) -> str:
+        """End a one-source run: refresh that source's Dependabot alerts and
+        publish Pages, leaving the schedule and full-run status untouched."""
+        self.status.mark_idle()
+        self.log(f"Source collection {outcome}: {reason or 'ok'}")
+        if outcome == "failed":
+            # Also covers a source with no job and an unexpected error.
+            self._record_source(source_id, "failed", reason)
+            return outcome
+        if self.settings.security_interval_seconds > 0:
+            try:
+                security_refresh.refresh_dependabot(
+                    self.settings,
+                    self.secret_box,
+                    os.environ.get("GITHUB_TOKEN", ""),
+                    stop_event=self.stop_event,
+                    log=self.log,
+                    on_progress=self.heartbeat,
+                    source_id=source_id,
+                )
+            except Exception as error:  # noqa: BLE001 - the loop must survive anything
+                self.log(f"Dependabot refresh for the source failed: {error}")
+        self.publish_pages()
+        return outcome
+
+    def _record_source(self, source_id: int, outcome: str, reason: str = "") -> None:
+        self._with_registry(
+            lambda registry: registry.record_source_collection(
+                source_id, outcome, reason
+            )
+        )
+
     def publish_pages(self) -> None:
         """Publish the public export to GitHub Pages when it is configured."""
         if not self.settings.pages_enabled:
@@ -198,8 +291,9 @@ class CollectionWorker:
         record = publish_pages(self.settings, self.secret_box, at, log=self.log)
         self.status.record_pages(at=at, record=record)
 
-    def _refresh_registry(self, token: str, stage):
-        """Discover sources and write portfolio.json into the stage.
+    def _refresh_registry(self, token: str, stage, source_id: Optional[int] = None):
+        """Discover sources (or only ``source_id``) and write portfolio.json
+        into the stage.
 
         Returns (dashboards to collect, source problems, portfolio repository count).
         A failing source is recorded on that source and reported; it never
@@ -220,7 +314,9 @@ class CollectionWorker:
                     clients[source_token] = self.github_factory(source_token)
                 return clients[source_token]
 
-            results = run_discovery(registry, github_for=github_for)
+            results = run_discovery(
+                registry, github_for=github_for, source_id=source_id
+            )
             payload = write_portfolio(registry, stage / "data" / "portfolio.json")
             sources = {src["id"]: src for src in registry.list_sources()}
             problems = [
@@ -231,10 +327,13 @@ class CollectionWorker:
             ]
             jobs = []
             for source in registry.list_sources(enabled_only=True):
+                if source_id is not None and source["id"] != source_id:
+                    continue
                 job = self._dashboard_job(registry, source)
                 if job:
                     jobs.append(job)
-            self.status.state["users"] = [job["label"] for job in jobs]
+            if source_id is None:
+                self.status.state["users"] = [job["label"] for job in jobs]
             return jobs, problems, payload["repository_count"]
         finally:
             registry.close()
@@ -256,6 +355,7 @@ class CollectionWorker:
         if kind == "repo":
             owner, _, repository = identifier.partition("/")
         return {
+            "source_id": source["id"],
             "label": identifier,
             "owner": owner,
             "repository": repository,
@@ -432,19 +532,20 @@ class CollectionWorker:
         return result.outcome
 
     # -- scheduling ----------------------------------------------------
-    def _refresh_requested(self) -> bool:
-        """True once if the admin asked for a refresh (via the database)."""
+    def _next_request(self) -> Optional[dict]:
+        """The admin's oldest waiting collection request, if any. It is consumed
+        when the run that serves it takes the collection lock."""
         path = self.settings.registry_path
         if not path.exists():
-            return False
+            return None
         try:
             registry = Registry.open(path)
             try:
-                return registry.consume_refresh_requests() > 0
+                return registry.next_refresh_request()
             finally:
                 registry.close()
         except Exception:  # noqa: BLE001 - a busy DB must not stop the loop
-            return False
+            return None
 
     def run_forever(self) -> None:
         s = self.settings
@@ -454,20 +555,26 @@ class CollectionWorker:
             else self.now() + timedelta(seconds=s.interval_seconds)
         )
         self.status.schedule(next_due)
+        # A lock left by a worker that stopped mid-run must not block requests.
+        if s.registry_path.exists():
+            self._with_registry(lambda registry: registry.end_collection())
         SiteMonitor(s, log=self.log).start(self.stop_event)
         while not self.stop_event.is_set():
             self.heartbeat()
             self.backup_if_due()
-            requested = self._refresh_requested()
-            if self.now() >= next_due or requested:
+            request = self._next_request()
+            if self.now() >= next_due or (request and request["source_id"] is None):
+                # A full run also serves a source request that is waiting.
                 self.run_once()
-                self.security_if_due(force=requested)
+                self.security_if_due(force=request is not None)
                 next_run = self.status.state.get("next_run_at")
                 next_due = (
                     datetime.fromisoformat(next_run)
                     if next_run
                     else self.now() + timedelta(seconds=s.interval_seconds)
                 )
+            elif request:
+                self.run_once(request["source_id"])
             else:
                 self.security_if_due()
             self.stop_event.wait(timeout=5)

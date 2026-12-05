@@ -436,15 +436,189 @@ def test_registry_is_seeded_from_spark_user_once(settings):
 
 
 # -- admin integration (ps-004) ---------------------------------------------
-def test_refresh_request_from_the_api_is_consumed_once(settings):
+def test_refresh_request_from_the_api_is_served_by_the_next_run(settings):
     from spark.registry import Registry
 
     registry = Registry.open(settings.db_path)
     registry.request_refresh()
     registry.close()
     worker = _make(settings, _good_runner())
-    assert worker._refresh_requested() is True
-    assert worker._refresh_requested() is False
+    assert worker._next_request() == {"id": 1, "source_id": None}
+    worker.run_once()
+    assert worker._next_request() is None
+
+
+# -- one source on demand ----------------------------------------------------
+def _two_sources(settings):
+    from tests.unit.registry_fakes import make_repo
+    from spark.registry import Registry
+
+    registry = Registry.open(settings.db_path)
+    octo = registry.add_source("user", "Octo")
+    acme = registry.add_source("org", "Acme")
+    registry.close()
+    github = FakeGithub(
+        users={"Octo": [make_repo("Octo/x")]},
+        orgs={"Acme": [make_repo("Acme/a")]},
+    )
+    return octo["id"], acme["id"], github
+
+
+@pytest.fixture
+def no_dependabot(monkeypatch):
+    """Record scoped Dependabot refreshes instead of calling GitHub."""
+    from spark.worker import security as sec
+
+    calls = []
+    monkeypatch.setattr(
+        sec, "refresh_dependabot", lambda *a, **k: calls.append(k.get("source_id"))
+    )
+    return calls
+
+
+def _source(settings, source_id):
+    from spark.registry import Registry
+
+    registry = Registry.open(settings.db_path)
+    try:
+        return registry.get_source(source_id)
+    finally:
+        registry.close()
+
+
+def _tree(root: Path):
+    """The served per-source files (not the release history behind them)."""
+    users = root / "users"
+    return {
+        str(p.relative_to(users)): p.read_bytes()
+        for p in sorted(users.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_one_source_is_collected_alone_and_the_others_are_untouched(
+    settings, no_dependabot
+):
+    octo, acme, github = _two_sources(settings)
+    commands = []
+
+    def runner(command, cwd, env, timeout_seconds, stop_event, tick):
+        commands.append(command[command.index("--slug") + 1])
+        return _good_runner(("fresh",))(
+            command, cwd, env, timeout_seconds, stop_event, tick
+        )
+
+    worker = _make_with_github(settings, _good_runner(("old",)), github)
+    worker.run_once()
+    full_attempt = worker.status.state["last_attempt"]
+    next_run = worker.status.state["next_run_at"]
+    acme_before = {k: v for k, v in _tree(settings.data_dir).items() if "acme" in k}
+    acme_svg_before = {
+        k: v for k, v in _tree(settings.output_dir).items() if "acme" in k
+    }
+
+    assert acme_before and acme_svg_before
+    worker.runner = runner
+    worker.now = lambda: NOW + timedelta(minutes=5)  # a later release
+    assert worker.run_once(octo) == "success"
+
+    assert commands == ["octo"]
+    assert _published(settings)["repositories"] == ["fresh"]
+    assert {
+        k: v for k, v in _tree(settings.data_dir).items() if "acme" in k
+    } == acme_before
+    assert {
+        k: v for k, v in _tree(settings.output_dir).items() if "acme" in k
+    } == acme_svg_before
+    # The schedule and the last full collection are not moved.
+    assert worker.status.state["last_attempt"] == full_attempt
+    assert worker.status.state["next_run_at"] == next_run
+    assert worker.status.state["state"] == "idle"
+    assert _source(settings, octo)["last_collection_outcome"] == "success"
+    assert no_dependabot == [octo]
+
+
+def test_a_full_run_records_each_source_and_releases_the_lock(settings):
+    from spark.registry import Registry
+
+    octo, acme, github = _two_sources(settings)
+    _make_with_github(settings, _good_runner(), github).run_once()
+
+    assert _source(settings, octo)["last_collection_outcome"] == "success"
+    assert _source(settings, acme)["last_collection_outcome"] == "success"
+    registry = Registry.open(settings.db_path)
+    assert registry.collection_busy() is None
+    registry.close()
+
+
+def test_a_disabled_source_is_refused_by_the_worker_too(settings, no_dependabot):
+    from spark.registry import Registry
+
+    octo, acme, github = _two_sources(settings)
+    registry = Registry.open(settings.db_path)
+    registry.set_source_enabled(acme, False)
+    registry.close()
+    calls = []
+
+    def runner(*args, **kwargs):
+        calls.append(args)
+        return RunResult(exit_code=0)
+
+    assert _make_with_github(settings, runner, github).run_once(acme) == "failed"
+    assert calls == [] and no_dependabot == []
+    record = _source(settings, acme)
+    assert record["last_collection_outcome"] == "failed"
+    assert "disabled" in record["last_collection_reason"]
+
+
+def test_low_rate_limit_skips_one_source_without_moving_the_schedule(settings):
+    octo, _, github = _two_sources(settings)
+    worker = _make_with_github(settings, _good_runner(), github)
+    worker.status.schedule(NOW + timedelta(hours=1))
+    worker.rate_limit_fn = lambda token: {
+        "limit": 5000,
+        "remaining": 5,
+        "reset_at": NOW.isoformat(),
+    }
+    os.environ["GITHUB_TOKEN"] = "t"
+    try:
+        assert worker.run_once(octo) == "skipped"
+    finally:
+        del os.environ["GITHUB_TOKEN"]
+    assert worker.status.state["next_run_at"] == (NOW + timedelta(hours=1)).isoformat()
+    assert worker.status.state["last_attempt"] is None
+    assert _source(settings, octo)["last_collection_outcome"] == "skipped"
+
+
+def test_a_source_request_is_consumed_by_its_run(settings, no_dependabot):
+    from spark.registry import Registry
+
+    octo, _, github = _two_sources(settings)
+    registry = Registry.open(settings.db_path)
+    registry.request_refresh(octo)
+    registry.close()
+    worker = _make_with_github(settings, _good_runner(), github)
+    request = worker._next_request()
+    assert request["source_id"] == octo
+
+    worker.run_once(request["source_id"])
+    assert worker._next_request() is None
+
+
+def test_a_lock_left_by_a_stopped_worker_is_released_on_start(settings):
+    from spark.registry import Registry
+
+    registry = Registry.open(settings.db_path)
+    registry.begin_collection(None)
+    assert registry.collection_busy() == "a collection is running"
+    registry.close()
+    worker = _make(settings, _good_runner())
+    worker.stop_event.set()  # start, release the lock, then stop at once
+    worker.run_forever()
+
+    registry = Registry.open(settings.db_path)
+    assert registry.collection_busy() is None
+    registry.close()
 
 
 def test_each_user_source_collects_with_its_own_connection_token(settings, monkeypatch):

@@ -123,4 +123,5 @@ export const adminApi = {
   removeConnection: (id) => request("DELETE", `/connections/${id}`),
 
   refresh: () => request("POST", "/refresh"),
+  collectSource: (id) => request("POST", `/sources/${id}/collect`),
 };

@@ -155,8 +155,10 @@ def run_discovery(
     github: Any = None,
     *,
     github_for: Optional[Callable[[Dict[str, Any]], Any]] = None,
+    source_id: Optional[int] = None,
 ) -> List[dict]:
-    """Discover every enabled source. Disabled sources are left as they were.
+    """Discover every enabled source (or only ``source_id``). Disabled sources
+    are left as they were.
 
     ``github_for(source)`` supplies a per-source client (so each source can use
     its own connection); if it raises, that source is marked
@@ -164,6 +166,8 @@ def run_discovery(
     """
     results = []
     for source in registry.list_sources(enabled_only=True):
+        if source_id is not None and source["id"] != source_id:
+            continue
         try:
             client = github_for(source) if github_for else github
         except SecretError as error:

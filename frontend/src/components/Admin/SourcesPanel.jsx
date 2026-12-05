@@ -7,6 +7,20 @@ import { clientOptions } from "./portfolioOptions";
 import styles from "./Admin.module.css";
 
 const TYPE_LABEL = { org: "Organization", user: "User", repo: "Repository" };
+const COLLECTION_LABEL = {
+  success: "Collected",
+  failed: "Collection failed",
+  skipped: "Collection skipped",
+};
+
+function lastCollection(source) {
+  if (!source.last_collection_at) return "Not collected on its own yet";
+  const when = new Date(source.last_collection_at).toLocaleString();
+  const label =
+    COLLECTION_LABEL[source.last_collection_outcome] || "Last collection";
+  return `${label} ${when}${source.last_collection_reason ? `: ${source.last_collection_reason}` : ""}`;
+}
+
 const PLACEHOLDER = {
   org: "organization login",
   user: "user login",
@@ -196,10 +210,27 @@ export default function SourcesPanel({
                         {source.state === "ok" ? "OK" : "Pending"}
                       </span>
                     )}
+                    <div className={styles.muted}>{lastCollection(source)}</div>
                   </td>
                   <td>{source.repository_count}</td>
                   <td>
                     <div className={styles.actions}>
+                      {source.enabled && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={busy}
+                          aria-label={`Collect ${source.identifier} now`}
+                          onClick={() =>
+                            run(
+                              () => adminApi.collectSource(source.id),
+                              `Collecting ${source.identifier}. The worker starts within seconds; its dashboard updates when it finishes.`,
+                            )
+                          }
+                        >
+                          Collect now
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="secondary"

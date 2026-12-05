@@ -409,6 +409,29 @@ def test_refresh_reads_public_repositories_and_writes_the_export(settings):
     assert len(exported["alerts"]) == 2
 
 
+def test_a_source_refresh_reads_only_that_sources_repositories(settings):
+    seed(settings, "o/a", "o/b")
+    disk = Registry.open(settings.db_path)
+    other = disk.add_source("org", "x")
+    disk.upsert_repository(other["id"], {"full_name": "x/c", "html_url": "u"})
+    disk.close()
+    seen = []
+
+    def collect(owner, repo, token):
+        seen.append(f"{owner}/{repo}")
+        return available(raw_alert(1))
+
+    result = refresh_dependabot(
+        settings,
+        SecretBox(None),
+        "t",
+        collect=collect,
+        log=lambda m: None,
+        source_id=other["id"],
+    )
+    assert seen == ["x/c"] and result.checked == 1
+
+
 def test_one_unreadable_repository_makes_the_run_partial(settings):
     seed(settings, "o/a", "o/b")
 

@@ -19,8 +19,10 @@ screenshot of each site.
 ## Current Reality
 
 Lighthouse CI is configured only for this project's own frontend (`frontend/scripts/lighthouse.mjs`);
-nothing audits registered sites. `screenshot.py` already captures repository homepage sites with
-Playwright (published to Pages since ps-024), but registered application environments have no screenshots.
+nothing audits registered sites. `screenshot.py` can capture repository homepage sites with Playwright, but
+only from a local CLI run with `--capture-screenshots`: the worker image excludes Playwright, so the server
+captures none and none are published (the ps-024 Pages export would copy one only if a repository pointed to
+it). Registered application environments have no screenshots.
 
 ## Scope and Independence
 

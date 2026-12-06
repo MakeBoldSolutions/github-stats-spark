@@ -71,10 +71,13 @@ export function valueLabels(domain, keys) {
 /**
  * Gap filters for the repository list. "" shows everything; "client" shows
  * repositories without a client or project; "domain:<key>" shows those with
- * no value in that domain.
+ * no value in that domain; "stewarded" and "not-stewarded" split by the
+ * stewardship rule (the API gives the reason).
  */
 export function matchesGap(repo, gap) {
   if (!gap) return true;
+  if (gap === "stewarded") return repo.stewarded !== false;
+  if (gap === "not-stewarded") return repo.stewarded === false;
   if (gap === "client") return !repo.client && !repo.project;
   if (gap.startsWith("domain:")) {
     const key = gap.slice("domain:".length);

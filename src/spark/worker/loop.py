@@ -28,7 +28,8 @@ from spark.backup import (
     latest_backup,
     verify_backup,
 )
-from spark.registry import Registry, seed_users
+from spark.registry import Registry, eligibility, seed_users
+from spark.registry.eligibility import STEWARDED_ENV
 from spark.registry.connections import resolve_token
 from spark.registry.secrets import SecretBox, SecretError, load_key
 from spark.registry.discovery import run_discovery
@@ -192,6 +193,8 @@ class CollectionWorker:
                 job_env = dict(env)
                 if job["token"]:
                     job_env["GITHUB_TOKEN"] = job["token"]
+                if job.get("stewarded") is not None:
+                    job_env[STEWARDED_ENV] = json.dumps(job["stewarded"])
                 result = self.runner(
                     build_command(
                         job["owner"],
@@ -213,6 +216,14 @@ class CollectionWorker:
                     self._record_source(job["source_id"], "success")
                 else:
                     failed_users.append(label)
+                    # Its last published dashboard stays as it was.
+                    for tree, volume in (
+                        ("data", s.data_dir),
+                        ("output", s.output_dir),
+                    ):
+                        publish.restore_entry(
+                            volume, stage / tree, f"users/{job['slug']}"
+                        )
                     failure = self._failure_reason(result, label)
                     reason = failure or reason
                     self._record_source(job["source_id"], "failed", failure)
@@ -362,7 +373,17 @@ class CollectionWorker:
         owner, repository = identifier, ""
         if kind == "repo":
             owner, _, repository = identifier.partition("/")
+        stewarded = None
+        if source.get("last_discovery_at"):
+            # The collection run keeps only the repositories the registry
+            # stewards for this source (one eligibility rule everywhere).
+            stewarded = sorted(
+                repo["full_name"]
+                for repo in eligibility.eligible_repositories(registry)
+                if any(s["id"] == source["id"] for s in repo["sources"])
+            )
         return {
+            "stewarded": stewarded,
             "source_id": source["id"],
             "label": identifier,
             "owner": owner,

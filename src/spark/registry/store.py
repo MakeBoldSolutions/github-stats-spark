@@ -238,6 +238,30 @@ class Registry:
         if cursor.rowcount == 0:
             raise NotFoundError(f"unknown repository {full_name!r}")
 
+    def set_repository_include_fork(self, full_name: str, include: bool) -> None:
+        cursor = self.conn.execute(
+            "UPDATE repository SET include_fork = ? WHERE full_name_lower = ?",
+            (int(include), full_name.lower()),
+        )
+        self.conn.commit()
+        if cursor.rowcount == 0:
+            raise NotFoundError(f"unknown repository {full_name!r}")
+
+    def forget_repository(self, full_name: str) -> None:
+        """Remove a repository and everything recorded about it (used when a
+        repository turns private: private data is never kept)."""
+        key = full_name.lower()
+        with self.conn:
+            for table in (
+                "dependabot_alert_transition",
+                "dependabot_alert",
+                "dependabot_coverage",
+            ):
+                self.conn.execute(f"DELETE FROM {table} WHERE repo = ?", (key,))
+            self.conn.execute(
+                "DELETE FROM repository WHERE full_name_lower = ?", (key,)
+            )
+
     def list_repositories(self, include_excluded: bool = True) -> List[Dict[str, Any]]:
         sql = (
             "SELECT r.*, c.name AS client, p.name AS project, a.name AS application"

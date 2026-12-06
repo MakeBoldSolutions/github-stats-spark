@@ -45,8 +45,17 @@ The first run after upgrading from the one-shot setup moves the existing `users`
 
 ## GitHub token
 
-Public data needs a token with default public read access (no private repository scopes; the constitution
-keeps private data out of this release). Prefer a secret file over `GITHUB_TOKEN`, which is visible via
+Grant the least access that works:
+
+- **Collection token** (`GITHUB_TOKEN`, or a saved connection per source): a fine-grained token
+  limited to **public repositories** (read-only), plus **Dependabot alerts: read** on the stewarded
+  repositories if you want the Security view. No private repository access: the workbench stewards
+  public repositories only, and discovery never stores a private repository even when the token can
+  read it.
+- **Pages publish token**: a separate fine-grained token with **Contents: read and write** on the
+  Pages repository only (see `github-pages-publishing.md`). Never reuse it for collection.
+- Set an expiry on both; the Tokens tab warns 14 days ahead.
+ Prefer a secret file over `GITHUB_TOKEN`, which is visible via
 `docker inspect`: put the token in `./secrets/github_token`, add a bind mount of it to the worker
 (for example `./secrets/github_token:/run/secrets/github_token:ro`) and set
 `GITHUB_TOKEN_FILE=/run/secrets/github_token`. `secrets/` is excluded from images.
@@ -121,7 +130,13 @@ dashboard shows a **Sources** page only when the API answers; on GitHub Pages it
   remove sources; removing never deletes collected repositories.
 - **Repositories:** include/exclude, assign to a client, project and application from dropdowns, and
   classify by domain (one repository at a time, or select several and classify them in bulk). The
-  **Show** filter lists repositories with no client or no value in a domain.
+  **Show** filter lists repositories with no client or no value in a domain, and **Not stewarded,
+  with reason** lists every repository left out of the portfolio and why.
+- **Stewardship rule:** one rule decides what is collected, measured and exported: public,
+  non-archived repositories reached by an enabled source, not excluded, and not a fork unless you tick
+  **Include this fork**. Archived repositories get no collection, alerts or measures. Private
+  repositories are never stored (an upgrade to schema 8 removes any stored before, after saving
+  `registry.db.pre-v7.bak`; a repository that turns private is removed at the next discovery).
 - **Lists:** create, rename, retire, restore and merge clients, projects and applications. A project
   with no client is internal. Retiring hides an entry from the dropdowns but keeps it on whatever
   already uses it; merging moves every repository and source onto the entry that stays. Likely
@@ -168,10 +183,17 @@ dashboard shows a **Sources** page only when the API answers; on GitHub Pages it
 - Passwords are stored as Argon2id hashes; session cookies are `HttpOnly`, `SameSite=Strict`, and only
   a hash of the session token is stored. Writes require a CSRF token and a matching `Origin`.
   Five failed sign-ins lock that username for 15 minutes. Changing the password signs everyone out.
+- Generated data needs sign-in: nginx admits `/data/` and `/output/` only after the API confirms the
+  session (`GET /api/session/check`, through `auth_request`). Signed out, the dashboard opens the
+  sign-in and reloads once you sign in. `/healthz`, `/api/health` and sign-in stay open. The browser
+  keeps no offline copy of the data (the service worker does not cache it, and sign-out clears the
+  offline store). The public GitHub Pages export is unaffected. After upgrading, sign in again once:
+  the session cookie now covers the whole site instead of `/api` only.
 - The API is plain HTTP on the LAN. Set `SPARK_COOKIE_SECURE=true` only behind HTTPS.
 - Tokens are never returned by the API or written to logs. Back up `registry.db` and the key
   separately: the database alone cannot be used to recover saved tokens.
-- `docker/smoke.sh` now also checks that the API refuses unauthenticated reads.
+- `docker/smoke.sh` checks that generated data and the API refuse unauthenticated reads (401); with
+  `SPARK_ADMIN_USER` and `SPARK_ADMIN_PASSWORD` set it also signs in and reads the data.
 
 ## Operations: backup, restore, upgrade, rollback
 

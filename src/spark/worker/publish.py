@@ -40,6 +40,22 @@ def seed_stage(published: Path, stage: Path, skip: tuple = ("status.json",)) -> 
             shutil.copy2(entry, target)
 
 
+def restore_entry(published: Path, stage: Path, relative: str) -> None:
+    """Put back ``relative`` in ``stage`` as it is published (or remove it
+    when nothing is published there), discarding what a failed run wrote."""
+    target = stage / relative
+    if target.is_dir():
+        shutil.rmtree(target)
+    elif target.exists():
+        target.unlink()
+    source = published / relative
+    if source.is_dir():
+        shutil.copytree(source, target)
+    elif source.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+
+
 def publish_tree(stage: Path, volume: Path, release_id: str) -> List[str]:
     """Publish every top-level entry of ``stage`` into ``volume``.
 

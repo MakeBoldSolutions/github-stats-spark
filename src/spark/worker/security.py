@@ -10,7 +10,7 @@ import threading
 from dataclasses import dataclass
 from typing import Callable, List, Optional
 
-from spark.registry import Registry
+from spark.registry import Registry, eligibility
 from spark.registry.connections import resolve_token
 from spark.registry.secrets import SecretBox, SecretError
 from spark.security.dependabot import (
@@ -56,10 +56,8 @@ def _repository_tokens(
     connection can be used; ``None`` when none can."""
     sources = {s["id"]: s for s in registry.list_sources(enabled_only=True)}
     pairs = []
-    for repo in registry.list_repositories(include_excluded=False):
-        if repo["is_private"]:
-            continue
-        reaching = [sources[s["id"]] for s in repo["sources"] if s["id"] in sources]
+    for repo in eligibility.eligible_repositories(registry):
+        reaching = [sources[s["id"]] for s in repo["sources"]]
         if source_id is not None:
             if source_id not in {s["id"] for s in reaching}:
                 continue

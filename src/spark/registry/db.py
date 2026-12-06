@@ -320,6 +320,19 @@ MIGRATIONS: List[str] = [
     CREATE INDEX dependabot_alert_transition_alert
         ON dependabot_alert_transition (repo, number);
     """,
+    # 8: stewardship boundary. Private repositories are no longer stored:
+    # remove existing ones and everything recorded about them (links and
+    # classifications cascade). A fork is stewarded only once included.
+    """
+    ALTER TABLE repository ADD COLUMN include_fork INTEGER NOT NULL DEFAULT 0;
+    DELETE FROM dependabot_alert_transition WHERE repo IN
+        (SELECT full_name_lower FROM repository WHERE is_private = 1);
+    DELETE FROM dependabot_alert WHERE repo IN
+        (SELECT full_name_lower FROM repository WHERE is_private = 1);
+    DELETE FROM dependabot_coverage WHERE repo IN
+        (SELECT full_name_lower FROM repository WHERE is_private = 1);
+    DELETE FROM repository WHERE is_private = 1;
+    """,
 ]
 
 

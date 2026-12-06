@@ -79,8 +79,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   
-  if (url.pathname.includes('/data/') && url.pathname.endsWith('/repositories.json')) {
-    event.respondWith(fetch(request, { cache: 'no-store' }));
+  // Generated data is never cached here: on the self-hosted stack it needs
+  // sign-in, and a cached copy would outlive the session.
+  if (url.pathname.startsWith(`${BASE_PATH}data/`) || url.pathname.startsWith(`${BASE_PATH}output/`)) {
+    event.respondWith(fetch(request, { cache: 'no-store', credentials: 'same-origin' }));
     return;
   }
 
@@ -158,13 +160,8 @@ self.addEventListener('sync', (event) => {
   
   if (event.tag === 'sync-repositories') {
     event.waitUntil(
-      fetch(`${BASE_PATH}data/repositories.json`)
-        .then((response) => response.json())
-        .then((data) => {
-          return caches.open(CACHE_NAME).then((cache) => {
-            return cache.put(`${BASE_PATH}data/repositories.json`, new Response(JSON.stringify(data)));
-          });
-        })
+      // Data is not cached (it may need sign-in); just tell the pages to refetch.
+      Promise.resolve()
         .then(() => {
           // Notify clients of successful sync
           return self.clients.matchAll().then((clients) => {

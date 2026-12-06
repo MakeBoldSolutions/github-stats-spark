@@ -1,11 +1,11 @@
 ---
 id: ps-005
 title: Stewardship boundary and protected workbench data
-status: proposed
+status: complete
 order: 200
 depends_on: [ps-004]
 blockers: []
-delivery: []
+delivery: ["branch 010-work-ps-005-stewardship-boundary", "commit 2f3423d", "merge f499860"]
 ---
 
 # ps-005: Stewardship boundary and protected workbench data
@@ -54,8 +54,9 @@ private data, if any, removable by migration rather than leaving it orphaned. Ke
 ## Dependencies and Decisions
 
 Delivered prerequisites: ps-003, ps-004, ps-024. Decided 2026-12-06: forks are excluded by default and
-included on demand. Open: whether
-archived repositories get a historical list now or later; whether the LAN dashboard needs internal TLS.
+included on demand; sign-in for the whole local dashboard; private rows removed by migration; the archived
+historical list comes later, with the public site work (ps-028). Still open: whether the LAN dashboard
+needs internal TLS.
 Constitution: no amendment needed (Principle VII permits more than this scope uses).
 
 ## Completion Expectations
@@ -65,3 +66,18 @@ archived repository in the historical list; a fork appears only when marked; exc
 listed with reasons for the administrator; unauthenticated requests to generated data get 401 while the
 Pages export is unaffected; a collection with a failed source leaves the published site unchanged; tests
 cover each rule.
+
+Met in code and tests (merged 2026-12-06): one eligibility function (`src/spark/registry/eligibility.py`)
+used by `portfolio.json`, the Dependabot collector and export, and collection runs; discovery never stores
+a private repository and forgets one that turned private; migration 8 adds the per-repository fork choice;
+the administrator's repository list gives each exclusion reason; nginx `auth_request` puts `/data/` and
+`/output/` behind sign-in, the dashboard redirects to sign-in on 401 and the service worker no longer caches
+generated data; a failed source's folders are restored from the published copy before publishing (a gap
+found by the new test and fixed). pytest 743 and vitest 256 passed; least-privilege token guidance in
+`DOCKER_DEPLOYMENT.md`.
+
+Deployed 2026-12-06 at f499860 after a verified registry backup (`registry-20261206T201622Z.db`);
+migration 8 applied (no private rows were stored); 38 of 45 repositories stewarded (7 forks excluded); the
+first collection published 5 sources and 38 repositories; signed out, `/data/` and `/output/` answer 401,
+`/healthz` and `/api/health` 200; github-stats.makeboldspark.com unchanged. Still to confirm: a signed-in
+browser session and `docker/smoke.sh` with administrator credentials.

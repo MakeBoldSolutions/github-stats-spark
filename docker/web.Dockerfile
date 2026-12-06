@@ -11,7 +11,7 @@ COPY frontend frontend
 # The Vite config writes to <repo>/docs (the Pages target) inside this build stage only.
 RUN cd frontend && npm run build
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 ARG SPARK_REVISION=unknown
 LABEL org.opencontainers.image.revision=$SPARK_REVISION \
       org.opencontainers.image.title="github-stats-spark web"

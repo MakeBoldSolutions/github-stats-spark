@@ -1,7 +1,7 @@
 # Worker image: the existing `spark` CLI. Playwright/browsers are intentionally
 # excluded (screenshot capture is optional and not part of this image).
 
-FROM python:3.11-slim
+FROM python:3.15-slim
 # Recorded in the image so a running container can be traced to a commit.
 ARG SPARK_REVISION=unknown
 LABEL org.opencontainers.image.revision=$SPARK_REVISION \

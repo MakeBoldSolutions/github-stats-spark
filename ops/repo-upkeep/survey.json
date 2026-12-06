@@ -1,0 +1,1024 @@
+[
+ {
+  "repo": "markhazleton/KeyPressCounter",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": true,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-05",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/markhazleton",
+  "branch": "main",
+  "ecosystems": {
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-04",
+  "pr_checks_seen": [],
+  "required_check_candidates": []
+ },
+ {
+  "repo": "markhazleton/WebSpark.HttpClientUtility",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "npm": [
+    "/WebSpark.HttpClientUtility.Web",
+    "/src"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-03",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks",
+   "docs-site",
+   "dotnet-build-test",
+   "frontend-web"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks",
+   "docs-site",
+   "dotnet-build-test",
+   "frontend-web"
+  ]
+ },
+ {
+  "repo": "markhazleton/ApiTestSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "npm": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-11-30",
+  "pr_checks_seen": [
+   "Analyze (actions)",
+   "Analyze (csharp)",
+   "Analyze (javascript-typescript)",
+   "CodeQL",
+   "GitGuardian Security Checks",
+   "dotnet-build-test"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks",
+   "dotnet-build-test"
+  ]
+ },
+ {
+  "repo": "markhazleton/devspark",
+  "branch": "main",
+  "ecosystems": {
+   "pip": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-02",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks",
+   "check",
+   "contract-validation",
+   "markdownlint",
+   "python-tests (macos-latest, 3.11)",
+   "python-tests (macos-latest, 3.12)",
+   "python-tests (ubuntu-latest, 3.11)",
+   "python-tests (ubuntu-latest, 3.12)",
+   "python-tests (windows-latest, 3.11)",
+   "python-tests (windows-latest, 3.12)",
+   "repository-contracts (macos-latest, 3.11)",
+   "repository-contracts (macos-latest, 3.12)",
+   "repository-contracts (ubuntu-latest, 3.11)",
+   "repository-contracts (ubuntu-latest, 3.12)",
+   "repository-contracts (windows-latest, 3.11)",
+   "repository-contracts (windows-latest, 3.12)",
+   "security-scan",
+   "shellcheck"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks",
+   "check",
+   "contract-validation",
+   "markdownlint",
+   "python-tests (macos-latest, 3.11)",
+   "python-tests (macos-latest, 3.12)",
+   "python-tests (ubuntu-latest, 3.11)",
+   "python-tests (ubuntu-latest, 3.12)",
+   "python-tests (windows-latest, 3.11)",
+   "python-tests (windows-latest, 3.12)",
+   "repository-contracts (macos-latest, 3.11)",
+   "repository-contracts (macos-latest, 3.12)",
+   "repository-contracts (ubuntu-latest, 3.11)",
+   "repository-contracts (ubuntu-latest, 3.12)",
+   "repository-contracts (windows-latest, 3.11)",
+   "repository-contracts (windows-latest, 3.12)",
+   "security-scan",
+   "shellcheck"
+  ]
+ },
+ {
+  "repo": "markhazleton/git-spark",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": true,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [
+   "Primary"
+  ],
+  "pushed": "2026-11-30",
+  "pr_checks_seen": [
+   "Analyze Code (javascript)",
+   "CodeQL",
+   "Dependency Review",
+   "GitGuardian Security Checks",
+   "Package Validation",
+   "Security Audit",
+   "Test on Node.js 26.0.0 and macOS-latest",
+   "Test on Node.js 26.0.0 and ubuntu-latest",
+   "Test on Node.js 26.0.0 and windows-latest",
+   "Test on Node.js 26.x and macOS-latest",
+   "Test on Node.js 26.x and ubuntu-latest",
+   "Test on Node.js 26.x and windows-latest",
+   "Update Dependencies"
+  ],
+  "required_check_candidates": [
+   "Dependency Review",
+   "GitGuardian Security Checks",
+   "Package Validation",
+   "Security Audit",
+   "Test on Node.js 26.0.0 and macOS-latest",
+   "Test on Node.js 26.0.0 and ubuntu-latest",
+   "Test on Node.js 26.0.0 and windows-latest",
+   "Test on Node.js 26.x and macOS-latest",
+   "Test on Node.js 26.x and ubuntu-latest",
+   "Test on Node.js 26.x and windows-latest",
+   "Update Dependencies"
+  ]
+ },
+ {
+  "repo": "markhazleton/react-native-web-start",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/",
+    "/packages/shared"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": true,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/MechanicsOfMotherhood",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-11-15",
+  "pr_checks_seen": [
+   "Code Quality & Testing",
+   "GitGuardian Security Checks",
+   "Performance Budget Check",
+   "Quality Summary",
+   "build",
+   "deploy"
+  ],
+  "required_check_candidates": [
+   "Code Quality & Testing",
+   "GitGuardian Security Checks",
+   "Performance Budget Check",
+   "Quality Summary",
+   "build"
+  ]
+ },
+ {
+  "repo": "markhazleton/Rotary-Exchange-Trainer",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/",
+    "/apps/api",
+    "/apps/web",
+    "/packages/api-client",
+    "/packages/api-contract",
+    "/packages/api-schema"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-10-22",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/Texecon",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": true,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "Build (and type-check)",
+   "Deploy to GitHub Pages",
+   "GitGuardian Security Checks",
+   "Lighthouse CI"
+  ],
+  "required_check_candidates": [
+   "Build (and type-check)",
+   "GitGuardian Security Checks",
+   "Lighthouse CI"
+  ]
+ },
+ {
+  "repo": "markhazleton/AsyncSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "docker": [
+    "/AsyncSpark.Web"
+   ],
+   "npm": [
+    "/AsyncSpark.Web"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/WebSpark.Bootswatch",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-07-02",
+  "pr_checks_seen": [],
+  "required_check_candidates": []
+ },
+ {
+  "repo": "markhazleton/WebProjectMechanics",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-07-02",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/FastEndpointApi",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": false,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-07-02",
+  "pr_checks_seen": [],
+  "required_check_candidates": []
+ },
+ {
+  "repo": "markhazleton/markhazleton.github.io",
+  "branch": "sources",
+  "ecosystems": {
+   "bundler": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/DocSpecSpark",
+  "branch": "main",
+  "ecosystems": {
+   "pip": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-05-17",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/PromptSpark.Chat",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "npm": [
+    "/PromptSpark.Chat"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": false,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "markhazleton/WebSpark.PrismSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": false,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-05-12",
+  "pr_checks_seen": [],
+  "required_check_candidates": []
+ },
+ {
+  "repo": "MakeBoldSolutions/BootstrapSpark",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/",
+    "/api/proxy-articles",
+    "/api/proxy-joke",
+    "/api/proxy-projects",
+    "/api/proxy-repositories",
+    "/api/proxy-rss"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "Build PR Validation Job",
+   "Build and Deploy Job",
+   "Close Pull Request Job",
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "Build PR Validation Job",
+   "Close Pull Request Job",
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/github-stats-spark",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/frontend",
+    "/tests/fixtures/sample_dependency_files"
+   ],
+   "pip": [
+    "/",
+    "/tests/fixtures/sample_dependency_files"
+   ],
+   "bundler": [
+    "/tests/fixtures/sample_dependency_files"
+   ],
+   "gomod": [
+    "/tests/fixtures/sample_dependency_files"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "validate"
+  ],
+  "required_check_candidates": [
+   "validate"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/TailwindSpark",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/",
+    "/apps/demo-app",
+    "/packages/design-tokens",
+    "/packages/ui-components"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": true,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "Build and validate",
+   "CodeQL",
+   "Deploy to GitHub Pages",
+   "dependency-review",
+   "security-scan"
+  ],
+  "required_check_candidates": [
+   "Build and validate",
+   "dependency-review",
+   "security-scan"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/ArrowSpark",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/web"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-02",
+  "pr_checks_seen": [
+   "Build and Deploy Job",
+   "Synthetic Check (deployment)",
+   "Synthetic Check (production, daily)",
+   "regressions"
+  ],
+  "required_check_candidates": [
+   "Synthetic Check (production, daily)",
+   "regressions"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/MakeBoldSpark.com",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "npm": [
+    "/src/MakeBoldSpark.Cms/client",
+    "/src/MakeBoldSpark.Recipe.Client/client",
+    "/src/MakeBoldSpark.Web"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-01",
+  "pr_checks_seen": [
+   "validate"
+  ],
+  "required_check_candidates": [
+   "validate"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/ArtSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": false,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-11-13",
+  "pr_checks_seen": [],
+  "required_check_candidates": []
+ },
+ {
+  "repo": "MakeBoldSolutions/UISampleSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "docker": [
+    "/UISampleSpark.UI"
+   ],
+   "npm": [
+    "/UISampleSpark.UI"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": true,
+  "has_ci": true,
+  "allow_auto_merge": true,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 1,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "Analyze C# Code (csharp)",
+   "CodeQL",
+   "Test & Coverage",
+   "build",
+   "submit-nuget"
+  ],
+  "required_check_candidates": [
+   "Test & Coverage",
+   "build"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/TeachSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "npm": [
+    "/",
+    "/TeachSpark.Web"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-11-02",
+  "pr_checks_seen": [
+   ".NET build + test",
+   "Frontend (lint + build)",
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   ".NET build + test",
+   "Frontend (lint + build)",
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/SupportSpark",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-10-29",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/RequestSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "docker": [
+    "/RequestSpark.Web"
+   ],
+   "npm": [
+    "/RequestSpark.Web"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 1,
+  "rulesets": [],
+  "pushed": "2026-09-03",
+  "pr_checks_seen": [
+   "Build and test",
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "Build and test",
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/MuseumSpark",
+  "branch": "main",
+  "ecosystems": {
+   "pip": [
+    "/scripts"
+   ],
+   "npm": [
+    "/site"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": true,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-11-12",
+  "pr_checks_seen": [
+   "pytest"
+  ],
+  "required_check_candidates": [
+   "pytest"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/InquirySpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "npm": [
+    "/InquirySpark.Admin",
+    "/InquirySpark.Web"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-12-06",
+  "pr_checks_seen": [
+   "Admin NPM Build (ubuntu-latest)",
+   "Admin NPM Build (windows-latest)",
+   "Build & Test (ubuntu-latest)",
+   "Build & Test (windows-latest)",
+   "Build Summary",
+   "GitGuardian Security Checks",
+   "SQLite Data Integrity Check",
+   "Web NPM Build (ubuntu-latest)",
+   "Web NPM Build (windows-latest)"
+  ],
+  "required_check_candidates": [
+   "Admin NPM Build (ubuntu-latest)",
+   "Admin NPM Build (windows-latest)",
+   "Build & Test (ubuntu-latest)",
+   "Build & Test (windows-latest)",
+   "Build Summary",
+   "GitGuardian Security Checks",
+   "SQLite Data Integrity Check",
+   "Web NPM Build (ubuntu-latest)",
+   "Web NPM Build (windows-latest)"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/PHPDocSpark",
+  "branch": "main",
+  "ecosystems": {
+   "composer": [
+    "/"
+   ],
+   "npm": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-07-21",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/DataSpark",
+  "branch": "main",
+  "ecosystems": {
+   "nuget": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-07-21",
+  "pr_checks_seen": [
+   "GitGuardian Security Checks",
+   "build-test"
+  ],
+  "required_check_candidates": [
+   "GitGuardian Security Checks",
+   "build-test"
+  ]
+ },
+ {
+  "repo": "MakeBoldSolutions/MakeBoldSolutionsCom",
+  "branch": "main",
+  "ecosystems": {
+   "npm": [
+    "/"
+   ],
+   "github-actions": [
+    "/"
+   ]
+  },
+  "has_dependabot_yml": false,
+  "has_ci": true,
+  "allow_auto_merge": false,
+  "squash": true,
+  "required_checks": [],
+  "required_reviews": 0,
+  "rulesets": [],
+  "pushed": "2026-07-14",
+  "pr_checks_seen": [],
+  "required_check_candidates": []
+ }
+]

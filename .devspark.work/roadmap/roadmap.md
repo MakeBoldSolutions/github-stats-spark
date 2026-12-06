@@ -185,7 +185,7 @@ Ordered by the active sequence. Everything here passes the feature justification
 1. **Stewardship boundary** (trusted foundation): delivered, see
    [ps-005](specs/complete/ps-005-private-data-boundary.md).
 2. **Maintenance and functional evidence** (know what needs work and whether it is safe to change):
-   [ps-010 Pull request and CI evidence](specs/ps-010-github-delivery-evidence.md),
+   [ps-010 Pull request and CI evidence](specs/complete/ps-010-github-delivery-evidence.md) (delivered),
    [ps-026 Functional assurance evidence](specs/ps-026-functional-assurance-evidence.md)
 3. **Resolve neglected maintenance:**
    [ps-027 Maintenance inbox and pull request disposition](specs/ps-027-maintenance-inbox-and-pr-disposition.md)
@@ -336,11 +336,12 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-025 Per-source collect now](specs/complete/ps-025-per-source-collect-now.md) | Collect now per source and for everything; concurrent requests refused (deployed 2026-12-05) |
 | [ps-007 Alert history and remediation metrics](specs/complete/ps-007-alert-history-and-trends.md) | Security → History: new and resolved, time to fix, recurrence, aging, 12-month trend (deployed 2026-12-06) |
 | [ps-005 Stewardship boundary and protected workbench data](specs/complete/ps-005-private-data-boundary.md) | One eligibility rule (public, non-archived, forks on demand) everywhere; generated data behind sign-in (deployed 2026-12-06) |
+| [ps-010 Pull request and CI evidence](specs/complete/ps-010-github-delivery-evidence.md) | Every open and recently closed pull request with checks, Dependabot detail and human activity; default-branch workflow results; Maintenance section (deployed 2026-12-06) |
 
 Open checks on delivered work: ps-011 down→incident→up with a stoppable test site and refusal of localhost
 and internal addresses; ps-025 scoped collect and a refused second click; ps-007 History panel in the
 browser and reopen times after a security refresh; ps-005 a signed-in browser session and `docker/smoke.sh`
-with administrator credentials; ps-021 a single-repository source on the server; ps-022
+with administrator credentials; ps-010 a merged pull request leaving the open list; ps-021 a single-repository source on the server; ps-022
 a client and domain filter giving the same counts in Security and Health; independent confirmation of the
 low-severity review fixes in ps-011, ps-022 and ps-023.
 
@@ -349,15 +350,19 @@ low-severity review fixes in ps-011, ps-022 and ps-023.
 **Current state (2026-12-06).** The stack collects every enabled source, shows security history and site
 availability, and publishes the public site. Dependency upkeep for public repositories is now partly
 automated outside the app (`ops/repo-upkeep`, trial in three repositories). The app now knows which
-repositories it stewards, but not what each open pull request is, whether tests actually ran, or what has been
-decided, so stewardship still needs `gh` and manual judgement.
+repositories it stewards and every open pull request with its checks, but not whether tests actually ran or
+what has been decided, so stewardship still needs manual judgement.
 
 **Delivered: ps-005 (2026-12-06).** 38 of 45 repositories are stewarded (7 forks excluded until
 included); generated data needs sign-in; a failed source cannot shrink the published site.
 
-**Smallest useful next increment: ps-010.** It turns the manual pull request cleanup into an inventory of
-every open pull request and default-branch CI result across the stewarded repositories, which ps-026 and
-ps-027 build on. ps-020 is also unblocked and can run alongside. Start with `/devspark-specify ps-010`.
+**Delivered: ps-010 (2026-12-06).** All 38 stewarded repositories read; 25 open pull requests (20 Dependabot,
+9 failing checks, 1 conflict) in the Maintenance section, matching GitHub.
+
+**Smallest useful next increment: ps-026.** It classifies the workflow jobs ps-010 now collects and shows,
+per repository, whether tests actually run on pull requests and the default branch, and which required
+checks fall short of the auto-merge gate. ps-027 and ps-020 are also unblocked. Start with
+`/devspark-specify ps-026`.
 
 **Housekeeping, not roadmap items:** fix `DataSpark`'s default-branch build (two NuGet advisories fail
 restore); fix `RequestSpark` CI; decide `github-stats-spark` #15 (worker image Python 3.11 → 3.15) and #17

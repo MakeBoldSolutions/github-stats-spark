@@ -1,7 +1,7 @@
 # Merges Dependabot's minor and patch updates, and major updates to GitHub
 # Actions, once the checks this repository requires have passed. Other major
-# versions, and updates whose size Dependabot can't tell, are left open for a
-# person.
+# versions, Docker images, and unsized updates outside a minor-and-patch group
+# are left open for a person.
 #
 # Relies on two repository settings: "Allow auto-merge", and a ruleset that
 # requires CI to pass on the default branch (without one, auto-merge would merge
@@ -28,20 +28,33 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # Docker images never merge on their own: a base-image tag can change the
+      # runtime (Python 3.11 to 3.15 is a "minor" tag), and CI does not build the
+      # images. Dependabot's own grouping counts even when it can't size an
+      # update, as with tags like 3.11-slim.
       - name: Decide whether this update can merge on its own
         id: decide
         env:
           UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
           ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          GROUP: ${{ steps.meta.outputs.dependency-group }}
         run: |
-          case "$UPDATE_TYPE" in
-            version-update:semver-minor|version-update:semver-patch) eligible=true ;;
-            version-update:semver-major)
-              [ "$ECOSYSTEM" = "github_actions" ] && eligible=true || eligible=false ;;
-            *) eligible=false ;;
-          esac
+          if [ "$ECOSYSTEM" = "docker" ]; then
+            eligible=false
+          elif [ "$ECOSYSTEM" = "github_actions" ]; then
+            case "$UPDATE_TYPE" in
+              version-update:semver-*) eligible=true ;;
+              *) case "$GROUP" in *-minor-and-patch|*-major) eligible=true ;; *) eligible=false ;; esac ;;
+            esac
+          else
+            case "$UPDATE_TYPE" in
+              version-update:semver-minor|version-update:semver-patch) eligible=true ;;
+              version-update:semver-major) eligible=false ;;
+              *) case "$GROUP" in *-minor-and-patch) eligible=true ;; *) eligible=false ;; esac ;;
+            esac
+          fi
           echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
-          echo "$ECOSYSTEM $UPDATE_TYPE -> auto-merge: $eligible"
+          echo "$ECOSYSTEM ${UPDATE_TYPE:-unsized} group=${GROUP:-none} -> auto-merge: $eligible"
 
       - name: Approve (only matters where a review is required)
         if: steps.decide.outputs.eligible == 'true'

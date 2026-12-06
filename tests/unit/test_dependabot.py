@@ -293,6 +293,50 @@ def test_alerts_survive_pruning_the_repository():
     assert len(registry.list_dependabot_alerts()) == 1
 
 
+def transitions(registry):
+    return [
+        (r["number"], r["from_state"], r["to_state"])
+        for r in registry.conn.execute(
+            "SELECT * FROM dependabot_alert_transition ORDER BY id"
+        )
+    ]
+
+
+def test_state_changes_are_logged_and_first_sighting_is_not_a_change():
+    registry = make_registry("o/r")
+    registry.save_dependabot_result("o/r", available(raw_alert(1)))
+    registry.save_dependabot_result("o/r", available(raw_alert(1)))
+    assert transitions(registry) == []
+    registry.save_dependabot_result(
+        "o/r", available(raw_alert(1, state="fixed", fixed_at="2025-12-20T00:00:00Z"))
+    )
+    registry.save_dependabot_result("o/r", available(raw_alert(1)))
+    assert transitions(registry) == [(1, "open", "fixed"), (1, "fixed", "open")]
+    reopened = registry.list_dependabot_reopenings()
+    assert list(reopened) == [("o/r", 1)] and len(reopened[("o/r", 1)]) == 1
+
+
+def test_a_failed_check_logs_no_change_and_closes_nothing():
+    registry = make_registry("o/r")
+    registry.save_dependabot_result("o/r", available(raw_alert(1)))
+    for failure in ("unauthorized", "unavailable", "disabled"):
+        registry.save_dependabot_result(
+            "o/r", AlertCollection(status=failure, reason="api_error")
+        )
+    assert transitions(registry) == []
+    assert registry.list_dependabot_alerts()[0]["state"] == "open"
+
+
+def test_an_alert_missing_from_a_later_read_is_not_closed():
+    # A gap (the alert absent from one response) is not evidence it was fixed.
+    registry = make_registry("o/r")
+    registry.save_dependabot_result("o/r", available(raw_alert(1), raw_alert(2)))
+    registry.save_dependabot_result("o/r", available(raw_alert(2)))
+    assert transitions(registry) == []
+    states = {a["number"]: a["state"] for a in registry.list_dependabot_alerts()}
+    assert states == {1: "open", 2: "open"}
+
+
 # -- export ----------------------------------------------------------------
 
 
@@ -344,6 +388,58 @@ def test_export_counts_states_and_distinguishes_coverage():
     assert {"html_url", "ghsa_id", "fixed_version", "age_days"} <= set(
         payload["alerts"][0]
     )
+
+
+def test_export_lists_reopenings_for_each_alert():
+    registry = make_registry("o/r")
+    registry.save_dependabot_result("o/r", available(raw_alert(1), raw_alert(2)))
+    registry.save_dependabot_result(
+        "o/r",
+        available(raw_alert(1, state="dismissed", dismissed_at="2025-12-05T00:00:00Z")),
+    )
+    registry.save_dependabot_result("o/r", available(raw_alert(1)))
+    alerts = {a["number"]: a for a in build_dependabot(registry, 21600, NOW)["alerts"]}
+    assert len(alerts[1]["reopened_at"]) == 1
+    assert alerts[2]["reopened_at"] == []
+
+
+def test_alerts_of_a_removed_source_are_counted_apart_not_as_resolved():
+    registry = make_registry("o/kept", "o/gone")
+    registry.save_dependabot_result("o/kept", available(raw_alert(1)))
+    registry.save_dependabot_result(
+        "o/gone",
+        available(
+            raw_alert(2),
+            raw_alert(3, state="fixed", fixed_at="2025-12-20T00:00:00Z"),
+        ),
+    )
+    gone = registry.conn.execute(
+        "SELECT id FROM repository WHERE full_name = 'o/gone'"
+    ).fetchone()["id"]
+    registry.conn.execute(
+        "DELETE FROM repository_source WHERE repository_id = ?", (gone,)
+    )
+    registry.prune_orphans()
+
+    payload = build_dependabot(registry, 21600, NOW)
+    assert [a["repository"] for a in payload["alerts"]] == ["o/kept"]
+    assert payload["untracked"] == {"alerts": 2, "open": 1}
+    assert "o/gone" not in json.dumps(payload)
+
+
+def test_export_is_deterministic_for_a_fixed_clock():
+    registry = make_registry("o/r")
+    registry.save_dependabot_result(
+        "o/r",
+        available(
+            raw_alert(1),
+            raw_alert(2, state="fixed", fixed_at="2025-12-20T00:00:00Z"),
+        ),
+    )
+    first = build_dependabot(registry, 21600, NOW)
+    second = build_dependabot(registry, 21600, NOW)
+    first.pop("generated_at"), second.pop("generated_at")
+    assert first == second
 
 
 def test_export_leaves_out_repositories_only_disabled_sources_reach(tmp_path):

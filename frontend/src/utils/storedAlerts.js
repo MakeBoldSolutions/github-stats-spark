@@ -90,6 +90,8 @@ export function scopeAlertFile(file, keys) {
       keys.has(repoKey(r.full_name)),
     ),
     alerts: file.alerts.filter((a) => keys.has(repoKey(a.repository))),
+    // Alerts of uncollected repositories belong to no narrower scope.
+    untracked: null,
   };
 }
 

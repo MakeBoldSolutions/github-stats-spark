@@ -2,6 +2,11 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import SecurityView from "../src/components/Security/SecurityView";
+
+// jsdom has no canvas; the trend's figures are also in a table.
+vi.mock("../src/components/Security/AlertTrendChart", () => ({
+  default: () => <div data-testid="alert-trend-chart" />,
+}));
 import {
   alertsToCsv,
   coverageGaps,

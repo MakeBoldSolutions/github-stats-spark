@@ -305,6 +305,21 @@ MIGRATIONS: List[str] = [
     ALTER TABLE source ADD COLUMN last_collection_outcome TEXT;
     ALTER TABLE source ADD COLUMN last_collection_reason TEXT;
     """,
+    # 7: Dependabot alert state changes. An alert row holds only its current
+    # state, so a reopened alert would hide that it was ever fixed; each change
+    # seen by a successful read is kept here. Keyed like dependabot_alert.
+    """
+    CREATE TABLE dependabot_alert_transition (
+        id INTEGER PRIMARY KEY,
+        repo TEXT NOT NULL,
+        number INTEGER NOT NULL,
+        from_state TEXT NOT NULL,
+        to_state TEXT NOT NULL,
+        observed_at TEXT NOT NULL
+    );
+    CREATE INDEX dependabot_alert_transition_alert
+        ON dependabot_alert_transition (repo, number);
+    """,
 ]
 
 

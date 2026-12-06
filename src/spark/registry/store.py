@@ -13,7 +13,7 @@ import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Union
+from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
 
 from spark.registry.db import connect
 
@@ -527,13 +527,29 @@ class Registry:
 
         Alerts are upserted by (repository, number) and never deleted: GitHub
         keeps dismissed and fixed alerts, and a failed check must not erase
-        what an earlier one found.
+        what an earlier one found. A change of state is also logged, because
+        the row itself keeps only the latest state.
         """
         repo = full_name.lower()
         now = now_iso()
         with self.conn:
             if collection.alerts:
+                previous = {
+                    row["number"]: row["state"]
+                    for row in self.conn.execute(
+                        "SELECT number, state FROM dependabot_alert WHERE repo = ?",
+                        (repo,),
+                    )
+                }
                 for alert in collection.alerts:
+                    before = previous.get(alert["number"])
+                    if before is not None and before != alert["state"]:
+                        self.conn.execute(
+                            "INSERT INTO dependabot_alert_transition (repo, number,"
+                            " from_state, to_state, observed_at)"
+                            " VALUES (?, ?, ?, ?, ?)",
+                            (repo, alert["number"], before, alert["state"], now),
+                        )
                     self.conn.execute(
                         _UPSERT_ALERT, {**alert, "repo": repo, "now": now}
                     )
@@ -579,6 +595,18 @@ class Registry:
             "SELECT * FROM dependabot_alert ORDER BY repo, number DESC"
         )
         return [dict(r) for r in rows]
+
+    def list_dependabot_reopenings(self) -> Dict[Tuple[str, int], List[str]]:
+        """When each alert was seen to go back to open, oldest first."""
+        reopened: Dict[Tuple[str, int], List[str]] = {}
+        for row in self.conn.execute(
+            "SELECT repo, number, observed_at FROM dependabot_alert_transition"
+            " WHERE to_state = 'open' ORDER BY observed_at, id"
+        ):
+            reopened.setdefault((row["repo"], row["number"]), []).append(
+                row["observed_at"]
+            )
+        return reopened
 
     def list_dependabot_coverage(self) -> Dict[str, Dict[str, Any]]:
         return {

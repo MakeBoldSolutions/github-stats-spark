@@ -13,8 +13,19 @@ export const SEVERITY_TONE = {
 
 export const formatDate = (value) => (value ? value.slice(0, 10) : "—");
 
-/** Table columns for alerts; the repository column only where several show. */
-export function alertColumns({ showRepository = true, onOpenRepository } = {}) {
+const CHANGE_BADGE = {
+  new: ["New", "critical"],
+  resolved: ["Resolved", "positive"],
+  recurring: ["Recurring", "caution"],
+};
+
+/** Table columns for alerts; the repository column only where several show.
+ * `changeOf(alert)` ("new", "resolved", "recurring" or null) adds a badge. */
+export function alertColumns({
+  showRepository = true,
+  onOpenRepository,
+  changeOf,
+} = {}) {
   const columns = [
     {
       key: "severity",
@@ -76,14 +87,23 @@ export function alertColumns({ showRepository = true, onOpenRepository } = {}) {
     {
       key: "state",
       header: "State",
-      render: (alert) =>
-        `${alert.state}${
+      render: (alert) => {
+        const text = `${alert.state}${
           alert.state === "fixed" ? ` ${formatDate(alert.fixed_at)}` : ""
         }${
           alert.state === "dismissed"
             ? ` ${formatDate(alert.dismissed_at)}`
             : ""
-        }`,
+        }`;
+        const badge = CHANGE_BADGE[changeOf?.(alert)];
+        return badge ? (
+          <>
+            {text} <Badge tone={badge[1]}>{badge[0]}</Badge>
+          </>
+        ) : (
+          text
+        );
+      },
     },
     {
       key: "age",

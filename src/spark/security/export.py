@@ -104,10 +104,17 @@ def build_dependabot(
             }
         )
 
+    reopenings = registry.list_dependabot_reopenings()
     alerts: List[Dict[str, Any]] = []
+    # Alerts stored for repositories no enabled source reaches any more. They
+    # are neither listed nor counted as resolved; only their number is given,
+    # without names, since the repository may no longer be public.
+    untracked = {"alerts": 0, "open": 0}
     for row in registry.list_dependabot_alerts():
         owner = portfolio.get(row["repo"])
         if owner is None:
+            untracked["alerts"] += 1
+            untracked["open"] += row["state"] == "open"
             continue
         counts = counts_by_repo[row["repo"]]
         if row["state"] == "open":
@@ -119,6 +126,7 @@ def build_dependabot(
         item["auto_dismissed"] = bool(item["auto_dismissed"])
         item["repository"] = owner["full_name"]
         item["age_days"] = age_days(row, now)
+        item["reopened_at"] = reopenings.get((row["repo"], row["number"]), [])
         alerts.append(item)
 
     return {
@@ -127,6 +135,7 @@ def build_dependabot(
         "refresh_interval_seconds": interval_seconds,
         "repositories": repositories,
         "alerts": alerts,
+        "untracked": untracked,
     }
 
 

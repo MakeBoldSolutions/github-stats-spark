@@ -13,13 +13,16 @@ import {
   coverageGaps,
   filterAlerts,
 } from "@/utils/dependabot";
+import { alertHistory } from "@/utils/alertHistory";
+import AlertHistory from "./AlertHistory";
 import { alertColumns, alertKey } from "./alertColumns";
 import styles from "./SecurityView.module.css";
 
 /**
  * Dependabot alerts for the repositories in scope: totals, a coverage panel
  * that says which repositories could not be read and why, and a filterable
- * alert list. A repository name opens that repository's details.
+ * alert list. A repository name opens that repository's details. History is
+ * measured as of the file's generation time, so it matches the ages shown.
  */
 function SecurityView({ file, onToast, onOpenRepository }) {
   const [filters, setFilters] = useState({
@@ -60,10 +63,19 @@ function SecurityView({ file, onToast, onOpenRepository }) {
     return open;
   }, [file]);
 
+  const history = useMemo(() => {
+    const now = Date.parse(file.generated_at);
+    return alertHistory(file, Number.isNaN(now) ? Date.now() : now);
+  }, [file]);
+
   const read = file.repositories.length - gaps.length;
   const columns = useMemo(
-    () => alertColumns({ onOpenRepository }),
-    [onOpenRepository],
+    () =>
+      alertColumns({
+        onOpenRepository,
+        changeOf: history.changeOf,
+      }),
+    [onOpenRepository, history],
   );
 
   return (
@@ -92,6 +104,8 @@ function SecurityView({ file, onToast, onOpenRepository }) {
         your code, and no alerts is not proof that a repository is secure.
         Counts cover only the repositories read.
       </p>
+
+      <AlertHistory history={history} untracked={file.untracked} />
 
       {gaps.length > 0 && (
         <Card padding="none" className={styles.panel}>
@@ -183,6 +197,7 @@ SecurityView.propTypes = {
     generated_at: PropTypes.string,
     repositories: PropTypes.array.isRequired,
     alerts: PropTypes.array.isRequired,
+    untracked: PropTypes.object,
   }).isRequired,
   onToast: PropTypes.func,
   onOpenRepository: PropTypes.func,

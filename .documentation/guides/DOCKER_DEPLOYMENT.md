@@ -200,6 +200,15 @@ panel with its reason (alerts disabled, token cannot read them, GitHub unreachab
 so it is never shown as having zero alerts. The refresh stops early, and resumes next time, when the
 GitHub rate limit falls below `SPARK_MIN_RATE_REMAINING`.
 
+The view's **History** panel shows, for the scope selected: alerts new and resolved in the last 30
+days, time to fix (median and 90th percentile, fixed alerts only), recurring alerts (reopened, or the
+same advisory again after an earlier alert closed), open alerts by age, and alerts opened, resolved
+and open per month for the last 12 months. It uses GitHub's own opened, fixed and dismissed dates, so
+it reaches back before the stack was installed. Reopenings are recorded from the time this version is
+deployed. A failed or partial read never closes an alert, and alerts of a repository no source
+collects any more are counted apart rather than as resolved. All stored history is kept; nothing is
+pruned.
+
 ### Website availability
 Register each environment's URL on an application in **Admin → Sites** (production, staging or
 development). Every `SPARK_SITES_INTERVAL` (default `5m`, minimum `1m`, `off` disables it) the worker

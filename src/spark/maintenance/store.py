@@ -135,8 +135,9 @@ def save_evidence(
         conn.execute(
             "INSERT OR REPLACE INTO pull_request_coverage (repo, status, reason,"
             " checked_at, last_success_at, closed_read_through, default_branch,"
-            " required_checks, required_source, release, workflows_status)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " required_checks, required_source, release, workflows_status,"
+            " default_sha, default_committed_at, default_checks, auto_merge_allowed)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 key,
                 evidence.status,
@@ -161,6 +162,25 @@ def save_evidence(
                     else keep.get("release")
                 ),
                 evidence.workflows_status,
+                *(
+                    (
+                        evidence.default_sha,
+                        evidence.default_committed_at,
+                        json.dumps(evidence.default_checks),
+                        (
+                            None
+                            if evidence.auto_merge_allowed is None
+                            else int(evidence.auto_merge_allowed)
+                        ),
+                    )
+                    if evidence.read_pull_requests
+                    else (
+                        keep.get("default_sha"),
+                        keep.get("default_committed_at"),
+                        keep.get("default_checks"),
+                        keep.get("auto_merge_allowed"),
+                    )
+                ),
             ),
         )
 
@@ -201,6 +221,11 @@ def coverage(registry: Registry) -> Dict[str, Dict[str, Any]]:
         item = dict(row)
         item["required_checks"] = json.loads(item["required_checks"] or "[]")
         item["release"] = json.loads(item["release"]) if item["release"] else None
+        # None: never read with this version, so nothing is known yet.
+        checks = item.get("default_checks")
+        item["default_checks"] = json.loads(checks) if checks else None
+        allowed = item.get("auto_merge_allowed")
+        item["auto_merge_allowed"] = None if allowed is None else bool(allowed)
         out[item["repo"]] = item
     return out
 

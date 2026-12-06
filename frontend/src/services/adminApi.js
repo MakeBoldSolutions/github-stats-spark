@@ -82,6 +82,8 @@ export const adminApi = {
 
   repositories: () => request("GET", "/repositories"),
   editRepository: (changes) => request("PATCH", "/repositories", changes),
+  baselines: () => request("GET", "/baselines"),
+  saveBaseline: (baseline) => request("PUT", "/baselines", baseline),
   classify: (payload) => request("POST", "/repositories/classify", payload),
 
   // Managed lists. `kind` is "client", "project" or "application".

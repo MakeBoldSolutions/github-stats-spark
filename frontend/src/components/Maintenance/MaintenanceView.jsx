@@ -18,6 +18,7 @@ import {
   sortPullRequests,
 } from "@/utils/pullRequests";
 import { pullRequestColumns, repositoryColumns } from "./pullRequestColumns";
+import AssuranceView from "./AssuranceView";
 import styles from "./MaintenanceView.module.css";
 
 const options = (entries) =>
@@ -30,7 +31,7 @@ const options = (entries) =>
  * latest release. Facts only: what to do with a pull request is decided
  * elsewhere.
  */
-function MaintenanceView({ file, onToast }) {
+function MaintenanceView({ file, assurance, onToast }) {
   const [filters, setFilters] = useState({
     state: "open",
     author: "",
@@ -226,6 +227,8 @@ function MaintenanceView({ file, onToast }) {
           minWidth={980}
         />
       </Card>
+
+      {assurance && <AssuranceView file={assurance} onToast={onToast} />}
     </div>
   );
 }
@@ -237,6 +240,7 @@ MaintenanceView.propTypes = {
     repositories: PropTypes.array.isRequired,
     pull_requests: PropTypes.array.isRequired,
   }).isRequired,
+  assurance: PropTypes.object,
   onToast: PropTypes.func,
 };
 

@@ -36,6 +36,7 @@ from spark.registry.discovery import run_discovery
 from spark.registry.export import write_portfolio
 from spark.pages.publisher import publish_pages
 from spark.worker import publish
+from spark.worker import maintenance as pull_request_refresh
 from spark.worker import security as security_refresh
 from spark.worker.sites import SiteMonitor
 from spark.worker.rate_limit import fetch_rate_limit
@@ -130,7 +131,21 @@ class CollectionWorker:
         status of the last full collection are not changed."""
         self._lock(source_id)
         try:
-            return self._collect(source_id)
+            outcome = self._collect(source_id)
+            if outcome in ("success", "partial"):
+                # Pull request and CI evidence follow every collection.
+                pull_request_refresh.run_after_collection(
+                    self.settings,
+                    self.secret_box,
+                    self.status,
+                    now=self.now,
+                    rate_limit_fn=self.rate_limit_fn,
+                    stop_event=self.stop_event,
+                    log=self.log,
+                    on_progress=self.heartbeat,
+                    source_id=source_id,
+                )
+            return outcome
         finally:
             self._unlock()
 

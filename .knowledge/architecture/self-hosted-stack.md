@@ -21,7 +21,7 @@ The self-hosted mode (constitution Principle VII) runs three containers:
   Origin. It mounts only the configuration volume, so it never reads collected data or the worker's
   `status.json`.
 - **worker** (`src/spark/worker/`) is a single-threaded loop that collects, backs up, refreshes
-  Dependabot alerts and publishes. Website checks run on their own thread.
+  Dependabot alerts and pull request evidence, and publishes. Website checks run on their own thread.
 
 ## Registry
 
@@ -36,7 +36,7 @@ with a key held outside the database (`src/spark/registry/secrets.py`).
 `src/spark/registry/eligibility.py` is the one rule for which repositories are stewarded: public, not
 archived, reached by an enabled source, not excluded by the administrator, and not a fork unless its
 `include_fork` flag is set. Every consumer uses it: `portfolio.json`, the Dependabot collector and its
-export, and collection runs (the worker passes each run its stewarded list in
+export, the pull request collector and its export, and collection runs (the worker passes each run its stewarded list in
 `SPARK_STEWARDED_REPOSITORIES`; a run started without it keeps the collector's own filters). The admin
 repository list shows each repository's exclusion reason. Discovery never stores a private repository
 and removes one that turned private, with its alert data.
@@ -52,6 +52,25 @@ older than ten minutes as stale. While a request waits or a collection runs, a n
 A scoped run collects only that source, refreshes Dependabot alerts only for its repositories, publishes
 Pages once and leaves the full schedule unchanged. Each source records its own last collection time,
 outcome and reason.
+
+## Pull request and CI evidence
+
+After every successful or partial collection (full or scoped) the worker reads each stewarded
+repository with one GraphQL query plus two REST calls (`src/spark/maintenance/pulls.py`): open pull
+requests, those closed since the last read (90 days back on the first), the default branch's required
+checks (branch protection or rulesets), the latest release and the latest default-branch run of each
+workflow. `src/spark/maintenance/dependency.py` reads ecosystem, group, packages and update size from
+Dependabot's own branch name, title and body; a pull request is superseded only when Dependabot says
+so. Human activity is any action by a person (author, comment, review, event or commit); bot activity
+never counts, so Dependabot rebases do not make a pull request look recent.
+
+Pull requests are upserted by (repository, number) in `pull_request` and never deleted. When every
+open pull request was read, one stored as open but no longer open is marked closed with
+`left_open_at`. A failed read changes no pull request and records its status and reason per
+repository in `pull_request_coverage`; it never fails the collection. The refresh writes
+`/data/maintenance/pull-requests.json` (signed-in only, never in the Pages export; closed ones shown for
+90 days) for the **Maintenance** view, and its outcome to `status.json` under `pull_requests`.
+`SPARK_PULL_REQUESTS=false` turns it off.
 
 ## Publishing collected data
 

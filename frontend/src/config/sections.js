@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BarChart3,
+  GitPullRequest,
   Globe,
   LayoutGrid,
   Rocket,
@@ -13,7 +14,8 @@ import {
  * The dashboard's sections, in display order. A later capability adds its
  * content to an existing section instead of adding a top-level tab. A
  * section with `requires` is shown only when that capability has data
- * (see visibleSections), so Sites, Delivery and Presence stay hidden until
+ * (see visibleSections), so Maintenance, Sites, Delivery and Presence stay
+ * hidden until
  * they have something to show.
  *
  * `hash` is the canonical URL fragment; `aliases` keep older links working.
@@ -57,13 +59,22 @@ export const SECTIONS = [
     mobileRank: 3,
   },
   {
+    id: "maintenance",
+    hash: "maintenance",
+    label: "Maintenance",
+    navLabel: "Maintenance — pull requests and CI",
+    Icon: GitPullRequest,
+    requires: "maintenance",
+    mobileRank: 5,
+  },
+  {
     id: "sites",
     hash: "sites",
     label: "Sites",
     navLabel: "Sites — website health",
     Icon: Globe,
     requires: "sites",
-    mobileRank: 5,
+    mobileRank: 6,
   },
   {
     id: "delivery",
@@ -72,7 +83,7 @@ export const SECTIONS = [
     navLabel: "Delivery — releases and deployments",
     Icon: Rocket,
     requires: "delivery",
-    mobileRank: 6,
+    mobileRank: 7,
   },
   {
     id: "presence",
@@ -81,7 +92,7 @@ export const SECTIONS = [
     navLabel: "Presence — search and traffic",
     Icon: Search,
     requires: "presence",
-    mobileRank: 7,
+    mobileRank: 8,
   },
   {
     id: "admin",
@@ -91,7 +102,7 @@ export const SECTIONS = [
     navLabel: "Admin — sources, lists and domains",
     Icon: Settings,
     requires: "admin",
-    mobileRank: 8,
+    mobileRank: 9,
   },
 ];
 

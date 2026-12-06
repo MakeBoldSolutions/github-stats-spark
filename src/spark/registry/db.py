@@ -333,6 +333,67 @@ MIGRATIONS: List[str] = [
         (SELECT full_name_lower FROM repository WHERE is_private = 1);
     DELETE FROM repository WHERE is_private = 1;
     """,
+    # 9: pull request and CI evidence. Keyed by lower-cased repository name, like
+    # the Dependabot tables, so history survives a repository leaving the
+    # portfolio. A pull request is (repo, number); a default-branch workflow
+    # result is (repo, workflow) and carries the SHA it ran on.
+    """
+    CREATE TABLE pull_request (
+        repo TEXT NOT NULL,
+        number INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        html_url TEXT,
+        author TEXT,
+        author_is_bot INTEGER NOT NULL DEFAULT 0,
+        state TEXT NOT NULL,
+        draft INTEGER NOT NULL DEFAULT 0,
+        mergeable TEXT,
+        merge_state TEXT,
+        auto_merge INTEGER NOT NULL DEFAULT 0,
+        labels TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT,
+        updated_at TEXT,
+        closed_at TEXT,
+        merged_at TEXT,
+        left_open_at TEXT,
+        last_human_activity_at TEXT,
+        head_sha TEXT,
+        check_rollup TEXT,
+        checks TEXT NOT NULL DEFAULT '[]',
+        dependency TEXT,
+        superseded_by INTEGER,
+        first_seen_at TEXT NOT NULL,
+        last_seen_at TEXT NOT NULL,
+        PRIMARY KEY (repo, number)
+    );
+    CREATE INDEX pull_request_state ON pull_request (state, repo);
+    CREATE TABLE workflow_result (
+        repo TEXT NOT NULL,
+        workflow TEXT NOT NULL,
+        sha TEXT,
+        status TEXT,
+        conclusion TEXT,
+        event TEXT,
+        run_at TEXT,
+        html_url TEXT,
+        seen_at TEXT NOT NULL,
+        PRIMARY KEY (repo, workflow)
+    );
+    -- What the last read of each repository found, including why it failed.
+    CREATE TABLE pull_request_coverage (
+        repo TEXT PRIMARY KEY,
+        status TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        checked_at TEXT NOT NULL,
+        last_success_at TEXT,
+        closed_read_through TEXT,
+        default_branch TEXT,
+        required_checks TEXT NOT NULL DEFAULT '[]',
+        required_source TEXT,
+        release TEXT,
+        workflows_status TEXT
+    );
+    """,
 ]
 
 

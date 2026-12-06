@@ -71,6 +71,7 @@ class StatusStore:
             "last_attempt",
             "backup",
             "security",
+            "pull_requests",
             "pages",
         ):
             if key in previous:
@@ -132,6 +133,32 @@ class StatusStore:
             "repositories_checked": checked,
             "repositories_read": read,
             "open_alerts": open_alerts,
+            "reason": sanitize(reason),
+        }
+        self._save()
+
+    def record_pull_requests(
+        self,
+        *,
+        at: datetime,
+        outcome: str,
+        checked: int = 0,
+        read: int = 0,
+        open_pull_requests: int = 0,
+        reason: str = "",
+    ) -> None:
+        """Publish the latest pull request and CI evidence refresh."""
+        previous = self.state.get("pull_requests") or {}
+        succeeded = outcome in ("success", "partial")
+        self.state["pull_requests"] = {
+            "outcome": outcome,
+            "last_attempt_at": iso(at),
+            "last_success_at": (
+                iso(at) if succeeded else previous.get("last_success_at")
+            ),
+            "repositories_checked": checked,
+            "repositories_read": read,
+            "open_pull_requests": open_pull_requests,
             "reason": sanitize(reason),
         }
         self._save()

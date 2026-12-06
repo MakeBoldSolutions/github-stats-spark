@@ -49,7 +49,8 @@ Grant the least access that works:
 
 - **Collection token** (`GITHUB_TOKEN`, or a saved connection per source): a fine-grained token
   limited to **public repositories** (read-only), plus **Dependabot alerts: read** on the stewarded
-  repositories if you want the Security view. No private repository access: the workbench stewards
+  repositories if you want the Security view, and **Pull requests: read**, **Actions: read** and
+  **Administration: read** (required checks from branch protection) for the Maintenance view. No private repository access: the workbench stewards
   public repositories only, and discovery never stores a private repository even when the token can
   read it.
 - **Pages publish token**: a separate fine-grained token with **Contents: read and write** on the
@@ -230,6 +231,21 @@ it reaches back before the stack was installed. Reopenings are recorded from the
 deployed. A failed or partial read never closes an alert, and alerts of a repository no source
 collects any more are counted apart rather than as resolved. All stored history is kept; nothing is
 pruned.
+
+### Pull requests and CI
+After every successful or partial collection (and "Collect now" for one source, limited to its
+repositories) the worker reads each stewarded repository's open pull requests, those closed since the
+last read, its required checks, latest release and the latest default-branch run of each workflow.
+`/data/maintenance/pull-requests.json` is rewritten for the **Maintenance** view (signed-in only; never
+published to Pages) and the result appears in `/data/status.json` under `pull_requests`. Set
+`SPARK_PULL_REQUESTS=false` to turn it off.
+
+The view lists open pull requests (and those closed in the last 90 days) with author, Dependabot
+ecosystem, packages and update size, check and required-check state, conflicts, age and days since a
+person last acted on it; filter, sort, group and export them. A repository that cannot be read keeps
+its last evidence and shows its reason in the Repositories table. Pull requests are kept in the
+database indefinitely. The refresh stops early when the GitHub rate limit falls below
+`SPARK_MIN_RATE_REMAINING`.
 
 ### Website availability
 Register each environment's URL on an application in **Admin → Sites** (production, staging or

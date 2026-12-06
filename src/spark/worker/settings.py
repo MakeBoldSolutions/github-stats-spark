@@ -95,6 +95,10 @@ class WorkerSettings:
     backup_interval_seconds: int = 24 * 3600  # 0 disables scheduled backups
     backup_keep: int = 14
     security_interval_seconds: int = 6 * 3600  # 0 disables the refresh
+    # Pull request and CI evidence after each collection. On by default from the
+    # environment (SPARK_PULL_REQUESTS); off for settings built in code, so
+    # nothing reaches GitHub unless asked.
+    pull_requests_enabled: bool = False
     sites_interval_seconds: int = 5 * 60  # 0 disables website checks
     sites_timeout_seconds: int = 10
     sites_concurrency: int = 4
@@ -162,6 +166,7 @@ class WorkerSettings:
             security_interval_seconds=_security_interval(
                 env.get("SPARK_SECURITY_INTERVAL"), interval
             ),
+            pull_requests_enabled=_flag(env.get("SPARK_PULL_REQUESTS"), True),
             sites_interval_seconds=_sites_interval(env.get("SPARK_SITES_INTERVAL")),
             sites_timeout_seconds=_bounded_int(
                 env.get("SPARK_SITES_TIMEOUT"), "SPARK_SITES_TIMEOUT", 10, 1, 60

@@ -13,6 +13,8 @@ import useScope from "@/hooks/useScope";
 import useAdminAvailable from "@/hooks/useAdminAvailable";
 import useDependabot from "@/hooks/useDependabot";
 import useSites from "@/hooks/useSites";
+import usePullRequests from "@/hooks/usePullRequests";
+import { scopePullRequestFile } from "@/utils/pullRequests";
 import LoadingState from "@/components/Common/LoadingState";
 import FilterControls from "@/components/Common/FilterControls";
 import PageHeader from "@/components/Common/PageHeader";
@@ -56,6 +58,9 @@ const AttentionView = lazy(
 const SourcesView = lazy(() => import("@/components/Admin/SourcesView"));
 const SecurityView = lazy(() => import("@/components/Security/SecurityView"));
 const SitesView = lazy(() => import("@/components/Sites/SitesView"));
+const MaintenanceView = lazy(
+  () => import("@/components/Maintenance/MaintenanceView"),
+);
 const RepositoryDetail = lazy(
   () => import("@/components/DrillDown/RepositoryDetail"),
 );
@@ -89,6 +94,7 @@ function App() {
   const adminAvailable = useAdminAvailable();
   const alertFile = useDependabot();
   const sitesFile = useSites();
+  const pullRequestFile = usePullRequests();
 
   // One source per number: stored alerts replace the collected summary.
   const data = useMemo(() => {
@@ -112,6 +118,10 @@ function App() {
   const scopedAlerts = useMemo(
     () => scopeAlertFile(alertFile, scopeKeys),
     [alertFile, scopeKeys],
+  );
+  const scopedPullRequests = useMemo(
+    () => scopePullRequestFile(pullRequestFile, scopeKeys),
+    [pullRequestFile, scopeKeys],
   );
   const scopedSites = useMemo(
     () => (selfHosted ? scopeSitesFile(sitesFile, scope, portfolio) : null),
@@ -141,6 +151,7 @@ function App() {
 
   const sections = visibleSections({
     security: Boolean(alertFile),
+    maintenance: Boolean(pullRequestFile),
     sites: Boolean(selfHosted && sitesFile),
     admin: adminAvailable,
   });
@@ -151,6 +162,9 @@ function App() {
           { label: "Repository data", at: data?.metadata?.generated_at },
           ...(alertFile
             ? [{ label: "Security", at: alertFile.generated_at }]
+            : []),
+          ...(pullRequestFile
+            ? [{ label: "Maintenance", at: pullRequestFile.generated_at }]
             : []),
           ...(sitesFile
             ? [{ label: "Sites", at: sitesFile.generated_at }]
@@ -187,7 +201,9 @@ function App() {
   const onAdminView = adminAvailable && currentView === "admin";
   const onSecurityView = currentView === "security";
   const onSitesView = currentView === "sites";
-  const standaloneView = onAdminView || onSecurityView || onSitesView;
+  const onMaintenanceView = currentView === "maintenance";
+  const standaloneView =
+    onAdminView || onSecurityView || onSitesView || onMaintenanceView;
   const loading = (dataLoading || portfolioLoading) && !standaloneView;
   const error = standaloneView ? null : dataError;
   // The source the view is scoped to, when the admin can collect it.
@@ -264,6 +280,34 @@ function App() {
                     ) : (
                       <p className="text-muted" role="status">
                         Dependabot data is not available in this deployment yet.
+                      </p>
+                    )}
+                  </section>
+                )}
+
+                {onMaintenanceView && (
+                  <section aria-labelledby="maintenance-heading">
+                    <PageHeader
+                      eyebrow="Maintenance"
+                      title="Pull requests and CI"
+                      titleId="maintenance-heading"
+                      {...header}
+                    />
+                    {scopedPullRequests ? (
+                      <Suspense
+                        fallback={
+                          <LoadingState message="Loading pull requests..." />
+                        }
+                      >
+                        <MaintenanceView
+                          file={scopedPullRequests}
+                          onToast={addToast}
+                        />
+                      </Suspense>
+                    ) : (
+                      <p className="text-muted" role="status">
+                        Pull request evidence is not available in this
+                        deployment yet.
                       </p>
                     )}
                   </section>

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from spark.cli_output_layout import source_slug
-from spark.registry import domains
+from spark.registry import domains, eligibility
 from spark.registry.store import Registry, now_iso
 
 SCHEMA_VERSION = 1
@@ -46,18 +46,15 @@ _REPO_FIELDS = (
 def build_portfolio(registry: Registry) -> Dict[str, Any]:
     """One de-duplicated repository list plus per-source status.
 
-    A repository appears once however many sources reach it. Excluded
-    repositories and repositories reached only by disabled sources or by no
-    source are left out of the list but retained in the database.
+    A repository appears once however many sources reach it. Only stewarded
+    repositories are listed (``eligibility``); the rest are retained in the
+    database and shown to the administrator with their reason.
     """
     sources = registry.list_sources()
     classified = domains.classifications(registry)
-    enabled_ids = {s["id"] for s in sources if s["enabled"]}
     repositories: List[Dict[str, Any]] = []
-    for repo in registry.list_repositories(include_excluded=False):
-        reached_by = [s for s in repo["sources"] if s["id"] in enabled_ids]
-        if not reached_by:
-            continue
+    for repo in eligibility.eligible_repositories(registry):
+        reached_by = repo["sources"]
         item = {key: repo[key] for key in _REPO_FIELDS}
         for flag in ("is_fork", "is_private", "is_archived"):
             item[flag] = bool(item[flag])

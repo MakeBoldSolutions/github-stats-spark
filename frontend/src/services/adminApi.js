@@ -2,6 +2,8 @@
 // the API does not exist; `available()` then resolves false and the admin
 // pages are never offered.
 
+import { forgetDataAfterSignOut, resumeAfterSignIn } from "@/services/authGate";
+
 const base = () => {
   const root = import.meta.env.DEV ? "/" : import.meta.env.BASE_URL || "/";
   return root.endsWith("/") ? root : `${root}/`;
@@ -61,6 +63,7 @@ export const adminApi = {
   async signIn(username, password) {
     const info = await request("POST", "/session", { username, password });
     csrfToken = info.csrf_token;
+    resumeAfterSignIn();
     return info;
   },
   async signOut() {
@@ -68,6 +71,7 @@ export const adminApi = {
       await request("DELETE", "/session");
     } finally {
       csrfToken = null;
+      await forgetDataAfterSignOut();
     }
   },
 

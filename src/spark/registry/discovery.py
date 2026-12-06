@@ -128,7 +128,13 @@ def discover_source(registry: Registry, github: Any, source: Dict[str, Any]) -> 
     try:
         seen: List[int] = []
         for repo in _list_repositories(github, source["type"], source["identifier"]):
-            seen.append(registry.upsert_repository(sid, _serialize(repo)))
+            item = _serialize(repo)
+            if item["is_private"]:
+                # Never stored, even when the token can read it; a repository
+                # that turned private is removed with what was recorded.
+                registry.forget_repository(item["full_name"])
+                continue
+            seen.append(registry.upsert_repository(sid, item))
         registry.sync_source_links(sid, seen)
     except Exception as error:  # noqa: BLE001
         problem = classify_error(error)

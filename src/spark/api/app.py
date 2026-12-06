@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, field_validator
 from spark.api import security
 from spark.api.catalog_routes import build_router, http_error
 from spark.api.site_routes import build_site_router
-from spark.registry import Registry, connections, domains
+from spark.registry import Registry, connections, domains, eligibility
 from spark.registry.discovery import (
     ERROR_HINTS,
     classify_error,
@@ -62,6 +62,7 @@ class SourcePatch(BaseModel):
 class RepositoryPatch(BaseModel):
     full_name: str = Field(max_length=200)
     excluded: Optional[bool] = None
+    include_fork: Optional[bool] = None
     assign: bool = False
     client: Optional[str] = Field(default=None, max_length=120)
     project: Optional[str] = Field(default=None, max_length=120)
@@ -210,7 +211,9 @@ def create_app(
             httponly=True,
             samesite="strict",
             secure=cookie_secure,
-            path="/api",
+            # "/" so the browser also sends it for /data/ and /output/, which
+            # nginx admits only after GET /api/session/check succeeds.
+            path="/",
         )
         # Same shape as GET /api/session: the admin UI keeps this response
         # as its session, so a missing flag would disable saving tokens.
@@ -237,7 +240,14 @@ def create_app(
         registry: Registry = Depends(get_registry),
     ) -> None:
         security.end_session(registry, request.cookies.get(COOKIE))
-        response.delete_cookie(COOKIE, path="/api")
+        response.delete_cookie(COOKIE, path="/")
+        response.delete_cookie(COOKIE, path="/api")  # set by earlier releases
+
+    @app.get("/api/session/check", status_code=204)
+    def session_check(session=admin) -> Response:
+        """nginx auth_request target for generated data: 204 when signed in,
+        401 otherwise."""
+        return Response(status_code=204)
 
     # -- sources --------------------------------------------------------------
     @app.get("/api/sources")
@@ -336,20 +346,28 @@ def create_app(
             "is_private",
             "is_archived",
             "excluded",
+            "include_fork",
             "client",
             "project",
             "application",
             "sources",
         )
-        flags = ("is_fork", "is_private", "is_archived", "excluded")
+        flags = ("is_fork", "is_private", "is_archived", "excluded", "include_fork")
         classified = domains.classifications(registry)
-        return [
-            {
-                **{key: bool(repo[key]) if key in flags else repo[key] for key in keep},
-                "classifications": classified.get(repo["id"]),
-            }
-            for repo in registry.list_repositories()
-        ]
+        enabled = eligibility.enabled_source_ids(registry)
+        out = []
+        for repo in registry.list_repositories():
+            reason = eligibility.exclusion_reason(repo, enabled)
+            out.append(
+                {
+                    **{k: bool(repo[k]) if k in flags else repo[k] for k in keep},
+                    "classifications": classified.get(repo["id"]),
+                    "stewarded": reason is None,
+                    "exclusion_reason": reason,
+                    "exclusion_label": eligibility.REASON_LABELS.get(reason or ""),
+                }
+            )
+        return out
 
     @app.patch("/api/repositories")
     def edit_repository(
@@ -369,6 +387,8 @@ def create_app(
                 )
             if body.excluded is not None:
                 registry.set_repository_excluded(body.full_name, body.excluded)
+            if body.include_fork is not None:
+                registry.set_repository_include_fork(body.full_name, body.include_fork)
         except RegistryError as error:
             raise http_error(error) from error
         return {"ok": True}

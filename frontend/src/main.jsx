@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import ErrorBoundary from "@/components/ErrorBoundary/ErrorBoundary";
 import { OfflineCacheProvider } from "@/contexts/OfflineCacheContext";
+import { installSignInRedirect } from "@/services/authGate";
 import "@/styles/brand/fonts.css";
 import "@/styles/brand/colors.css";
 import "@/styles/brand/typography.css";
@@ -88,6 +89,9 @@ if ("serviceWorker" in navigator && !import.meta.env.DEV) {
     });
   });
 }
+
+// Generated data needs sign-in on the self-hosted stack.
+installSignInRedirect();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

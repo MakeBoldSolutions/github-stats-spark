@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from spark.registry import eligibility
 from spark.registry.store import Registry, now_iso
 from spark.security.dependabot import SEVERITIES
 from spark.worker.status import atomic_write_json
@@ -76,11 +77,9 @@ def build_dependabot(
     registry: Registry, interval_seconds: int, now: Optional[datetime] = None
 ) -> Dict[str, Any]:
     now = now or datetime.now(timezone.utc)
-    enabled = {s["id"] for s in registry.list_sources() if s["enabled"]}
     portfolio = {
         repo["full_name_lower"]: repo
-        for repo in registry.list_repositories(include_excluded=False)
-        if not repo["is_private"] and any(s["id"] in enabled for s in repo["sources"])
+        for repo in eligibility.eligible_repositories(registry)
     }
     coverage = registry.list_dependabot_coverage()
 

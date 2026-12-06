@@ -100,10 +100,11 @@ export default function RepositoriesPanel({
     <section className={styles.panel} aria-labelledby="repos-heading">
       <h2 id="repos-heading">Repositories</h2>
       <p className={styles.muted}>
-        Each repository appears once, however many sources reach it. Excluded
-        repositories stay registered but are left out of the portfolio. Clients,
-        projects, applications and domain values come from the Lists and Domains
-        tabs.
+        Each repository appears once, however many sources reach it. Only
+        public, non-archived repositories are stewarded; forks only once
+        included, and private repositories are never stored. Anything left out
+        is listed here with the reason. Clients, projects, applications and
+        domain values come from the Lists and Domains tabs.
       </p>
 
       <div role="status" aria-live="polite">
@@ -134,6 +135,10 @@ export default function RepositoriesPanel({
                 onChange={(event) => setGap(event.target.value)}
               >
                 <option value="">All repositories</option>
+                <option value="stewarded">Stewarded</option>
+                <option value="not-stewarded">
+                  Not stewarded, with reason
+                </option>
                 <option value="client">Without a client or project</option>
                 {active.map((domain) => (
                   <option key={domain.key} value={`domain:${domain.key}`}>
@@ -210,11 +215,34 @@ export default function RepositoriesPanel({
                         {[
                           repo.is_fork && "fork",
                           repo.is_archived && "archived",
-                          repo.is_private && "private",
                         ]
                           .filter(Boolean)
                           .join(" · ")}
                       </div>
+                      {repo.stewarded === false && (
+                        <div className={styles.muted}>
+                          Not stewarded: {repo.exclusion_label}
+                        </div>
+                      )}
+                      {repo.is_fork && !repo.is_archived && (
+                        <label className={styles.muted}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(repo.include_fork)}
+                            onChange={() =>
+                              run(
+                                () =>
+                                  adminApi.editRepository({
+                                    full_name: repo.full_name,
+                                    include_fork: !repo.include_fork,
+                                  }),
+                                `${repo.full_name} ${repo.include_fork ? "no longer stewarded as a fork" : "included as a fork"}.`,
+                              )
+                            }
+                          />{" "}
+                          Include this fork
+                        </label>
+                      )}
                     </td>
                     <td>
                       {repo.sources

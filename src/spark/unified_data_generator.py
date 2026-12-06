@@ -40,6 +40,7 @@ from spark.models import (
 )
 from spark.models.tech_stack import TechnologyStack
 from spark.ranker import RepositoryRanker
+from spark.registry.eligibility import stewarded_repositories
 from spark.summarizer import RepositorySummarizer
 from spark.time_utils import sanitize_timestamp_for_filename
 
@@ -440,12 +441,27 @@ class UnifiedDataGenerator:
         repos_config = self.config.config.get("repositories", {})
         exclude_forks = repos_config.get("exclude_forks", True)
         exclude_archived = repos_config.get("exclude_archived", True)
-        return self.fetcher.fetch_repositories(
+        stewarded = stewarded_repositories()
+        if stewarded is not None:
+            # The worker decided which repositories this run stewards; an
+            # included fork must be listed to be kept, so forks are fetched.
+            exclude_forks, exclude_archived = False, True
+        repos = self.fetcher.fetch_repositories(
             username=self.username,
             exclude_private=True,
             exclude_forks=exclude_forks,
             exclude_archived=exclude_archived,
         )
+        if stewarded is None:
+            return repos
+        kept = [
+            r
+            for r in repos
+            if str(r.get("full_name") or f"{self.username}/{r.get('name')}").lower()
+            in stewarded
+        ]
+        logger.info(f"Stewarded repositories: {len(kept)} of {len(repos)} listed")
+        return kept
 
     def _assemble_data(self, raw_repos: List[Dict]) -> Dict[str, Any]:
         """Phase 3: Assemble unified data by reading from cache.

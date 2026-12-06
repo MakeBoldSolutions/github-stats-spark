@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+
+const POLL_MS = 5 * 60_000;
+
+const fileUrl = (name) => {
+  const base = import.meta.env.DEV ? "/" : import.meta.env.BASE_URL || "/";
+  return `${base.endsWith("/") ? base : `${base}/`}data/maintenance/${name}`;
+};
+
+/**
+ * Polls one of the worker's maintenance files (self-hosted only). Returns
+ * null while loading and whenever the file is absent or invalid (for example
+ * on GitHub Pages), so what depends on it stays hidden.
+ */
+export default function useMaintenanceFile(name, isValid) {
+  const [file, setFile] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const response = await fetch(`${fileUrl(name)}?v=${Date.now()}`, {
+          cache: "no-store",
+        });
+        const type = response.headers?.get?.("content-type") || "";
+        if (!response.ok || !type.includes("json")) {
+          if (!cancelled) setFile(null);
+          return;
+        }
+        const payload = await response.json();
+        if (!cancelled) setFile(isValid(payload) ? payload : null);
+      } catch {
+        if (!cancelled) setFile(null);
+      }
+    };
+
+    load();
+    const timer = setInterval(load, POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [name, isValid]);
+
+  return file;
+}

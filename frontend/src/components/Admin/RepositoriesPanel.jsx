@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Button } from "@/components/Brand";
 import { adminApi } from "@/services/adminApi";
 import useAdminResource from "@/hooks/useAdminResource";
 import RepositoryEditor from "./RepositoryEditor";
 import BulkClassify from "./BulkClassify";
+import BaselineEditor, { KIND_LABELS } from "./BaselineEditor";
 import { domainChoices, matchesGap, valueLabels } from "./portfolioOptions";
 import styles from "./Admin.module.css";
 
@@ -26,6 +27,9 @@ export default function RepositoriesPanel({
   const loadDomains = useCallback(() => adminApi.domains(true), []);
   const tree = useAdminResource(loadTree, onUnauthorized, refreshKey);
   const domains = useAdminResource(loadDomains, onUnauthorized, refreshKey);
+  const loadBaselines = useCallback(() => adminApi.baselines(), []);
+  const baselines = useAdminResource(loadBaselines, onUnauthorized, refreshKey);
+  const [baselineFor, setBaselineFor] = useState(null);
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState([]);
   const [gap, setGap] = useState("");
@@ -76,6 +80,19 @@ export default function RepositoriesPanel({
         }
       }
     }, `Saved ${repo.full_name}.`).then((ok) => ok && setEditing(null));
+
+  const saveBaseline = (baseline) =>
+    run(
+      () => adminApi.saveBaseline(baseline),
+      `Saved the baseline of ${baseline.full_name}; the Maintenance view picks it up on its next refresh.`,
+    ).then((ok) => {
+      if (ok) {
+        setBaselineFor(null);
+        baselines.reload();
+      }
+    });
+  const baselineOf = (repo) =>
+    baselines.data?.baselines?.[repo.full_name.toLowerCase()];
 
   const applyBulk = (change) =>
     run(
@@ -183,122 +200,157 @@ export default function RepositoriesPanel({
               </thead>
               <tbody>
                 {shown.map((repo) => (
-                  <tr key={repo.full_name}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={selected.includes(repo.full_name)}
-                        onChange={() => toggleSelected(repo.full_name)}
-                        aria-label={`Select ${repo.full_name}`}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={!repo.excluded}
-                        aria-label={`Include ${repo.full_name}`}
-                        onChange={() =>
-                          run(
-                            () =>
-                              adminApi.editRepository({
-                                full_name: repo.full_name,
-                                excluded: !repo.excluded,
-                              }),
-                            `${repo.full_name} ${repo.excluded ? "included" : "excluded"}.`,
-                          )
-                        }
-                      />
-                    </td>
-                    <td>
-                      {repo.full_name}
-                      <div className={styles.muted}>
-                        {[
-                          repo.is_fork && "fork",
-                          repo.is_archived && "archived",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </div>
-                      {repo.stewarded === false && (
-                        <div className={styles.muted}>
-                          Not stewarded: {repo.exclusion_label}
-                        </div>
-                      )}
-                      {repo.is_fork && !repo.is_archived && (
-                        <label className={styles.muted}>
-                          <input
-                            type="checkbox"
-                            checked={Boolean(repo.include_fork)}
-                            onChange={() =>
-                              run(
-                                () =>
-                                  adminApi.editRepository({
-                                    full_name: repo.full_name,
-                                    include_fork: !repo.include_fork,
-                                  }),
-                                `${repo.full_name} ${repo.include_fork ? "no longer stewarded as a fork" : "included as a fork"}.`,
-                              )
-                            }
-                          />{" "}
-                          Include this fork
-                        </label>
-                      )}
-                    </td>
-                    <td>
-                      {repo.sources
-                        .map((s) => `${s.type}:${s.identifier}`)
-                        .join(", ")}
-                    </td>
-                    {editing === repo.full_name ? (
-                      <td colSpan={2}>
-                        <RepositoryEditor
-                          repo={repo}
-                          tree={tree.data}
-                          domains={domains.data}
-                          onSave={save(repo)}
-                          onCancel={() => setEditing(null)}
-                          onEditLists={onEditLists}
+                  <Fragment key={repo.full_name}>
+                    <tr>
+                      <td>
+                        <input
+                          type="checkbox"
+                          checked={selected.includes(repo.full_name)}
+                          onChange={() => toggleSelected(repo.full_name)}
+                          aria-label={`Select ${repo.full_name}`}
                         />
                       </td>
-                    ) : (
-                      <>
-                        <td>
-                          {[repo.client, repo.project, repo.application]
+                      <td>
+                        <input
+                          type="checkbox"
+                          checked={!repo.excluded}
+                          aria-label={`Include ${repo.full_name}`}
+                          onChange={() =>
+                            run(
+                              () =>
+                                adminApi.editRepository({
+                                  full_name: repo.full_name,
+                                  excluded: !repo.excluded,
+                                }),
+                              `${repo.full_name} ${repo.excluded ? "included" : "excluded"}.`,
+                            )
+                          }
+                        />
+                      </td>
+                      <td>
+                        {repo.full_name}
+                        <div className={styles.muted}>
+                          {[
+                            repo.is_fork && "fork",
+                            repo.is_archived && "archived",
+                          ]
                             .filter(Boolean)
-                            .join(" / ") || (
-                            <span className={styles.muted}>Unassigned</span>
-                          )}{" "}
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            aria-label={`Edit ${repo.full_name}`}
-                            onClick={() => setEditing(repo.full_name)}
-                          >
-                            Edit
-                          </Button>
+                            .join(" · ")}
+                        </div>
+                        {repo.stewarded === false && (
+                          <div className={styles.muted}>
+                            Not stewarded: {repo.exclusion_label}
+                          </div>
+                        )}
+                        {repo.is_fork && !repo.is_archived && (
+                          <label className={styles.muted}>
+                            <input
+                              type="checkbox"
+                              checked={Boolean(repo.include_fork)}
+                              onChange={() =>
+                                run(
+                                  () =>
+                                    adminApi.editRepository({
+                                      full_name: repo.full_name,
+                                      include_fork: !repo.include_fork,
+                                    }),
+                                  `${repo.full_name} ${repo.include_fork ? "no longer stewarded as a fork" : "included as a fork"}.`,
+                                )
+                              }
+                            />{" "}
+                            Include this fork
+                          </label>
+                        )}
+                        {repo.stewarded !== false && baselines.data && (
+                          <div className={styles.muted}>
+                            {baselineOf(repo)?.not_applicable
+                              ? "Validation not applicable"
+                              : [
+                                  KIND_LABELS[baselineOf(repo)?.kind],
+                                  baselineOf(repo)?.core_function,
+                                ]
+                                  .filter(Boolean)
+                                  .join(": ") || "No baseline"}{" "}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`Baseline for ${repo.full_name}`}
+                              onClick={() => setBaselineFor(repo.full_name)}
+                            >
+                              Baseline
+                            </Button>
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {repo.sources
+                          .map((s) => `${s.type}:${s.identifier}`)
+                          .join(", ")}
+                      </td>
+                      {editing === repo.full_name ? (
+                        <td colSpan={2}>
+                          <RepositoryEditor
+                            repo={repo}
+                            tree={tree.data}
+                            domains={domains.data}
+                            onSave={save(repo)}
+                            onCancel={() => setEditing(null)}
+                            onEditLists={onEditLists}
+                          />
                         </td>
-                        <td>
-                          <dl className={styles.tags}>
-                            {active.map((domain) => (
-                              <div key={domain.key}>
-                                <dt>{domain.label}</dt>
-                                <dd>
-                                  {valueLabels(
-                                    everyDomain[domain.key],
-                                    repo.classifications?.[domain.key],
-                                  ) || (
-                                    <span className={styles.muted}>
-                                      Not set
-                                    </span>
-                                  )}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
+                      ) : (
+                        <>
+                          <td>
+                            {[repo.client, repo.project, repo.application]
+                              .filter(Boolean)
+                              .join(" / ") || (
+                              <span className={styles.muted}>Unassigned</span>
+                            )}{" "}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`Edit ${repo.full_name}`}
+                              onClick={() => setEditing(repo.full_name)}
+                            >
+                              Edit
+                            </Button>
+                          </td>
+                          <td>
+                            <dl className={styles.tags}>
+                              {active.map((domain) => (
+                                <div key={domain.key}>
+                                  <dt>{domain.label}</dt>
+                                  <dd>
+                                    {valueLabels(
+                                      everyDomain[domain.key],
+                                      repo.classifications?.[domain.key],
+                                    ) || (
+                                      <span className={styles.muted}>
+                                        Not set
+                                      </span>
+                                    )}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                    {baselineFor === repo.full_name && (
+                      <tr>
+                        <td colSpan={6}>
+                          <BaselineEditor
+                            repo={repo.full_name}
+                            baseline={baselineOf(repo)}
+                            jobKinds={baselines.data?.job_kinds || []}
+                            onSave={saveBaseline}
+                            onCancel={() => setBaselineFor(null)}
+                          />
                         </td>
-                      </>
+                      </tr>
                     )}
-                  </tr>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

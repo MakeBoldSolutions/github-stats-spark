@@ -72,6 +72,26 @@ repository in `pull_request_coverage`; it never fails the collection. The refres
 90 days) for the **Maintenance** view, and its outcome to `status.json` under `pull_requests`.
 `SPARK_PULL_REQUESTS=false` turns it off.
 
+## Functional assurance
+
+The same read keeps the default branch's head commit and every check reported on it, and whether the
+repository allows automatic merging (migration 10). `src/spark/maintenance/assurance.py` turns stored
+evidence into conclusions, so a changed baseline or threshold re-assesses without collecting:
+
+- Each check is classified as build, test, smoke, security, deploy or other: kinds the administrator
+  declared for that job or workflow (`functional_baseline`, edited in Admin → Repositories through
+  `PUT /api/baselines`) win; otherwise conservative rules on the job's own name. A workflow's name counts
+  only when declared, and a name that matches nothing is "other", never "test". The basis is kept.
+- Per repository: tests on pull requests (the latest recent pull request that ran a test check), tests and
+  build on the default branch (head-commit checks, else the latest run of a declared workflow), each as
+  passed, failed, missing, unverified, unavailable, unauthorized, unsupported (external commit statuses
+  only), stale (older than 30 days) or not applicable (marked in the baseline).
+- The auto-merge gate: where automatic merging is allowed or in use, the required checks must include a
+  build and a test; otherwise the repository is a gap.
+
+The assessment is written to `/data/maintenance/assurance.json` (signed-in only, never in the Pages
+export) after each pull request refresh, and by the worker loop within seconds of a baseline change.
+
 ## Publishing collected data
 
 Each collection is built in a stage directory seeded from the current data, then swapped in atomically

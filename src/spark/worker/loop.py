@@ -80,6 +80,7 @@ class CollectionWorker:
         self._last_beat = 0.0
         self._locked = False
         self._last_lock_touch = 0.0
+        self._baseline_seen: Optional[str] = None
 
     # -- liveness -----------------------------------------------------
     def heartbeat(self, force: bool = False) -> None:
@@ -621,4 +622,7 @@ class CollectionWorker:
                 self.run_once(request["source_id"])
             else:
                 self.security_if_due()
+            self._baseline_seen = pull_request_refresh.reassess_if_changed(
+                s, self._baseline_seen, self.log
+            )
             self.stop_event.wait(timeout=5)

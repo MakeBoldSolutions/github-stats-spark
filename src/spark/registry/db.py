@@ -394,6 +394,24 @@ MIGRATIONS: List[str] = [
         workflows_status TEXT
     );
     """,
+    # 10: functional assurance. The default branch's head commit and the checks
+    # reported on it are kept with each read; the administrator's baseline per
+    # repository (what it is for, how it is validated, declared job kinds).
+    """
+    ALTER TABLE pull_request_coverage ADD COLUMN default_sha TEXT;
+    ALTER TABLE pull_request_coverage ADD COLUMN default_committed_at TEXT;
+    ALTER TABLE pull_request_coverage ADD COLUMN default_checks TEXT;
+    ALTER TABLE pull_request_coverage ADD COLUMN auto_merge_allowed INTEGER;
+    CREATE TABLE functional_baseline (
+        repo TEXT PRIMARY KEY,
+        kind TEXT,
+        core_function TEXT NOT NULL DEFAULT '',
+        validation_approach TEXT NOT NULL DEFAULT '',
+        not_applicable INTEGER NOT NULL DEFAULT 0,
+        job_kinds TEXT NOT NULL DEFAULT '{}',
+        updated_at TEXT NOT NULL
+    );
+    """,
 ]
 
 

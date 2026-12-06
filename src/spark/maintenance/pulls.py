@@ -47,6 +47,13 @@ _ACTOR_EVENTS = (
     "HeadRefForcePushedEvent ReopenedEvent ClosedEvent MergedEvent"
 ).split()
 
+CONTEXTS = """contexts(first: %d) { nodes { __typename
+    ... on CheckRun { name conclusion status detailsUrl completedAt
+      checkSuite { workflowRun { workflow { name } } } }
+    ... on StatusContext { context state targetUrl createdAt } } }""" % (
+    MAX_CHECKS
+)
+
 PR_FIELDS = """
 number title url isDraft state createdAt updatedAt closedAt mergedAt body
 headRefName mergeable mergeStateStatus
@@ -54,10 +61,7 @@ author { %(actor)s }
 labels(first: 20) { nodes { name } }
 autoMergeRequest { enabledAt }
 commits(last: 1) { nodes { commit { oid statusCheckRollup { state
-  contexts(first: %(checks)d) { nodes { __typename
-    ... on CheckRun { name conclusion status detailsUrl
-      checkSuite { workflowRun { workflow { name } } } }
-    ... on StatusContext { context state targetUrl } } } } } } }
+  %(contexts)s } } } }
 timelineItems(last: 40, itemTypes: [%(types)s]) { nodes { __typename
   ... on IssueComment { createdAt body author { %(actor)s } }
   ... on PullRequestReview { createdAt author { %(actor)s } }
@@ -65,7 +69,7 @@ timelineItems(last: 40, itemTypes: [%(types)s]) { nodes { __typename
   %(events)s } }
 """ % {
     "actor": _ACTOR,
-    "checks": MAX_CHECKS,
+    "contexts": CONTEXTS,
     "types": _TIMELINE_TYPES,
     "events": " ".join(
         f"... on {name} {{ createdAt actor {{ {_ACTOR} }} }}" for name in _ACTOR_EVENTS
@@ -77,7 +81,10 @@ query($owner: String!, $name: String!, $openAfter: String,
       $closedAfter: String, $withOpen: Boolean!, $withClosed: Boolean!) {
   rateLimit { remaining }
   repository(owner: $owner, name: $name) {
-    defaultBranchRef { name branchProtectionRule { requiredStatusCheckContexts } }
+    autoMergeAllowed
+    defaultBranchRef { name branchProtectionRule { requiredStatusCheckContexts }
+      target { ... on Commit { oid committedDate
+        statusCheckRollup { %(contexts)s } } } }
     latestRelease { tagName name publishedAt url isPrerelease }
     open: pullRequests(states: OPEN, first: %(size)d, after: $openAfter,
         orderBy: {field: CREATED_AT, direction: ASC}) @include(if: $withOpen) {
@@ -91,6 +98,7 @@ query($owner: String!, $name: String!, $openAfter: String,
 """ % {
     "size": PAGE_SIZE,
     "pr": PR_FIELDS,
+    "contexts": CONTEXTS,
 }
 
 
@@ -107,6 +115,11 @@ class RepositoryEvidence:
     release: Optional[Dict[str, Any]] = None
     workflows: List[Dict[str, Any]] = field(default_factory=list)
     workflows_status: str = NONE
+    # The default branch's head commit and every check reported on it.
+    default_sha: Optional[str] = None
+    default_committed_at: Optional[str] = None
+    default_checks: List[Dict[str, Any]] = field(default_factory=list)
+    auto_merge_allowed: Optional[bool] = None
     rate_remaining: Optional[int] = None
 
     @property
@@ -204,10 +217,9 @@ def _superseded(pr: Dict[str, Any]) -> Optional[int]:
     return None
 
 
-def _checks(pr: Dict[str, Any]) -> Tuple[Optional[str], Optional[str], List[Dict]]:
-    commits = ((pr.get("commits") or {}).get("nodes") or [{}])[-1] or {}
-    commit = commits.get("commit") or {}
-    rollup = commit.get("statusCheckRollup") or {}
+def _contexts(rollup: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Check runs and commit statuses of one commit, with when each finished
+    and where it came from (a status has no workflow or job detail)."""
     out = []
     for node in (rollup.get("contexts") or {}).get("nodes") or []:
         if node.get("__typename") == "CheckRun":
@@ -220,6 +232,8 @@ def _checks(pr: Dict[str, Any]) -> Tuple[Optional[str], Optional[str], List[Dict
                         node.get("conclusion") or node.get("status") or ""
                     ).lower(),
                     "url": node.get("detailsUrl"),
+                    "completed_at": node.get("completedAt"),
+                    "source": "check_run",
                 }
             )
         elif node.get("__typename") == "StatusContext":
@@ -229,8 +243,18 @@ def _checks(pr: Dict[str, Any]) -> Tuple[Optional[str], Optional[str], List[Dict
                     "workflow": None,
                     "result": str(node.get("state") or "").lower(),
                     "url": node.get("targetUrl"),
+                    "completed_at": node.get("createdAt"),
+                    "source": "status",
                 }
             )
+    return out
+
+
+def _checks(pr: Dict[str, Any]) -> Tuple[Optional[str], Optional[str], List[Dict]]:
+    commits = ((pr.get("commits") or {}).get("nodes") or [{}])[-1] or {}
+    commit = commits.get("commit") or {}
+    rollup = commit.get("statusCheckRollup") or {}
+    out = _contexts(rollup)
     state = rollup.get("state")
     return commit.get("oid"), (state.lower() if state else None), out
 
@@ -400,6 +424,12 @@ def collect_repository(
             first = False
             ref = data.get("defaultBranchRef") or {}
             evidence.default_branch = ref.get("name")
+            if data.get("autoMergeAllowed") is not None:
+                evidence.auto_merge_allowed = bool(data["autoMergeAllowed"])
+            head = ref.get("target") or {}
+            evidence.default_sha = head.get("oid")
+            evidence.default_committed_at = head.get("committedDate")
+            evidence.default_checks = _contexts(head.get("statusCheckRollup") or {})
             protection = ref.get("branchProtectionRule") or {}
             evidence.required_checks = list(
                 protection.get("requiredStatusCheckContexts") or []

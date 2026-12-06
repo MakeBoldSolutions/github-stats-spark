@@ -247,6 +247,18 @@ its last evidence and shows its reason in the Repositories table. Pull requests 
 database indefinitely. The refresh stops early when the GitHub rate limit falls below
 `SPARK_MIN_RATE_REMAINING`.
 
+### Functional assurance
+The Maintenance view also shows, per repository, whether tests run on pull requests and on the default
+branch, how old the default branch's result is (stale after 30 days), whether it builds, and whether
+automatic merging is gated on a build and a test among the required checks. Missing or unclassified
+evidence is never shown as passed.
+
+Record each repository's baseline in **Admin → Repositories → Baseline**: its kind, core function and
+validation approach, or that validation does not apply. When a job's name does not say what it does
+(for example `validate` running both build and tests), declare it there, one per line, such as
+`validate: build, test`; a workflow can be declared by its name the same way. The assessment is redone
+from stored evidence within seconds of saving; the view picks it up on its next refresh.
+
 ### Website availability
 Register each environment's URL on an application in **Admin → Sites** (production, staging or
 development). Every `SPARK_SITES_INTERVAL` (default `5m`, minimum `1m`, `off` disables it) the worker

@@ -14,7 +14,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
-from spark.maintenance import store
+from spark.maintenance import baseline, store
+from spark.maintenance.assurance import write_assurance
 from spark.maintenance.export import write_pull_requests
 from spark.maintenance.pulls import (
     UNAUTHORIZED,
@@ -95,6 +96,7 @@ def refresh_pull_requests(
                 result.stopped_reason = f"GitHub rate limit low ({remaining} remaining)"
                 break
         write_pull_requests(registry, settings.data_dir)
+        write_assurance(registry, settings.data_dir)
         result.open_pull_requests = store.open_count(registry)
     finally:
         registry.close()
@@ -157,3 +159,30 @@ def run_after_collection(
         or (f"{unread} repositories could not be read" if unread else ""),
     )
     return result.outcome
+
+
+def reassess_if_changed(
+    settings: WorkerSettings,
+    seen: Optional[str],
+    log: Callable[[str], None] = lambda msg: print(msg, flush=True),
+) -> Optional[str]:
+    """Rewrite the functional assurance file from stored evidence when a
+    baseline was saved since ``seen``; no GitHub call. Returns the revision now
+    reflected (``seen`` unchanged when nothing was done). Never raises."""
+    if not settings.pull_requests_enabled or not settings.registry_path.exists():
+        return seen
+    try:
+        registry = Registry.open(settings.registry_path)
+        try:
+            current = baseline.revision(registry)
+            if current == seen:
+                return seen
+            if seen is not None:
+                write_assurance(registry, settings.data_dir)
+                log("Functional assurance re-assessed after a baseline change")
+            return current
+        finally:
+            registry.close()
+    except Exception as error:  # noqa: BLE001 - must not stop the worker loop
+        log(f"Functional assurance re-assessment failed: {error}")
+        return seen

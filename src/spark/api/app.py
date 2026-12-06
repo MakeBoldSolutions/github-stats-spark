@@ -17,6 +17,7 @@ from github import Auth, Github
 from pydantic import BaseModel, Field, field_validator
 
 from spark.api import security
+from spark.api.baseline_routes import build_baseline_router
 from spark.api.catalog_routes import build_router, http_error
 from spark.api.site_routes import build_site_router
 from spark.registry import Registry, connections, domains, eligibility
@@ -395,6 +396,7 @@ def create_app(
 
     app.include_router(build_router(admin, get_registry))
     app.include_router(build_site_router(admin, get_registry))
+    app.include_router(build_baseline_router(admin, get_registry))
 
     # -- connections -----------------------------------------------------------
     @app.get("/api/connections")

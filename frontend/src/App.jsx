@@ -15,6 +15,8 @@ import useDependabot from "@/hooks/useDependabot";
 import useSites from "@/hooks/useSites";
 import usePullRequests from "@/hooks/usePullRequests";
 import { scopePullRequestFile } from "@/utils/pullRequests";
+import useAssurance from "@/hooks/useAssurance";
+import { scopeAssuranceFile } from "@/utils/assurance";
 import LoadingState from "@/components/Common/LoadingState";
 import FilterControls from "@/components/Common/FilterControls";
 import PageHeader from "@/components/Common/PageHeader";
@@ -95,6 +97,7 @@ function App() {
   const alertFile = useDependabot();
   const sitesFile = useSites();
   const pullRequestFile = usePullRequests();
+  const assuranceFile = useAssurance();
 
   // One source per number: stored alerts replace the collected summary.
   const data = useMemo(() => {
@@ -122,6 +125,10 @@ function App() {
   const scopedPullRequests = useMemo(
     () => scopePullRequestFile(pullRequestFile, scopeKeys),
     [pullRequestFile, scopeKeys],
+  );
+  const scopedAssurance = useMemo(
+    () => scopeAssuranceFile(assuranceFile, scopeKeys),
+    [assuranceFile, scopeKeys],
   );
   const scopedSites = useMemo(
     () => (selfHosted ? scopeSitesFile(sitesFile, scope, portfolio) : null),
@@ -289,7 +296,7 @@ function App() {
                   <section aria-labelledby="maintenance-heading">
                     <PageHeader
                       eyebrow="Maintenance"
-                      title="Pull requests and CI"
+                      title="Pull requests, CI and functional assurance"
                       titleId="maintenance-heading"
                       {...header}
                     />
@@ -301,6 +308,7 @@ function App() {
                       >
                         <MaintenanceView
                           file={scopedPullRequests}
+                          assurance={scopedAssurance}
                           onToast={addToast}
                         />
                       </Suspense>

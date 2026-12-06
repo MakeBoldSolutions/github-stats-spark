@@ -128,10 +128,11 @@ def ecosystems(repo: str, branch: str) -> dict:
 
 def dependabot_yml(repo: str, eco: dict) -> str:
     lines = [
-        "# Dependency upkeep: one grouped pull request per ecosystem each week for minor and",
-        "# patch updates, a grouped pull request for security fixes, and major versions on",
-        "# their own (those always wait for a person). A 3-day cooldown skips releases that",
-        "# get pulled or patched right after publishing; security fixes are not delayed.",
+        "# Dependency upkeep: each week, per ecosystem, one grouped pull request for minor",
+        "# and patch updates and one for major versions; security fixes come grouped as",
+        "# they are published. Major versions wait for a person, except GitHub Actions,",
+        "# which merge when CI passes. A 3-day cooldown skips releases that get pulled or",
+        "# patched right after publishing; security fixes are not delayed.",
         "version: 2",
         "updates:",
     ]
@@ -158,6 +159,8 @@ def dependabot_yml(repo: str, eco: dict) -> str:
             "    groups:",
             f"      {e}-minor-and-patch:",
             '        update-types: ["minor", "patch"]',
+            f"      {e}-major:",
+            '        update-types: ["major"]',
             f"      {e}-security:",
             "        applies-to: security-updates",
             '        patterns: ["*"]',

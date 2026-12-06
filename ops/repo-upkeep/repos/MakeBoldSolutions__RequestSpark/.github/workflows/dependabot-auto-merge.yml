@@ -1,6 +1,7 @@
-# Merges Dependabot's minor and patch updates once the checks this repository
-# requires have passed. Major versions, and updates whose size Dependabot can't
-# tell, are left open for a person.
+# Merges Dependabot's minor and patch updates, and major updates to GitHub
+# Actions, once the checks this repository requires have passed. Other major
+# versions, and updates whose size Dependabot can't tell, are left open for a
+# person.
 #
 # Relies on two repository settings: "Allow auto-merge", and a ruleset that
 # requires CI to pass on the default branch (without one, auto-merge would merge
@@ -27,8 +28,23 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Decide whether this update can merge on its own
+        id: decide
+        env:
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+        run: |
+          case "$UPDATE_TYPE" in
+            version-update:semver-minor|version-update:semver-patch) eligible=true ;;
+            version-update:semver-major)
+              [ "$ECOSYSTEM" = "github_actions" ] && eligible=true || eligible=false ;;
+            *) eligible=false ;;
+          esac
+          echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
+          echo "$ECOSYSTEM $UPDATE_TYPE -> auto-merge: $eligible"
+
       - name: Approve (only matters where a review is required)
-        if: steps.meta.outputs.update-type == 'version-update:semver-minor' || steps.meta.outputs.update-type == 'version-update:semver-patch'
+        if: steps.decide.outputs.eligible == 'true'
         continue-on-error: true
         run: gh pr review --approve "$PR_URL"
         env:
@@ -36,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Merge when required checks pass
-        if: steps.meta.outputs.update-type == 'version-update:semver-minor' || steps.meta.outputs.update-type == 'version-update:semver-patch'
+        if: steps.decide.outputs.eligible == 'true'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

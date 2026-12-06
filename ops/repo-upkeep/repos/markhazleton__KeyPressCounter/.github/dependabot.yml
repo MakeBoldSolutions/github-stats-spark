@@ -1,7 +1,8 @@
-# Dependency upkeep: one grouped pull request per ecosystem each week for minor and
-# patch updates, a grouped pull request for security fixes, and major versions on
-# their own (those always wait for a person). A 3-day cooldown skips releases that
-# get pulled or patched right after publishing; security fixes are not delayed.
+# Dependency upkeep: each week, per ecosystem, one grouped pull request for minor
+# and patch updates and one for major versions; security fixes come grouped as
+# they are published. Major versions wait for a person, except GitHub Actions,
+# which merge when CI passes. A 3-day cooldown skips releases that get pulled or
+# patched right after publishing; security fixes are not delayed.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -17,6 +18,8 @@ updates:
     groups:
       github-actions-minor-and-patch:
         update-types: ["minor", "patch"]
+      github-actions-major:
+        update-types: ["major"]
       github-actions-security:
         applies-to: security-updates
         patterns: ["*"]
@@ -33,6 +36,8 @@ updates:
     groups:
       nuget-minor-and-patch:
         update-types: ["minor", "patch"]
+      nuget-major:
+        update-types: ["major"]
       nuget-security:
         applies-to: security-updates
         patterns: ["*"]

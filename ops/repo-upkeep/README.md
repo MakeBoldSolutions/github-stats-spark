@@ -2,15 +2,16 @@
 
 Dependabot settings, an auto-merge workflow and a CI ruleset for the public
 repositories under MarkHazleton and MakeBoldSolutions. They keep dependencies
-current without a person opening each repository: minor and patch updates merge
-on their own once CI passes, and only major versions and failures wait for you.
+current without a person opening each repository: minor and patch updates, and
+major updates to GitHub Actions, merge on their own once CI passes. Only other
+major versions and failures wait for you.
 
 ## What each repository gets
 
 | File | Repositories | Effect |
 |---|---|---|
-| `.github/dependabot.yml` | all | Each package ecosystem (GitHub Actions, npm, NuGet, pip, Docker, Bundler, Composer) is checked weekly on Monday at 06:00 Central time. Minor and patch updates come as one grouped pull request, security fixes as another, and each major version on its own. A 3-day cooldown skips releases that are pulled or patched just after publishing; security fixes are not delayed. |
-| `.github/workflows/dependabot-auto-merge.yml` | those in `REQUIRED` in `generate.py` | Turns on auto-merge for Dependabot's minor and patch updates, and approves them where a review is required. Major versions, and updates whose size Dependabot can't tell, stay open. |
+| `.github/dependabot.yml` | all | Each package ecosystem (GitHub Actions, npm, NuGet, pip, Docker, Bundler, Composer) is checked weekly on Monday at 06:00 Central time. Minor and patch updates come as one grouped pull request and major versions as another, so each ecosystem has at most two open each week; security fixes come grouped as they are published. A 3-day cooldown skips releases that are pulled or patched just after publishing; security fixes are not delayed. |
+| `.github/workflows/dependabot-auto-merge.yml` | those in `REQUIRED` in `generate.py` | Turns on auto-merge for Dependabot's minor and patch updates and for major updates to GitHub Actions (usually runner updates; CI catches the rest), and approves them where a review is required. Other major versions, and updates whose size Dependabot can't tell, stay open. One major version that needs work holds up the rest of its group until you deal with it. |
 | `ruleset.json` (applied as a repository ruleset, not committed) | the same | "Require CI before merge": the repository's build checks must pass before anything merges into the default branch. Repository admins can still push directly. |
 
 Auto-merge only waits for *required* checks. Without the ruleset it would merge

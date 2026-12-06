@@ -51,7 +51,7 @@
     "chrome-launcher": "^1.2.3",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.0.1",
     "lighthouse": "^13.7.0",
     "prettier": "^3.10.2",
     "puppeteer-core": "^25.12.0",

@@ -10,7 +10,7 @@ delivery: []
 
 # ps-014: Synthetic smoke checks
 
-> **Deferred 2026-12-06.** General-purpose browser monitoring is deferred. Smoke checks that repositories run in their own CI are consumed as evidence by ps-026; revisit when a Flagship demonstration needs a server-side check.
+> **Deferred 2026-12-06.** General-purpose browser monitoring is deferred. Smoke checks that repositories run in their own CI are consumed as evidence by ps-026; revisit when a Core demonstration needs a server-side check.
 
 ## Outcome
 

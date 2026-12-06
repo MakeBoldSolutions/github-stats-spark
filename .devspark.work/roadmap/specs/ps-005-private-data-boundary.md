@@ -53,7 +53,8 @@ private data, if any, removable by migration rather than leaving it orphaned. Ke
 
 ## Dependencies and Decisions
 
-Delivered prerequisites: ps-003, ps-004, ps-024. Recommended: forks excluded by default. Open: whether
+Delivered prerequisites: ps-003, ps-004, ps-024. Decided 2026-12-06: forks are excluded by default and
+included on demand. Open: whether
 archived repositories get a historical list now or later; whether the LAN dashboard needs internal TLS.
 Constitution: no amendment needed (Principle VII permits more than this scope uses).
 

@@ -21,10 +21,11 @@ repositories, not only report on it.
   repositories, collects evidence, assesses the four pillars below, prioritizes maintenance, records
   decisions and outcomes, and publishes the public portfolio. Private because it holds credentials,
   detailed findings and administrative operations, not because it manages private repositories.
-- **Public portfolio showcase** (static GitHub Pages site, github-stats.makeboldspark.com): a curated
-  catalog of projects with purpose, technologies, lifecycle, working links and evidence-backed build and
-  test indicators. No backend, credentials or runtime connection to the server; the last good publication
-  stays up when the server is offline.
+- **Public portfolio showcase** (static GitHub Pages site, github-stats.makeboldspark.com): the current
+  landing page (a portfolio summary and a list of repositories), enriched with each project's purpose,
+  technologies, lifecycle, working links and evidence-backed build and test indicators. No backend,
+  credentials or runtime connection to the server; the last good publication stays up when the server is
+  offline.
 
 **Four pillars of repository trust,** shown side by side and never folded into one opaque score:
 
@@ -52,8 +53,8 @@ AI; maintainable by one trusted administrator; add dependencies only on demonstr
 ### Eligibility rules
 
 - **In active stewardship:** public, non-archived repositories owned by the configured owners
-  (`markhazleton`, `MakeBoldSolutions`; configurable). A public fork is in scope only when the
-  administrator marks it as having a portfolio purpose; otherwise it is listed as excluded, with the reason.
+  (`markhazleton`, `MakeBoldSolutions`; configurable). Public forks are a lower priority: excluded by
+  default and listed as excluded with the reason, and included on demand when the administrator chooses.
 - **Discovered, never dropped silently:** every eligible repository is inventoried and assessed, whether or
   not it is featured. Hiding a repository from the showcase never removes it from maintenance findings.
 - **Out of scope:** private repositories (never collected just because the credentials can read them),
@@ -62,17 +63,19 @@ AI; maintainable by one trusted administrator; add dependencies only on demonstr
 
 ### Repository lifecycle and curation
 
-Reuse the existing classification domains (ps-023); no parallel classification system. Presentation and
-lifecycle are separate choices.
+Reuse the existing classification domains (ps-023); no parallel classification system. The values
+describe a managed portfolio of products and their management state, not marketing value. Portfolio role
+and lifecycle are separate choices.
 
-- **Presentation:** Flagship (best represents professional capability), Supporting (useful applications,
-  libraries, tools), Reference (educational examples and demonstrations), Experimental (exploratory, with
-  stated limits).
+- **Portfolio role** (the existing Tier domain): Core (products under full stewardship), Supporting
+  (maintained applications, libraries and tools), Reference (examples kept for learning, maintained so they
+  still build and run), Experiment (exploratory, with stated limits and minimal commitment).
 - **Lifecycle:** Active (ongoing development), Stable (feature-complete; security and compatibility only),
   Limited Support (kept for a stated purpose and expectation), Retirement Candidate (needs a decision),
   Archived (outside stewardship).
-- **Policies follow lifecycle and presentation:** a Stable repository needs no recent commits to be
-  trustworthy; inactivity alone is never neglect; Flagship repositories carry the strictest expectations.
+- **Policies follow role and lifecycle:** a Stable repository needs no recent commits to be trustworthy;
+  inactivity alone is never neglect; Core repositories carry the strictest validation expectations. One
+  rule applies everywhere: a pull request not evaluated or updated for more than 14 days is neglected.
   Archiving always needs the administrator's explicit approval and is never triggered by inactivity.
 
 ### Functional integrity and regression assurance
@@ -103,7 +106,9 @@ Urgent security findings still get prompt attention: where regression protection
 targeted validation, a mitigation, or an explicit risk-based disposition rather than indefinite delay.
 Consequential operations need current-state validation, explicit approval of the exact repository and pull
 request, an audit record and post-operation verification; no arbitrary command execution and no
-unattended destructive operations.
+unattended destructive operations. **Automatic merging** of a dependency update is allowed only where the
+repository's required checks include a successful build and passing unit tests; elsewhere updates wait
+for a person.
 
 ### Public presentation
 
@@ -159,7 +164,7 @@ a completed spec.
 | Functional baseline per repository (core function, validation approach) | Missing | |
 | Maintenance inbox, recorded dispositions, outcome tracking | Missing | the 2026-12-06 cleanup was done by hand with `gh` |
 | Dependency update automation | Implemented outside the app, trial | `ops/repo-upkeep/`: grouped weekly Dependabot settings, auto-merge of minor and patch (and GitHub Actions majors) behind a required-CI ruleset; on trial in `github-stats-spark`, `Texecon`, `DataSpark` since 2026-12-06 |
-| Curated public presentation (featured, curated description, lifecycle, demo links, evidence) | Missing | the public site shows per-source dashboards and attention, not a curated catalog |
+| Curated public presentation (description, role, lifecycle, demo links, evidence) | Missing | the public landing page (summary and repository list) shows statistics and attention, not curated or evidence fields |
 | Notifications | Missing | ntfy approved as the channel (ps-008) |
 | Tests and CI | Implemented, verified | pytest 729, vitest 251; `validate.yml` green; audit 2026-12-06 resolved except six justified large modules |
 
@@ -213,11 +218,11 @@ retention, Trivy/SBOM/Scorecard, and the archived signal classifier (`archive/00
 | --- | --- | --- |
 | ps-005 Private and client data boundary | **Refocus** | Enforce public, non-archived eligibility everywhere; protect generated data and admin operations; keep the last good publication. Private and client data storage dropped from scope |
 | ps-010 GitHub delivery evidence | **Refocus** | Per-pull-request inventory with checks and dependency detail, default-branch CI results, latest release. Deployment records and Dependabot-to-alert matching dropped |
-| ps-020 Portfolio classification and signal scoring | **Refocus** | Presentation and lifecycle classification on the existing domains, per-lifecycle maintenance policy, explainable per-pillar indicators. Signal scoring and the archived classifier retired |
+| ps-020 Portfolio classification and signal scoring | **Refocus** | Portfolio role and lifecycle classification on the existing domains, per-lifecycle maintenance policy, explainable per-pillar indicators. Signal scoring and the archived classifier retired |
 | ps-008 Notifications | **Refocus** | Actionable stewardship findings (urgent pushes and a weekly digest) instead of alert-only notices |
 | ps-026 Functional assurance evidence | **New** (gap) | Test-execution evidence, functional baselines, validation states |
 | ps-027 Maintenance inbox and PR disposition | **New** (gap) | Prioritized findings, recorded dispositions, generated commands and DevSpark prompts, outcome refresh |
-| ps-028 Curated public portfolio showcase | **New** (gap) | Featured, described, lifecycle-labelled catalog with evidence-backed indicators |
+| ps-028 Curated public portfolio showcase | **New** (gap) | The existing landing page and repository list enriched with curated descriptions, role, lifecycle, links and evidence-backed indicators |
 | ps-012 Lighthouse audits | **Defer** | Lightweight link and presentation checks move to ps-028 |
 | ps-013 DevSpark roadmap visibility | **Defer** | Repository maintenance prompts move to ps-027 |
 | ps-014 Synthetic smoke checks | **Defer** | Repository-owned smoke evidence is consumed by ps-026 |
@@ -245,7 +250,7 @@ findings when ps-026 follows. Each item is independently useful.
 Reached when ps-005, ps-010, ps-026, ps-027, ps-020 and ps-028 are delivered and deployed, and the
 administrator can: open the workbench and see the portfolio's condition; find the most important work;
 judge each repository's regression protection; review outstanding pull requests and dependency updates;
-start justified maintenance; confirm core function survived it; record dispositions; curate presentation
+start justified maintenance; confirm core function survived it; record dispositions; curate role
 and lifecycle; and publish a trustworthy portfolio. Broader capabilities are reconsidered only after this
 milestone, driven by friction found while maintaining the portfolio, including this repository.
 
@@ -257,13 +262,13 @@ never counted as success, and a falling pull request or alert count never hides 
 | Measure | Baseline 2026-12-06 | Target |
 | --- | --- | --- |
 | Eligible repositories inventoried | 33 + 7 forks to decide; app inventory includes private | 100%, eligible only |
-| Eligible repositories with presentation and lifecycle set | Not measured (Tier/Lifecycle partly assigned) | 100% |
-| Neglected pull requests (past policy, no disposition) | 15 older than 30 days, no dispositions recorded | 0 |
+| Eligible repositories with role and lifecycle set | Not measured (Tier/Lifecycle partly assigned) | 100% |
+| Neglected pull requests (not evaluated or updated for over 14 days) | 1 by last update; 15 open more than 30 days with no recorded evaluation (rebases on 2026-12-06 count as updates) | 0 |
 | Critical/high alerts without disposition | Not measured on eligible scope | 0 |
-| Flagship default-branch build failures without explanation | Flagships not yet chosen | 0 |
-| Flagships with documented core function and meaningful regression tests | 0 documented | All |
-| Dependency updates merged with applicable validation | Auto-merge trial on 3 repositories, gated on build checks | All |
-| Broken flagship demo or documentation links | Not measured | 0 |
+| Core default-branch build failures without explanation | Cores not yet chosen | 0 |
+| Cores with documented core function and meaningful regression tests | 0 documented | All |
+| Automatic merges gated on a build and passing unit tests | Trial on 3 repositories; all three run unit tests and a build in their required checks | All automatic merges |
+| Broken core demo or documentation links | Not measured | 0 |
 | Public portfolio freshness | Published after each 6-hourly collection | Normally within 24 h |
 | Routine maintenance effort | Hours (manual cleanup 2026-12-06) | About 30 min a week |
 | Additional recurring hosting cost | $0 | $0 |
@@ -290,20 +295,26 @@ containers, SQLite, the allowlisted Pages export and the Python collectors are r
 - **GitHub authentication:** fine-grained PAT connections first, schema ready for a GitHub App.
 - **Alert-history retention deferred** (2026-12-05): nothing is pruned.
 
-**Recommendations awaiting the developer:**
+**2026-12-06, developer decisions on the refocus:**
 
-- **Auto-merge gate.** The `ops/repo-upkeep` trial merges minor and patch updates when required build checks
-  pass. The brief says a passing build alone is not enough. Recommend keeping auto-merge only where ps-026
-  shows the required checks run meaningful tests, and moving other repositories to grouped pull requests that
-  wait in the ps-027 inbox.
-- **Forks.** Seven public forks: recommend excluded by default, included only when marked as intentional.
-- **Domain values.** Rename or add values on the existing Tier and Lifecycle domains (Flagship, Supporting,
-  Reference, Experimental; Active, Stable, Limited Support, Retirement Candidate) rather than adding domains;
-  existing assignments migrate (Core → Flagship, Maintenance → Stable).
-- **Neglect thresholds** (ps-020 policy defaults): a pull request without a disposition becomes neglected
-  after 14 days (Active), 30 days (Stable), 60 days (Limited Support); security pull requests after 7 days in
-  every lifecycle.
-- **Attention score.** Keep it as a secondary internal ranking; publish per-pillar indicators instead.
+- **Auto-merge gate:** automatic merging requires a successful build and passing unit tests in the
+  repository's required checks. Basis: dependency updates must not break function. The three trial
+  repositories meet it (`npm run test:run`, `dotnet test`, pytest and vitest in `run-validation.ps1`); the
+  other auto-merge drafts in `ops/repo-upkeep` must be confirmed before rollout, and ps-026 provides the
+  evidence from then on.
+- **Forks:** lower priority; excluded by default, included on demand.
+- **Classification names** describe a managed portfolio of products and its management state, not
+  marketing value: portfolio role Core, Supporting, Reference, Experiment on the existing Tier domain
+  (Archive leaves Tier; it is a lifecycle state); lifecycle Active, Stable, Limited Support, Retirement
+  Candidate, Archived on the existing Lifecycle domain (Maintenance → Stable). Existing values are renamed
+  or added, not duplicated.
+- **Neglect:** a pull request not evaluated or updated for more than 14 days is neglected, in every
+  repository. Evaluation means a recorded disposition (ps-027); until then the last update is the measure.
+- **Public landing page stays** as it is: a portfolio summary with the list of repositories. ps-028 enriches
+  it rather than replacing it.
+
+- **Public attention score replaced:** the public repository list drops the attention score in favour of
+  the per-pillar evidence indicators (ps-028); the score remains an internal ranking in the workbench.
 
 ## Delivered
 

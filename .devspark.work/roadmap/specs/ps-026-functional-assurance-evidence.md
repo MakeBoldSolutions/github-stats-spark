@@ -37,7 +37,8 @@ with the basis shown; whether tests run on pull requests and on the default bran
 time and staleness against the ps-020 policy when present (a fixed default until then); coverage figures
 when a repository publishes them; states passed, failed, missing, unverified, unavailable, unauthorized,
 unsupported, stale, not applicable. A finding names repositories whose required checks do not include
-tests, which is the evidence the auto-merge gate needs.
+both a successful build and passing unit tests: the auto-merge gate (decided 2026-12-06) allows automatic
+merging only where they do.
 
 Out of scope: running repository code or tests on the server; writing tests (ps-027 generates prompts);
 coverage targets; deciding merges.

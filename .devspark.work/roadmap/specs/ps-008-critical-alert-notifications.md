@@ -26,7 +26,7 @@ scope.
 ## Scope and Independence
 
 In scope: ntfy with server URL, topic and optional token in the encrypted secret store; urgent pushes for a
-new critical or high alert on an eligible repository, a Flagship default-branch build failure, a Flagship
+new critical or high alert on an eligible repository, a Core default-branch build failure, a Core
 demonstration or documentation link that stays down, and a failed or stale public publication; a weekly
 digest of open findings by priority with counts against the original baseline; de-duplication and recovery
 notices; per-event switches; delivery failures never break collection. Disabled by default.

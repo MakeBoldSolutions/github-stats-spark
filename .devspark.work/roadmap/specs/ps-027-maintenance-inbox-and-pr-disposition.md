@@ -50,8 +50,8 @@ Findings are derived from stored evidence and policy, so ps-008 and ps-028 reuse
 
 ## Dependencies and Decisions
 
-Prerequisite: ps-010. Uses ps-020 policy when present, otherwise a default (pull request older than 30 days
-without disposition). Open: priority order (recommend security with known exploitation, Flagship failures,
+Prerequisite: ps-010. Neglect (decided 2026-12-06): a pull request not evaluated or updated for more than
+14 days; a recorded disposition counts as evaluation and resets the clock until its review date. Open: priority order (recommend security with known exploitation, Core failures,
 neglected pull requests, test gaps, documentation); whether a deferred disposition hides the finding until
 its review date (recommend yes, with a "deferred" count).
 

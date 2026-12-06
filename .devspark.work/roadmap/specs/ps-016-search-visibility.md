@@ -2,13 +2,15 @@
 id: ps-016
 title: Search visibility
 status: proposed
-order: 130
+order: 950
 depends_on: [ps-011]
-blockers: ["Developer decision: Google/Bing account access and credential approach"]
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need", "Developer decision: Google/Bing account access and credential approach"]
 delivery: []
 ---
 
 # ps-016: Search visibility
+
+> **Deferred 2026-12-06.** Search visibility is marketing analytics, outside public stewardship.
 
 ## Outcome
 

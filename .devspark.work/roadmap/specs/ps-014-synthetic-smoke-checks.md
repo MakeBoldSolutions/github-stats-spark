@@ -2,13 +2,15 @@
 id: ps-014
 title: Synthetic smoke checks
 status: proposed
-order: 110
+order: 930
 depends_on: [ps-011, ps-012]
-blockers: ["Developer decision: which application first, and test-credential handling"]
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need", "Developer decision: which application first, and test-credential handling"]
 delivery: []
 ---
 
 # ps-014: Synthetic smoke checks
+
+> **Deferred 2026-12-06.** General-purpose browser monitoring is deferred. Smoke checks that repositories run in their own CI are consumed as evidence by ps-026; revisit when a Flagship demonstration needs a server-side check.
 
 ## Outcome
 

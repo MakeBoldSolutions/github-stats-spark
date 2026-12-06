@@ -2,13 +2,15 @@
 id: ps-013
 title: DevSpark roadmap visibility
 status: proposed
-order: 100
+order: 920
 depends_on: [ps-003]
-blockers: []
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need"]
 delivery: []
 ---
 
 # ps-013: DevSpark roadmap visibility
+
+> **Deferred 2026-12-06.** Broad roadmap aggregation is outside public stewardship. Repository-specific DevSpark maintenance prompts move to ps-027.
 
 ## Outcome
 

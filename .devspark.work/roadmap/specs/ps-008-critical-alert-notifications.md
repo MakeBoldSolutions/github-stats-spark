@@ -1,44 +1,51 @@
 ---
 id: ps-008
-title: Notifications
+title: Stewardship notifications
 status: proposed
-order: 140
-depends_on: [ps-007]
+order: 260
+depends_on: [ps-027]
 blockers: []
 delivery: []
 ---
 
-# ps-008: Notifications
+# ps-008: Stewardship notifications
 
 ## Outcome
 
-The administrator is told once about events needing attention: a new critical/high alert and, when
-ps-011 exists, a site that stays down or a certificate near expiry, without polling the dashboard.
+The administrator is told about stewardship work without opening the workbench: urgent findings are pushed
+once when they appear, and a weekly digest summarizes what the next maintenance session should cover.
 
 ## Current Reality
 
-No notification mechanism exists; ps-007 supplies "new" detection.
+No notification mechanism exists. ntfy is the approved channel. ps-007 detects new alerts; ps-011 detects
+sites that stay down; ps-027 will produce prioritized findings.
+
+Refocused 2026-12-06 from alert-only notices to actionable stewardship findings; a weekly digest is now in
+scope.
 
 ## Scope and Independence
 
-In scope: one optional channel, ntfy (approved), with server URL, topic, and optional access token held
-in the encrypted secret store, per-event thresholds,
-de-duplication and recovery notices, and delivery failures that never break collection. Disabled by default.
+In scope: ntfy with server URL, topic and optional token in the encrypted secret store; urgent pushes for a
+new critical or high alert on an eligible repository, a Flagship default-branch build failure, a Flagship
+demonstration or documentation link that stays down, and a failed or stale public publication; a weekly
+digest of open findings by priority with counts against the original baseline; de-duplication and recovery
+notices; per-event switches; delivery failures never break collection. Disabled by default.
 
-Out of scope: multiple channels, per-client routing, digests (reports cover those).
+Out of scope: multiple channels, per-client routing, reports (deferred ps-018).
 Standalone: inactive until configured.
 
 ## Future Health
 
-One small sender interface with one implementation. Messages contain no secrets or full payloads and
-follow ps-005 policy for private/client names.
+One small sender interface. Notifications are derived from ps-027 findings, not computed separately.
+Messages carry links and short facts, never secrets or vulnerability detail beyond severity and package.
 
 ## Dependencies and Decisions
 
-Open: self-hosted vs public ntfy server (a public server means notification text leaves the LAN, so keep
-it free of private/client names unless self-hosted); inclusion of private/client names.
+Prerequisite: ps-027. Open: self-hosted or public ntfy server (public means the text leaves the LAN; the
+repositories are public, so repository names are acceptable); digest day and time.
 
 ## Completion Expectations
 
-A new critical alert yields exactly one notification across repeated runs; failures are logged and visible
-in status; unconfigured sends nothing; pytest covers dedupe, recovery, and failure.
+An urgent finding yields exactly one push across repeated runs and a recovery notice when it clears; the
+digest lists the same findings as the inbox; an unconfigured channel sends nothing; failures are logged and
+shown in status; tests cover de-duplication, recovery, digest content and failure.

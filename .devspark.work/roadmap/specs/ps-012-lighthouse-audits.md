@@ -2,13 +2,15 @@
 id: ps-012
 title: Lighthouse audits
 status: proposed
-order: 90
+order: 910
 depends_on: [ps-011]
-blockers: ["Developer decision: accept Chromium/Node image and host resource budget"]
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need", "Developer decision: accept Chromium/Node image and host resource budget"]
 delivery: []
 ---
 
 # ps-012: Lighthouse audits
+
+> **Deferred 2026-12-06.** Comprehensive Lighthouse monitoring is outside public stewardship. Lightweight documentation and demonstration link checks move to ps-028.
 
 ## Outcome
 

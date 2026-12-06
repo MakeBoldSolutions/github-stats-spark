@@ -2,13 +2,15 @@
 id: ps-015
 title: Release timeline and verification
 status: proposed
-order: 120
+order: 940
 depends_on: [ps-010, ps-011, ps-014]
-blockers: ["Developer decision: how a deployment is evidenced per application"]
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need", "Developer decision: how a deployment is evidenced per application"]
 delivery: []
 ---
 
 # ps-015: Release timeline and verification
+
+> **Deferred 2026-12-06.** Broad delivery intelligence is deferred. The latest relevant release moves to ps-010 and ps-028.
 
 ## Outcome
 

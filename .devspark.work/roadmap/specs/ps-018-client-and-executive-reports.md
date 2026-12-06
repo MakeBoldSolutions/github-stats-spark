@@ -2,13 +2,15 @@
 id: ps-018
 title: Client and executive reports
 status: proposed
-order: 150
+order: 970
 depends_on: [ps-005, ps-007, ps-011]
-blockers: []
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need"]
 delivery: []
 ---
 
 # ps-018: Client and executive reports
+
+> **Deferred 2026-12-06.** Client and executive reporting is outside the public, single-owner stewardship scope.
 
 ## Outcome
 

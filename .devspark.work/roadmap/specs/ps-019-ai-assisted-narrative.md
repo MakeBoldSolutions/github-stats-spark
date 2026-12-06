@@ -2,13 +2,15 @@
 id: ps-019
 title: Optional AI-assisted narrative
 status: proposed
-order: 160
+order: 980
 depends_on: [ps-018]
-blockers: ["Developer decision: provider, local-model preference, and client-data sharing policy"]
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need", "Developer decision: provider, local-model preference, and client-data sharing policy"]
 delivery: []
 ---
 
 # ps-019: Optional AI-assisted narrative
+
+> **Deferred 2026-12-06.** AI-generated narrative is deferred; no core capability may depend on AI.
 
 ## Outcome
 

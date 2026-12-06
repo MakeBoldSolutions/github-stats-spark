@@ -2,13 +2,15 @@
 id: ps-017
 title: Traffic and field performance
 status: proposed
-order: 135
+order: 960
 depends_on: [ps-016]
-blockers: ["Developer decision: which providers (GA4, CrUX, Clarity) are in scope"]
+blockers: ["Deferred 2026-12-06: outside the public portfolio stewardship roadmap; revisit only on a demonstrated stewardship need", "Developer decision: which providers (GA4, CrUX, Clarity) are in scope"]
 delivery: []
 ---
 
 # ps-017: Traffic and field performance
+
+> **Deferred 2026-12-06.** Traffic and field performance are marketing analytics and observability, outside public stewardship.
 
 ## Outcome
 

@@ -1,54 +1,66 @@
 ---
 id: ps-005
-title: Private and client data boundary
+title: Stewardship boundary and protected workbench data
 status: proposed
-order: 85
+order: 200
 depends_on: [ps-004]
 blockers: []
 delivery: []
 ---
 
-# ps-005: Private and client data boundary
+# ps-005: Stewardship boundary and protected workbench data
 
 ## Outcome
 
-Private repositories, security findings, and client-identifying data can be stored and viewed in the
-self-hosted app by the authenticated administrator on the trusted LAN, and cannot reach GitHub Pages, Git
-history, or public reports.
+The workbench knows exactly which repositories it stewards: public, non-archived repositories of the
+configured owners, with public forks included only when the administrator marks them intentional. Every
+view, finding, measure and export uses that one rule. Its generated data and administrative operations are
+reachable only after sign-in, and a failed or partial collection can never replace the last good public
+portfolio.
 
 ## Current Reality
 
-Constitution v1.2.0 Principle VII permits private and client data only in the authenticated self-hosted
-mode; Principle II still governs the public CLI and Pages. Collection still defaults to
-`exclude_private=True`, and `is_private` is captured per repository. Since ps-024 nothing commits `data/`
-or `docs/`: the worker builds an allowlisted Pages export (`src/spark/pages/`) that drops private and
-unknown-visibility repositories and every client, project, application and classification field, and a
-test enforces it; that covers the Pages half of the boundary. Authentication from ps-004 protects the
-admin API only: every `/data/` file, including `portfolio.json` and the ps-011 `data/sites/sites.json`, is
-served without sign-in on the trusted LAN.
+Collection excludes private, archived and forked repositories by default (`exclude_private`,
+`exclude_archived`), and the Security collector skips private repositories. But discovery stores private and
+archived repositories in the registry and `portfolio.json` lists them (45 repositories against 38
+collected); the Security collector and its export include archived repositories' alerts; there is no way to
+keep an intentional fork. Authentication (ps-004) guards `/api/` only: every `/data/` route, including
+`portfolio.json` and `data/sites/sites.json`, is served without sign-in (`docker/nginx.conf`). The Pages
+export is allowlisted and checked (ps-024), and publishing runs after a successful collection; whether a
+collection where some sources fail can publish a reduced portfolio is unverified.
+
+Refocused 2026-12-06 from "Private and client data boundary": storing private repositories and client data
+is no longer in scope.
 
 ## Scope and Independence
 
-In scope: implementing constitution Principle VII (v1.2.0, amended 2026-11-16: private/client data only in
-explicit self-hosted mode; Pages and CLI stay public-only; time-based refresh permitted for security and
-monitoring data); per-source/repo
-"include private" off by default; private and client data confined to the server data root, with the Pages
-build and public exports unable to read it (enforced by test); the whole app requires authentication when
-such data exists; log-redaction and secret-handling checks; least-privilege token guidance; client
-data-scope checks on every query so per-client access can be added later.
+In scope: one eligibility rule applied at the data boundary (registry queries, collection, Security,
+history measures, exports) with configurable owners; archived repositories produce no alerts, findings or
+health measures and may appear only in a separate historical list; private repositories are neither
+collected nor listed even when the token can read them; a per-repository "include fork" choice; each
+excluded repository visible to the administrator with its reason so nothing disappears silently;
+sign-in required for generated data routes, with the public export the only unauthenticated output;
+least-privilege token guidance (public read, plus the Pages publish token limited to this repository);
+publication refuses to replace the live site after a failed or partial collection; log and secret checks.
 
-Out of scope: roles or client logins, internet exposure, public TLS.
-Standalone: opt-in; default behavior unchanged. Must ship before client-owned data or reports are stored.
+Out of scope: private or client repository support, roles, client logins, internet exposure, public TLS.
+Standalone: narrows and protects existing behavior; no later item is needed to make it whole.
 
 ## Future Health
 
-One visibility/scope check at the data boundary rather than scattered filters. Keep internal-CA TLS possible.
+One eligibility function, not scattered filters, so every later item counts the same set. Keep stored
+private data, if any, removable by migration rather than leaving it orphaned. Keep internal-CA TLS possible.
 
 ## Dependencies and Decisions
 
-Open: LAN HTTP vs internal TLS; whether private names appear in notifications/reports.
+Delivered prerequisites: ps-003, ps-004, ps-024. Recommended: forks excluded by default. Open: whether
+archived repositories get a historical list now or later; whether the LAN dashboard needs internal TLS.
+Constitution: no amendment needed (Principle VII permits more than this scope uses).
 
 ## Completion Expectations
 
-A private repository appears only after login; a test and a tracked-file scan show no private or client data
-in Git, `docs/`, or the Pages artifact; unauthenticated requests get 401; secrets absent from logs and images.
+A private or archived repository reachable by the token appears in no view, measure or export, except an
+archived repository in the historical list; a fork appears only when marked; excluded repositories are
+listed with reasons for the administrator; unauthenticated requests to generated data get 401 while the
+Pages export is unaffected; a collection with a failed source leaves the published site unchanged; tests
+cover each rule.

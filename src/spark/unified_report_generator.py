@@ -13,7 +13,7 @@ class UnifiedReportGenerator:
     """Generates unified markdown reports combining SVGs and repository analysis.
 
     This generator creates a single comprehensive markdown report following
-    the 4-section structure defined in FR-005:
+    this 4-section structure:
         1. Header (metadata, navigation)
         2. Profile Overview (embedded SVG visualizations)
         3. Repository Analysis (top 50 repositories)
@@ -97,7 +97,7 @@ class UnifiedReportGenerator:
         return "\n\n".join(sections)
 
     def _generate_header(self, report: UnifiedReport) -> str:
-        """Generate header section per FR-005 (Section 1).
+        """Generate the header section (section 1).
 
         Returns:
             str: Markdown header with metadata, navigation
@@ -121,14 +121,14 @@ class UnifiedReportGenerator:
         return header
 
     def _generate_profile_overview(self, report: UnifiedReport) -> str:
-        """Generate profile overview section per FR-005 (Section 2).
+        """Generate the profile overview section (section 2).
 
         Returns:
-            str: Markdown with embedded SVG references (FR-017 ordering)
+            str: Markdown with embedded SVG references in report order
         """
         lines = ["## Profile Overview", ""]
 
-        # SVG embeddings with FR-017 ordering and subsections
+        # SVG embeddings in report order, with subsections
         svg_sections = [
             ("Activity Dashboard", ["overview"]),
             ("Commit Activity", ["heatmap", "streaks"]),
@@ -182,7 +182,7 @@ class UnifiedReportGenerator:
         return f"![{alt_text}]({relative_path})"
 
     def _generate_repository_analysis(self, report: UnifiedReport) -> str:
-        """Generate repository analysis section per FR-005 (Section 3).
+        """Generate the repository analysis section (section 3).
 
         Returns:
             str: Markdown with top 50 repository entries
@@ -313,7 +313,7 @@ class UnifiedReportGenerator:
         return "\n".join(lines)
 
     def _generate_footer(self, report: UnifiedReport) -> str:
-        """Generate footer section per FR-005 (Section 4).
+        """Generate the footer section (section 4).
 
         Returns:
             str: Markdown with metadata, attribution, data sources

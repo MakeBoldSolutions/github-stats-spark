@@ -1,4 +1,12 @@
-"""The scheduler loop: run collection, publish atomically, record status."""
+"""The scheduler loop: run collection, publish atomically, record status.
+
+SIZE JUSTIFICATION (Constitution I): one class owns the worker's single
+thread of control: when collection, backup and the Dependabot refresh run,
+the collection lock the admin API checks, and the status they all write.
+Splitting it would spread that ordering across modules. The work each step
+does lives elsewhere (``spark.worker.security``, ``spark.backup``,
+``spark.registry``, ``spark.pages``).
+"""
 
 from __future__ import annotations
 

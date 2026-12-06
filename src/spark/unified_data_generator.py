@@ -915,7 +915,7 @@ class UnifiedDataGenerator:
         for attention_rank, repo_dict in enumerate(attention_sorted, 1):
             repo_dict["attention_rank"] = attention_rank
 
-        # Build activity_calendar (T002): aggregate daily_commits across all repos
+        # Build activity_calendar: aggregate daily_commits across all repos
         # Primary source: daily_commits captured from commit_counts cache during the assembly loop above
         # Fallback source: per-commit dates from commits_stats cache (sparse, only fetched when present)
         activity_calendar: Dict[str, int] = {}
@@ -935,7 +935,7 @@ class UnifiedDataGenerator:
                     except Exception:
                         pass
 
-        # Derive weekly_activity (T003) from activity_calendar for trailing 52 weeks
+        # Derive weekly_activity from activity_calendar for trailing 52 weeks
         weekly_activity = self._derive_weekly_activity(activity_calendar)
 
         # Create user profile

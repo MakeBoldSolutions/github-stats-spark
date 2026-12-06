@@ -14,7 +14,7 @@ import { debounce } from "@/utils/performance";
 // Register Chart.js components
 Chart.register(...registerables);
 
-// Make Bold Solutions brand type for all charts (FR-019).
+// Make Bold Solutions brand type for all charts.
 Chart.defaults.font.family =
   '"Inter Tight", system-ui, -apple-system, sans-serif';
 Chart.defaults.color = "#56544f"; // --ink-600

@@ -1,3 +1,6 @@
+// SIZE JUSTIFICATION (Constitution I): the application shell. It wires the
+// data hooks, the scope every section follows and the lazily loaded sections
+// together; each section's behaviour lives in its own component.
 import React, { Suspense, lazy, useCallback, useMemo } from "react";
 import { ViewportProvider } from "@/contexts/ViewportContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";

@@ -78,7 +78,7 @@ export default function PieChart({
       }
     },
     plugins: {
-      // FR-019: no chart legends — DashboardView renders its own swatch/legend row.
+      // No chart legends — DashboardView renders its own swatch/legend row.
       legend: {
         display: false,
       },

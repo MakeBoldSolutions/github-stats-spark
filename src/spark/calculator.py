@@ -890,7 +890,7 @@ class StatsCalculator:
             - commit_size_distribution: Quartile distribution of commit sizes
 
         Note:
-            This is used by T013 to aggregate repository-level metrics.
+            Used to aggregate repository-level metrics.
         """
         if not commits:
             return {

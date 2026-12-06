@@ -1181,7 +1181,7 @@
   }
 }
 
-/* ── Header actions (T028) ── */
+/* ── Header actions ── */
 .headerActions {
   display: flex;
   gap: 8px;

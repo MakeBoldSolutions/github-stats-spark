@@ -6,6 +6,10 @@ This module provides a clean separation between:
 3. Cache reading - consuming cached data (in fetcher.py)
 
 NO cache writes happen during data reading/assembly.
+
+SIZE JUSTIFICATION (Constitution I): this is the one place that decides what
+is stale and orders the refreshes; the per-category refresh work itself lives
+in the ``cache_refresh_*`` modules.
 """
 
 from concurrent.futures import ThreadPoolExecutor, as_completed

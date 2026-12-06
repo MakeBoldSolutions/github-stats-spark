@@ -1,7 +1,7 @@
 /**
  * ThemeContext.jsx
  *
- * The dashboard has a single approved light theme (FR-003); the user-facing
+ * The dashboard has a single approved light theme; the user-facing
  * dark-mode toggle has been removed. This context is kept as a no-op so
  * existing consumers (ThemeProvider wrapping the app) keep working, and
  * `data-theme="light"` stays on <html> for any CSS still selecting on it.

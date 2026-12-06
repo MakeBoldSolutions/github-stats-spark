@@ -90,7 +90,7 @@ def create_repository_from_scenario(scenario_data):
 
 
 class TestPrivacyFilter:
-    """Test privacy filter (constitution requirement - T027)."""
+    """Test privacy filter (constitution requirement)."""
 
     # REMOVED: test_private_repos_excluded - Cannot create private Repository anymore
     # Privacy enforcement is now at model level (Repository.__post_init__ raises ValueError)

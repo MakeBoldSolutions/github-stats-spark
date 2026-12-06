@@ -1,3 +1,6 @@
+// SIZE JUSTIFICATION (Constitution I): the check tables and the prompt text
+// they generate are one unit; the prompt must name exactly the checks the
+// section shows, so they stay together.
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Badge } from "@/components/Brand";

@@ -182,7 +182,7 @@ class UnifiedReportWorkflow:
             except Exception as e:
                 self.logger.warning(f"Cache garbage collection failed (non-fatal): {e}")
 
-        # Stage 2: Generate SVGs (OPTIONAL - FR-011)
+        # Stage 2: Generate SVGs (optional; a failure does not stop the report)
         available_svgs = []
         try:
             available_svgs = self._generate_svgs(username, github_data)
@@ -191,7 +191,7 @@ class UnifiedReportWorkflow:
             self.warnings.append(f"SVG generation failed: {str(e)}")
             # Continue workflow - report will note missing visualizations
 
-        # Stage 3: Analyze repositories (OPTIONAL - FR-012)
+        # Stage 3: Analyze repositories (optional; failures do not stop the report)
         repository_analyses = []
         try:
             repository_analyses = self._analyze_repositories(
@@ -426,19 +426,19 @@ class UnifiedReportWorkflow:
             )
 
     def _generate_svgs(self, username: str, github_data: GitHubData) -> List[str]:
-        """Generate SVG visualizations (FR-011: continue if fails).
+        """Generate SVG visualizations, continuing past any that fail.
 
         Args:
             username: GitHub username
             github_data: Fetched GitHub data
 
         Returns:
-            List of successfully generated SVG types (ordered per FR-017)
+            List of successfully generated SVG types, in report order
         """
         self.logger.info("[generate_svgs] Generating SVG visualizations")
         available_svgs = []
 
-        # FR-017 ordering
+        # Report order
         svg_types = ["overview", "heatmap", "streaks", "release", "languages", "fun"]
         enabled_stats = self.config.get_enabled_stats()
 
@@ -526,7 +526,7 @@ class UnifiedReportWorkflow:
             except Exception as e:
                 self.logger.warning(f"Failed to generate {svg_type}.svg: {e}")
                 self.warnings.append(f"SVG generation failed: {svg_type}")
-                # Continue to next SVG (FR-011: partial failures OK)
+                # Continue to the next SVG; partial failures are acceptable
 
         self.logger.info(
             f"[generate_svgs] Generated {len(available_svgs)}/{len(svg_types)} SVGs"
@@ -592,7 +592,7 @@ class UnifiedReportWorkflow:
         repositories: List[Repository],
         commit_histories: Dict[str, CommitHistory],
     ) -> List[RepositoryAnalysis]:
-        """Analyze repositories (FR-012: individual repo failures don't block report).
+        """Analyze repositories; one repository failing does not block the report.
 
         Args:
             username: GitHub username
@@ -716,7 +716,7 @@ class UnifiedReportWorkflow:
             except Exception as e:
                 self.logger.warning(f"Failed to analyze {repo.name}: {e}")
                 self.errors.append(f"Repository analysis failed: {repo.name}")
-                # Continue to next repository (FR-012: partial results OK)
+                # Continue to the next repository; partial results are acceptable
 
         self.logger.info(
             f"[analyze_repositories] Successfully analyzed {len(analyses)}/{len(ranked)} repositories"

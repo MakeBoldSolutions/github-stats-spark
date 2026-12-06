@@ -127,14 +127,14 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* T079: Tablet typography scaling - 18px base at 768px+ */
+/* Tablet typography scaling - 18px base at 768px+ */
 @media (min-width: 768px) {
   html {
     font-size: 18px; /* Tablet: 1rem = 18px (scales all rem-based typography proportionally) */
   }
 }
 
-/* T094: Desktop typography scaling - 20px base at 1024px+ */
+/* Desktop typography scaling - 20px base at 1024px+ */
 @media (min-width: 1024px) {
   html {
     font-size: 20px; /* Desktop: 1rem = 20px (optimal readability on large screens) */
@@ -647,7 +647,7 @@ pre {
   }
 }
 
-/* T078: Tablet container padding - 32px at 768px+ */
+/* Tablet container padding - 32px at 768px+ */
 @media (min-width: 768px) {
   .container {
     padding-left: 2rem; /* 32px at 18px base font */
@@ -655,7 +655,7 @@ pre {
   }
 }
 
-/* T093: Desktop max-width to prevent excessive line length */
+/* Desktop max-width to prevent excessive line length */
 @media (min-width: 1024px) {
   .container {
     max-width: 1280px;
@@ -712,7 +712,7 @@ pre {
   border-bottom-color: var(--color-primary-dark);
 }
 
-/* Below 768px the fixed mobile TabBar replaces header navigation (FR-010). */
+/* Below 768px the fixed mobile TabBar replaces header navigation. */
 @media (max-width: 767px) {
   .nav-menu {
     display: none;

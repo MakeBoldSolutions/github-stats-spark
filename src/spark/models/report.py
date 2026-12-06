@@ -263,17 +263,17 @@ class UnifiedReport:
         """
         errors = []
 
-        # FR-001: Username required
+        # Username required
         if not self.username or not self.username.strip():
             errors.append("Username must be non-empty")
 
-        # FR-004: Repository limit validation
+        # Repository limit validation
         if len(self.repositories) > 50:
             errors.append(
                 f"Repository count exceeds limit of 50 (got {len(self.repositories)})"
             )
 
-        # FR-003: SVG validation
+        # SVG validation
         valid_svg_types = {
             "overview",
             "heatmap",
@@ -286,7 +286,7 @@ class UnifiedReport:
         if invalid_svgs:
             errors.append(f"Invalid SVG types: {invalid_svgs}")
 
-        # FR-017: SVG ordering validation
+        # SVG ordering validation
         expected_order = [
             "overview",
             "heatmap",
@@ -298,7 +298,7 @@ class UnifiedReport:
         if self.available_svgs:
             filtered_expected = [s for s in expected_order if s in self.available_svgs]
             if self.available_svgs != filtered_expected:
-                errors.append("SVG ordering does not match FR-017 specification")
+                errors.append("SVG ordering does not match the expected section order")
 
         # Success rate bounds
         if not (0.0 <= self.success_rate <= 100.0):

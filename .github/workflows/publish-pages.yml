@@ -76,7 +76,7 @@ jobs:
           python3 src/spark/pages/check.py docs
 
       - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs
 

@@ -278,19 +278,24 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-023 Classification domains and managed lists](specs/complete/ps-023-classification-domains.md) | Clients, projects, applications, and domain values chosen from managed lists; Lists and Domains admin tabs; bulk classify; classifications in `portfolio.json` |
 | [ps-022 Unified operator experience](specs/complete/ps-022-unified-operator-experience.md) | One scope selector every section follows; one alert count from the stored alerts; Security and the drawer linked; shared header, filter, table and coverage components; Admin section and mobile More menu |
 | [ps-024 Public multi-source GitHub Pages](specs/complete/ps-024-public-multi-source-pages.md) | All five enabled sources on github-stats.makeboldspark.com with a source switcher, published by the worker after each collection; alerts, client data and private repositories never published |
-| [ps-011 Website registry and availability](specs/complete/ps-011-website-availability-monitoring.md) | Admin → Sites registers environment URLs on applications; the worker checks them every 5 minutes behind an SSRF guard; Sites section with state, response, uptime 24h/7d/30d, certificate expiry, incidents and export (merged 2026-12-05; deployment pending) |
-| [ps-025 Per-source collect now](specs/complete/ps-025-per-source-collect-now.md) | Collect now on each enabled source (Admin → Sources and the source's dashboard) collects only that source, refreshes its Dependabot alerts and publishes Pages once; Collect all now for everything; a request while one is waiting or running is refused; each source shows its last collection (merged 2026-12-05; deployment pending) |
+| [ps-011 Website registry and availability](specs/complete/ps-011-website-availability-monitoring.md) | Admin → Sites registers environment URLs on applications; the worker checks them every 5 minutes behind an SSRF guard; Sites section with state, response, uptime 24h/7d/30d, certificate expiry, incidents and export (deployed 2026-12-05) |
+| [ps-025 Per-source collect now](specs/complete/ps-025-per-source-collect-now.md) | Collect now on each enabled source (Admin → Sources and the source's dashboard) collects only that source, refreshes its Dependabot alerts and publishes Pages once; Collect all now for everything; a request while one is waiting or running is refused; each source shows its last collection (deployed 2026-12-05) |
 
 Smaller changes made outside the roadmap items: a header user picker (later extended by ps-021), a
 follow-up fix so a restarted worker keeps reporting the existing backup, a generic "fix score"
 prompt that no longer refers to a DevSpark command, and two quickfixes on 2026-12-05: PR #12 (9e335a1)
 so a comma in GitHub's navigation text no longer fails `web_signals` for every repository (the server's
 worker log showed it failing), and PR #13 (f09f482) so the summary pipeline uses API counts when a scraped
-signal is `None` (that pipeline is not used by the deployed stack). Neither is deployed yet.
+signal is `None` (that pipeline is not used by the deployed stack). Both are deployed; after deployment the
+worker log shows `web_signals: ok`.
 
 Known gaps and notes:
 
 - ps-021: a single-repository source is covered by tests but has not been tried on the server.
+- ps-025: deployed 2026-12-05 at e9833bf after a verified registry backup
+  (`registry-20261205T215349Z.db`); registry migration 6 applied; the startup collection and the next
+  scheduled run succeeded. Still to check by hand: Collect now on one source changes only that source, and a
+  second click while it runs is refused.
 - ps-009: backups are on the same disk as the data; an off-host copy is the administrator's step
   (a cron example is in the Docker deployment guide).
 - Credentials still to tidy: the initial admin password sits in the stack environment and should be
@@ -321,8 +326,8 @@ Known gaps and notes:
   security component, so they are lower than on the server. The `pages` connection's optional owner label reads
   "makeboldsoltuions" (cosmetic). Follow-up PR #10 holds `opentelemetry-api` below 1.46.0, which breaks
   FastAPI 0.165.1; lift it once FastAPI supports 1.46.
-- ps-011: merged 2026-12-05 (PR #11, merge f9cad45), not yet deployed. To do on the server: back up the
-  registry, redeploy (migration 5), register a real URL and a stoppable test URL, confirm down → incident → up,
+- ps-011: deployed (the server was already at e541547, which includes it, before the 2026-12-05 redeploy;
+  registry migration 5 is applied). Still to check on the server: register a real URL and a stoppable test URL, confirm down → incident → up,
   and that `http://localhost/` and an internal IP are refused. Two Low review findings (per-hop timeout,
   undeclared urllib3/certifi) were fixed in f140108 and await an independent reviewer's confirmation.
   `data/sites/sites.json` is served without authentication like every `/data/` file (trusted LAN only).
@@ -336,18 +341,16 @@ dashboard per source behind a scope selector (portfolio, client, source, reposit
 with encrypted tokens and verified backups. ps-006 adds a Security view of every Dependabot alert with
 stored history. ps-023 replaces free-text assignment with managed lists and administrator-defined
 classification domains; ps-022 unifies the sections, shared components and alert counts. ps-024 publishes every
-enabled source to github-stats.makeboldspark.com after each successful collection. ps-011 (merged 2026-12-05,
-not yet deployed) adds website registration and availability checks with a Sites section; ps-025 (merged
-2026-12-05, not yet deployed) adds Collect now for one source. CI validation on `main` is
-green (lint, types, tests, dependency audits). The server runs `main` at 45c50c0 (redeployed 2026-12-04 after a
+enabled source to github-stats.makeboldspark.com after each successful collection. ps-011 adds website registration and availability checks with a Sites section; ps-025 adds Collect now
+for one source. CI validation on `main` is
+green (lint, types, tests, dependency audits). The server runs `main` at e9833bf (redeployed 2026-12-05 after a
 registry backup). Collection had stalled from 2026-11-29 to 2026-12-04; it has run normally since. The last
 security refresh before the token change (2026-11-29) read 23 of 45 repositories.
 
 **Next steps, in recommended order** (all unblocked unless noted):
 
-1. **Deploy `main`** (ps-011, ps-025 and the PR #12 web-signals fix; back up the registry first, since
-   both add registry migrations) and run the post-deploy checks in ps-011 and ps-025; confirm the next
-   collection logs no `web_signals` failures.
+1. **Run the remaining post-deploy checks** for ps-011 (a stoppable test site goes down → incident → up;
+   localhost and internal IPs refused) and ps-025 (scoped collect, second click refused).
 2. **ps-007 Alert history and trends** builds on the alert records ps-006 now keeps.
 3. **ps-010 GitHub delivery evidence** (releases, CI runs, deployments).
 4. **ps-005 Private and client data boundary**, required before any private or client-owned data or

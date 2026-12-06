@@ -60,12 +60,13 @@ the full schedule's next run is unchanged; status shows the source's own last co
 disabled or removed source is refused; pytest covers request scoping, de-duplication, and the
 partial-publish guarantee.
 
-Met in code and tests (merged 2026-12-05, not yet deployed): pytest covers scoped isolation with the other
+Met in code and tests (merged 2026-12-05): pytest covers scoped isolation with the other
 sources' files byte-identical and the schedule unchanged, refusal while waiting or running, a stale lock,
 disabled and missing sources, the rate-limit skip, and a Dependabot refresh limited to the source's
 repositories; vitest covers Collect all now, per-source Collect now and the busy message. Registry
 migration 6 was applied to a populated v5 database built from the migrations (the developer accepted this
 in place of a real-backup run).
 
-Still to confirm after deployment: back up the registry; collect one source and confirm only its files and
-its Pages entry change; a second click while it runs is refused.
+Deployed 2026-12-05 at e9833bf after a verified registry backup; migration 6 applied on the server, and
+the startup and next scheduled collections succeeded. Still to confirm on the server: collect one source
+and confirm only its files and its Pages entry change; a second click while it runs is refused.

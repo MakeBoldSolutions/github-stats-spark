@@ -46,7 +46,7 @@ Pillow>=13.0.0,<14.0.0
 fastapi>=0.115.0,<1.0.0
 # FastAPI 0.165.x's telemetry calls get_logger() with the pre-1.46 signature;
 # opentelemetry-api 1.46.0 breaks every request. Lift once FastAPI supports it.
-opentelemetry-api>=1.30.0,<1.46.0
+opentelemetry-api>=1.45.3,<1.46.0
 uvicorn>=0.30.0,<1.0.0
 
 # Admin password hashing and encryption of stored third-party secrets

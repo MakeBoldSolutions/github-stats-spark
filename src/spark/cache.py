@@ -257,6 +257,20 @@ class APICache:
 
             return value
 
+    def stored_at(
+        self, category: str, owner: str, repo: Optional[str], week: str
+    ) -> Optional[str]:
+        """When the entry was written, i.e. when its data was read from GitHub
+        (ISO 8601, UTC); None when there is no readable entry."""
+        cache_path = self._get_fs_path(category, owner, repo, week)
+        with self._acquire_lock():
+            try:
+                with open(cache_path, "r", encoding="utf-8") as f:
+                    stamp = json.load(f).get("timestamp")
+            except (OSError, ValueError, AttributeError):
+                return None
+        return stamp if isinstance(stamp, str) and stamp else None
+
     def has_entry(
         self,
         category: str,

@@ -1269,3 +1269,50 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* ── Data age (top of the drawer body) ── */
+.freshness {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.freshnessList {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.freshnessRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 40%) 1fr;
+  gap: var(--spacing-sm);
+  font-size: 13px;
+}
+
+.freshnessRow dt {
+  color: var(--text-muted);
+}
+
+.freshnessRow dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.freshnessExact {
+  color: var(--text-muted);
+}
+
+.freshnessNote {
+  margin: var(--spacing-sm) 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .freshnessRow {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

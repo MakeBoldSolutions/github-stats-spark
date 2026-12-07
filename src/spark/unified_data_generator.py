@@ -1,7 +1,7 @@
 """
 Unified Data Generator - Clean 4-Phase Architecture
 
-# SIZE JUSTIFICATION (Constitution I — ~831 LOC as of 2026-04-02):
+# SIZE JUSTIFICATION (Constitution I — ~1025 LOC as of 2026-12-07):
 # The 4-phase pipeline (fetch → refresh → assemble → output) must live in a
 # single module to enforce the constitutional rule that cache reads are
 # strictly separated from API writes (§IV Change-Driven Caching).  Splitting
@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from spark.cache import APICache
+from spark.data_freshness import figures_fetched_at
 from spark.calculator import StatsCalculator
 from spark.cache_manager import CacheManager
 from spark.config import SparkConfig
@@ -731,6 +732,9 @@ class UnifiedDataGenerator:
                     "dependency_files": dependency_files,
                     "commit_stats": commit_stats,
                     "cached_summary": cached_summary,
+                    "figures_fetched_at": figures_fetched_at(
+                        self.cache, self.username, repo_name, cache_key
+                    ),
                 }
 
             except Exception as e:
@@ -879,6 +883,7 @@ class UnifiedDataGenerator:
                 "created_at": repo.created_at.isoformat() if repo.created_at else None,
                 "updated_at": repo.updated_at.isoformat() if repo.updated_at else None,
                 "pushed_at": repo.pushed_at.isoformat() if repo.pushed_at else None,
+                "figures_fetched_at": repo_extras.get("figures_fetched_at"),
                 "total_commits": commit_history.total_commits if commit_history else 0,
                 "recent_commits_90d": (
                     commit_history.recent_90d if commit_history else 0

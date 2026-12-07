@@ -30,6 +30,7 @@ import RankingSection from "./RepositoryDetail/sections/RankingSection";
 import TechStackSection from "./RepositoryDetail/sections/TechStackSection";
 import FixScorePromptSection from "./RepositoryDetail/sections/FixScorePromptSection";
 import SecuritySection from "./RepositoryDetail/sections/SecuritySection";
+import DataFreshness from "./RepositoryDetail/sections/DataFreshness";
 
 /**
  * RepositoryDetail Component
@@ -53,6 +54,9 @@ import SecuritySection from "./RepositoryDetail/sections/SecuritySection";
  * @param {Function} [props.onPrevious] - Callback to navigate to previous repository
  * @param {Object} [props.security] - Stored alerts and coverage for this
  *   repository (self-hosted only); adds the Security panel
+ * @param {string} [props.collectedAt] - When the dashboard data was collected
+ * @param {Object} [props.pullRequests] - This repository's pull request read
+ *   (self-hosted only), for when its pull requests were last checked
  */
 const STAT_TILES = [
   { key: "stars", label: "Stars" },
@@ -103,6 +107,8 @@ function RepositoryDetail({
   resultIndex,
   resultTotal,
   security = null,
+  collectedAt = null,
+  pullRequests = null,
 }) {
   const { expandedSections, toggleSection } = useSectionToggles();
   const bind = useRepositoryDetailInteractions({ onClose, onNext, onPrevious });
@@ -141,6 +147,12 @@ function RepositoryDetail({
 
           {/* Body */}
           <div className={styles.modalBody}>
+            <DataFreshness
+              repository={repository}
+              collectedAt={collectedAt}
+              security={security}
+              pullRequests={pullRequests}
+            />
             <div className={styles.statsGrid}>
               {STAT_TILES.map(({ key, label }) => (
                 <div key={key} className={styles.statTile}>

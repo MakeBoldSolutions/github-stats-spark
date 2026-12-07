@@ -49,6 +49,7 @@ REPOSITORY_FIELDS = frozenset(
         "created_at",
         "updated_at",
         "pushed_at",
+        "figures_fetched_at",
         "total_commits",
         "recent_commits_90d",
         "first_commit_date",

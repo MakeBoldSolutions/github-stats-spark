@@ -542,6 +542,12 @@ function App() {
                   alertFile,
                   fullNameOf(selectedRepo),
                 )}
+                collectedAt={data?.metadata?.generated_at}
+                pullRequests={pullRequestFile?.repositories?.find(
+                  (entry) =>
+                    repoKey(entry.full_name) ===
+                    repoKey(fullNameOf(selectedRepo)),
+                )}
               />
             </Suspense>
           )}

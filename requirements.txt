@@ -43,7 +43,7 @@ playwright>=1.65.3,<2.0.0
 Pillow>=13.0.0,<14.0.0
 
 # Admin API (self-hosted management UI backend)
-fastapi>=0.115.0,<1.0.0
+fastapi>=0.165.1,<1.0.0
 # FastAPI 0.165.x's telemetry calls get_logger() with the pre-1.46 signature;
 # opentelemetry-api 1.46.0 breaks every request. Lift once FastAPI supports it.
 opentelemetry-api>=1.45.3,<1.46.0

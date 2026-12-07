@@ -3,7 +3,7 @@
 # mounted as read-only volumes written by the worker, so data refreshes never
 # require an image rebuild.
 
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json frontend/
 RUN cd frontend && npm ci

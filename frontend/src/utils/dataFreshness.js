@@ -14,6 +14,8 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 // A reading older than its collection by more than this was re-used.
 const REUSED_AFTER = HOUR;
+// Rows that read GitHub's current state (not the push-keyed figures).
+const CHECKS_GITHUB_STATE = new Set(["security", "pullRequests"]);
 
 function toDate(iso) {
   if (!iso) return null;
@@ -85,11 +87,19 @@ export function freshnessRows(
       missing: "not checked yet",
     });
   }
-  return rows.map((row) => ({
-    ...row,
-    age: ageLabel(row.at, now),
-    exact: exactTime(row.at),
-  }));
+  const pushed = toDate(repository?.pushed_at);
+  return rows.map((row) => {
+    const at = toDate(row.at);
+    return {
+      ...row,
+      age: ageLabel(row.at, now),
+      exact: exactTime(row.at),
+      // A check made before the last push may miss what that push fixed.
+      beforePush: Boolean(
+        CHECKS_GITHUB_STATE.has(row.key) && at && pushed && at < pushed,
+      ),
+    };
+  });
 }
 
 /**

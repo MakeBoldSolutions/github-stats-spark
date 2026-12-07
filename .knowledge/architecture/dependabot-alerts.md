@@ -13,8 +13,8 @@ appliesTo:
 
 ## Refresh
 
-On its own interval (`SPARK_SECURITY_INTERVAL`, default 6 h) and after "Collect all now", the worker
-reads every Dependabot alert, in every state, for each public repository an enabled source reaches
+After every full collection (scheduled, on start or "Collect all now"), and between collections on its
+own interval (`SPARK_SECURITY_INTERVAL`, default 6 h; `off` disables it), the worker reads every Dependabot alert, in every state, for each public repository an enabled source reaches
 (`src/spark/worker/security.py`). A source's "Collect now" refreshes only that source's repositories.
 The refresh stops early when the GitHub rate limit runs low and resumes next time.
 

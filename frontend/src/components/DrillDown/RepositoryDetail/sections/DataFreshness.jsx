@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import { Badge } from "@/components/Brand";
 import { figuresReused, freshnessRows } from "@/utils/dataFreshness";
 import styles from "../../RepositoryDetail.module.css";
 
@@ -36,10 +37,22 @@ function DataFreshness({ repository, collectedAt, security, pullRequests }) {
               ) : (
                 row.missing || "unknown"
               )}
+              {row.beforePush && (
+                <>
+                  {" "}
+                  <Badge tone="caution">before the last push</Badge>
+                </>
+              )}
             </dd>
           </div>
         ))}
       </dl>
+      {rows.some((row) => row.beforePush) && (
+        <p className={styles.freshnessNote}>
+          Checked before the last push, so what that push fixed (alerts, pull
+          requests) may not show yet; it will after the next collection.
+        </p>
+      )}
       {reused && (
         <p className={styles.freshnessNote}>
           Nothing was pushed since the scores and counts were read, so the last

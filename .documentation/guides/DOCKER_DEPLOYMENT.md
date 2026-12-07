@@ -210,11 +210,11 @@ A backup without the key still restores sources and history, but saved tokens be
 (re-enter them). A key without a backup restores nothing.
 
 ### Dependabot alerts
-After the first collection, and then every `SPARK_SECURITY_INTERVAL` (default `6h`, minimum `15m`,
-`off` disables it), the worker reads every Dependabot alert (open, dismissed and fixed, all pages) for
+After every full collection (scheduled, on start or "Collect all now"), and between collections every
+`SPARK_SECURITY_INTERVAL` (default `6h`, minimum `15m`, `off` disables the reads altogether), the worker reads every Dependabot alert (open, dismissed and fixed, all pages) for
 each **public** repository an enabled source reaches. Alerts are kept in the database, one observation
 of the counts is added per read, and `/data/security/dependabot.json` is rewritten for the **Security**
-view. "Collect all now" also triggers it; "Collect now" on one source refreshes only that source's
+view, so a fix pushed before a collection shows in the Security view after it. "Collect now" on one source refreshes only that source's
 repositories and leaves the schedule and the `security` status entry unchanged. The result appears in `/data/status.json` under `security`.
 
 The token needs read access to Dependabot alerts: for a fine-grained token, the **Dependabot alerts**

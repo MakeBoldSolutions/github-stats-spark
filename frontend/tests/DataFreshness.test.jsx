@@ -108,6 +108,37 @@ describe("data age", () => {
     ).toBeInTheDocument();
   });
 
+  it("flags security and pull request checks made before the last push", () => {
+    const rows = freshnessRows(
+      {
+        repository: { ...repository, pushed_at: "2026-12-07T15:07:00Z" },
+        collectedAt: "2026-12-07T15:30:00Z",
+        security: { coverage: { checked_at: "2026-12-07T15:02:00Z" } },
+        pullRequests: { checked_at: "2026-12-07T15:34:00Z" },
+      },
+      NOW,
+    );
+    expect(rows.filter((r) => r.beforePush).map((r) => r.key)).toEqual([
+      "security",
+    ]);
+
+    render(
+      <RepositoryDetail
+        repository={{ ...repository, pushed_at: "2026-12-07T15:07:00Z" }}
+        onClose={vi.fn()}
+        collectedAt="2026-12-07T15:30:00Z"
+        security={{
+          coverage: { checked_at: "2026-12-07T15:02:00Z", status: "ok" },
+          alerts: [],
+        }}
+        pullRequests={{ checked_at: "2026-12-07T15:34:00Z" }}
+      />,
+    );
+    const age = within(screen.getByRole("region", { name: "Data age" }));
+    expect(age.getAllByText("before the last push")).toHaveLength(1);
+    expect(age.getByText(/may not show yet/)).toBeInTheDocument();
+  });
+
   it("does not hide a missing reading time on the public site", () => {
     render(
       <RepositoryDetail

@@ -626,6 +626,38 @@ def test_security_status_is_published_and_survives_a_restart(settings, monkeypat
     assert restarted.security_if_due() is None  # not due again straight away
 
 
+def test_every_full_collection_reads_the_alerts(settings, monkeypatch):
+    # Alerts fixed by a push must not wait for the security interval: a full
+    # collection (scheduled or on start) reads them even when not yet due.
+    seed(settings, "o/a")
+    from spark.worker import security as sec
+
+    reads = []
+    monkeypatch.setattr(
+        sec,
+        "refresh_dependabot",
+        lambda *a, **k: reads.append(k.get("source_id"))
+        or SimpleNamespace(
+            outcome="success",
+            checked=1,
+            read=1,
+            open_alerts=0,
+            stopped_reason="",
+            skipped=0,
+        ),
+    )
+    worker = make_worker(settings)
+    monkeypatch.setattr(worker, "run_once", lambda source_id=None: "success")
+    assert worker.security_if_due() == "success"
+    assert not worker.security_due(NOW)  # just read, so not due
+    assert worker.collect_all() == "success"
+    assert reads == [None, None]
+
+    settings.security_interval_seconds = 0  # off still means off
+    assert worker.collect_all() == "success"
+    assert reads == [None, None]
+
+
 def test_a_crash_in_the_refresh_is_recorded_not_raised(settings, monkeypatch):
     seed(settings, "o/a")
     from spark.worker import security as sec

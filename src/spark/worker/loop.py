@@ -286,6 +286,16 @@ class CollectionWorker:
             self.publish_pages()
         return outcome
 
+    def collect_all(self) -> str:
+        """A full collection, then the Dependabot alerts. The alerts are read
+        after every full collection (scheduled, requested or on start), as the
+        pull request evidence is, so the Security view is never older than the
+        repository figures beside it; the interval only adds reads between
+        collections. Returns the collection's outcome."""
+        outcome = self.run_once()
+        self.security_if_due(force=True)
+        return outcome
+
     def _finish_source(self, source_id: int, outcome: str, reason: str) -> str:
         """End a one-source run: refresh that source's Dependabot alerts and
         publish Pages, leaving the schedule and full-run status untouched."""
@@ -610,8 +620,7 @@ class CollectionWorker:
             request = self._next_request()
             if self.now() >= next_due or (request and request["source_id"] is None):
                 # A full run also serves a source request that is waiting.
-                self.run_once()
-                self.security_if_due(force=request is not None)
+                self.collect_all()
                 next_run = self.status.state.get("next_run_at")
                 next_due = (
                     datetime.fromisoformat(next_run)

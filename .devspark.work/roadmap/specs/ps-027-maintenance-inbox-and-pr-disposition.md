@@ -21,8 +21,11 @@ an intentional disposition that is recorded, reviewed when due, and checked agai
 
 No inbox, dispositions or outcome records exist; the 2026-12-06 cleanup of 69 pull requests was done by hand
 with `gh`, with decisions kept only in conversation. The repository drawer has a generic "fix score" prompt
-(`FixScorePromptSection.jsx`, about 590 lines) built from attention signals. Security alerts, site checks and
-(after ps-010) pull requests are stored but not turned into findings.
+(`FixScorePromptSection.jsx`, about 590 lines) built from attention signals. Security alerts, site checks,
+pull requests with their checks and Dependabot detail (ps-010, `maintenance/pull_requests.json`) and
+functional assurance with auto-merge gate findings and per-repository baselines (ps-026,
+`maintenance/assurance.json`) are stored in `src/spark/maintenance/` and the registry, but none is turned
+into findings, and no decision about them is recorded.
 
 ## Scope and Independence
 

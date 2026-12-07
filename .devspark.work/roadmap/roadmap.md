@@ -88,8 +88,9 @@ Functional integrity is a first-class requirement, not a later enhancement.
   library, API, educational example and game are validated differently.
 - Prefer meaningful unit tests (behavior, rules, interfaces, errors) over counts or coverage percentages;
   for older repositories recommend characterization tests before dependency or structural changes.
-- Distinguish evidence types: a build that succeeded is not proof tests ran; a deployment is not proof the
-  application works; an HTTP 200 is not proof the core function works.
+- Distinguish evidence types: a build that succeeded is not proof tests ran; a skipped test job is not
+  proof tests ran, even though GitHub treats it as satisfying a required check; a deployment is not proof
+  the application works; an HTTP 200 is not proof the core function works.
 - **Boundary:** each repository owns its tests and workflows; GitHub runs them; GitHub Stats Spark
   consumes, assesses and presents the evidence and generates repository-specific recommendations and
   DevSpark prompts. It never runs untrusted repository code in the privileged container; isolated local
@@ -154,19 +155,19 @@ a completed spec.
 | Public Pages export (allowlist, check, publish after collection) | Implemented, verified | ps-024; `src/spark/pages/`; unsafe trees refused. Unverified: that a partly failed collection cannot publish a reduced portfolio |
 | Repository "fix score" prompt | Implemented, generic | `FixScorePromptSection.jsx`; built from attention signals, not from maintenance findings |
 | Attention score (security, PRs, dependencies, staleness) | Implemented; to be demoted | `unified_data_generator.py`, `ranker.py`; one composite number, which the four pillars replace as the lead view |
-| Scope: private repositories | Partial | collection pipeline excludes private (`exclude_private=True`); security skips private; but discovery stores private repositories and `portfolio.json` lists them (45 vs 38 collected) |
-| Scope: archived repositories | Partial | collection excludes archived by default, but the Security collector and export include archived repositories' alerts |
-| Scope: forks | Partial | collection excludes forks; no way to mark a fork as intentionally in the portfolio |
-| Protection of generated data | Missing | every `/data/` route (`portfolio.json`, `sites.json`) is served without sign-in on the LAN (`docker/nginx.conf`) |
-| Pull request inventory | Partial | `fetcher.fetch_pull_request_summary` keeps counts (open, draft, review requested, oldest); no per-PR records, authors, labels, mergeability, check results or dependency detail |
-| Build and test evidence | Partial | `has_ci_cd` (workflow files exist), `has_tests` (a tests folder exists), Actions summary of 20 recent runs; no per-workflow default-branch results, no evidence that tests ran, no freshness |
+| Scope: private repositories | Implemented (ps-005, 2026-12-06) | one eligibility rule everywhere; private repositories are not stewarded or exported |
+| Scope: archived repositories | Implemented (ps-005, 2026-12-06) | archived repositories are outside stewardship, including Security |
+| Scope: forks | Implemented (ps-005, 2026-12-06) | forks excluded by default with the reason and included on demand |
+| Protection of generated data | Implemented (ps-005, 2026-12-06) | `/data/` needs sign-in; a failed source cannot shrink the published site |
+| Pull request inventory | Implemented (ps-010, 2026-12-06) | `src/spark/maintenance/`: every open and recently closed pull request with checks, Dependabot detail, required checks and human activity. Was: counts only in `fetcher.fetch_pull_request_summary` |
+| Build and test evidence | Implemented (ps-010, ps-026, 2026-12-06); deployment unconfirmed | Classified checks per pull request and default-branch head commit, tests run or missing, latest result and age, auto-merge gate finding (`maintenance/assurance.json`). Was: `has_ci_cd`/`has_tests` file presence only |
 | Releases | Partial | latest release tag and date per repository (`cache_refresh_metadata.py`) |
-| Functional baseline per repository (core function, validation approach) | Missing | |
+| Functional baseline per repository (core function, validation approach) | Implemented (ps-026); none recorded yet | Admin → Repositories; registry table `functional_baseline` |
 | Maintenance inbox, recorded dispositions, outcome tracking | Missing | the 2026-12-06 cleanup was done by hand with `gh` |
 | Dependency update automation | Implemented outside the app, trial | `ops/repo-upkeep/`: grouped weekly Dependabot settings, auto-merge of minor and patch (and GitHub Actions majors) behind a required-CI ruleset; on trial in `github-stats-spark`, `Texecon`, `DataSpark` since 2026-12-06 |
 | Curated public presentation (description, role, lifecycle, demo links, evidence) | Missing | the public landing page (summary and repository list) shows statistics and attention, not curated or evidence fields |
 | Notifications | Missing | ntfy approved as the channel (ps-008) |
-| Tests and CI | Implemented, verified | pytest 729, vitest 251; `validate.yml` green; audit 2026-12-06 resolved except six justified large modules |
+| Tests and CI | Implemented; `main` red 2026-12-06 to 07 | pytest 797, vitest 271 (2026-12-07). `validate.yml` failed on `main` from the ps-026 merge (20c84b6): black 26.12, installed unpinned in CI, reformats `pulls.py`; fixed 2026-12-07. Audit 2026-12-06 resolved except six justified large modules |
 
 **No longer required for the active roadmap:** client/project/application modelling for client portfolios
 (kept, used only for grouping), multi-provider presence analytics, broad delivery intelligence, signal
@@ -175,8 +176,9 @@ scoring.
 **Constitution** (`.knowledge/governance/constitution.md` v1.3.0): Principle VII permits private and client
 data in self-hosted mode; the refocus narrows what is collected but needs no amendment. Principle I's
 800-line rule applies to six large modules (fetcher, visualizer, unified data generator, summarizer,
-calculator, CLI handlers) before their next feature change; ps-010 and ps-026 will touch `fetcher.py` and
-the generator, so those items must split or justify them first.
+calculator, CLI handlers) before their next feature change. ps-010 and ps-026 avoided them by building in
+the new `src/spark/maintenance/` package (largest module 492 lines); ps-020 and ps-028 are likely to touch
+the generator and must split or justify it first.
 
 ## Themes
 
@@ -186,7 +188,8 @@ Ordered by the active sequence. Everything here passes the feature justification
    [ps-005](specs/complete/ps-005-private-data-boundary.md).
 2. **Maintenance and functional evidence** (know what needs work and whether it is safe to change):
    [ps-010 Pull request and CI evidence](specs/complete/ps-010-github-delivery-evidence.md) (delivered),
-   [ps-026 Functional assurance evidence](specs/ps-026-functional-assurance-evidence.md)
+   [ps-026 Functional assurance evidence](specs/complete/ps-026-functional-assurance-evidence.md)
+   (delivered; deployment to confirm)
 3. **Resolve neglected maintenance:**
    [ps-027 Maintenance inbox and pull request disposition](specs/ps-027-maintenance-inbox-and-pr-disposition.md)
 4. **Intentional lifecycle and trust:**
@@ -337,21 +340,25 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-007 Alert history and remediation metrics](specs/complete/ps-007-alert-history-and-trends.md) | Security → History: new and resolved, time to fix, recurrence, aging, 12-month trend (deployed 2026-12-06) |
 | [ps-005 Stewardship boundary and protected workbench data](specs/complete/ps-005-private-data-boundary.md) | One eligibility rule (public, non-archived, forks on demand) everywhere; generated data behind sign-in (deployed 2026-12-06) |
 | [ps-010 Pull request and CI evidence](specs/complete/ps-010-github-delivery-evidence.md) | Every open and recently closed pull request with checks, Dependabot detail and human activity; default-branch workflow results; Maintenance section (deployed 2026-12-06) |
+| [ps-026 Functional assurance evidence](specs/complete/ps-026-functional-assurance-evidence.md) | Classified checks, tests on pull requests and the default branch with age and staleness, per-repository baselines, auto-merge gate findings in Maintenance (merged 2026-12-06; deployment not yet confirmed) |
 
 Open checks on delivered work: ps-011 down→incident→up with a stoppable test site and refusal of localhost
 and internal addresses; ps-025 scoped collect and a refused second click; ps-007 History panel in the
 browser and reopen times after a security refresh; ps-005 a signed-in browser session and `docker/smoke.sh`
-with administrator credentials; ps-010 a merged pull request leaving the open list; ps-021 a single-repository source on the server; ps-022
+with administrator credentials; ps-010 a merged pull request leaving the open list; ps-026 deployment and its
+post-deploy evidence (backup first; gate findings match GitHub's rulesets; secret-scan-only repositories
+show tests missing); ps-021 a single-repository source on the server; ps-022
 a client and domain filter giving the same counts in Security and Health; independent confirmation of the
 low-severity review fixes in ps-011, ps-022 and ps-023.
 
 ## Where we are and what is next
 
-**Current state (2026-12-06).** The stack collects every enabled source, shows security history and site
+**Current state (2026-12-07).** The stack collects every enabled source, shows security history and site
 availability, and publishes the public site. Dependency upkeep for public repositories is now partly
 automated outside the app (`ops/repo-upkeep`, trial in three repositories). The app now knows which
-repositories it stewards and every open pull request with its checks, but not whether tests actually ran or
-what has been decided, so stewardship still needs manual judgement.
+repositories it stewards, every open pull request with its checks, and whether each repository's tests
+actually run, but not what has been decided about any of it, so stewardship still needs manual judgement
+and `gh`.
 
 **Delivered: ps-005 (2026-12-06).** 38 of 45 repositories are stewarded (7 forks excluded until
 included); generated data needs sign-in; a failed source cannot shrink the published site.
@@ -359,13 +366,25 @@ included); generated data needs sign-in; a failed source cannot shrink the publi
 **Delivered: ps-010 (2026-12-06).** All 38 stewarded repositories read; 25 open pull requests (20 Dependabot,
 9 failing checks, 1 conflict) in the Maintenance section, matching GitHub.
 
-**Smallest useful next increment: ps-026.** It classifies the workflow jobs ps-010 now collects and shows,
-per repository, whether tests actually run on pull requests and the default branch, and which required
-checks fall short of the auto-merge gate. ps-027 and ps-020 are also unblocked. Start with
-`/devspark-specify ps-026`.
+**Delivered: ps-026 (merged 2026-12-06; deployment to confirm).** Before merge, a live read showed
+KeyPressCounter with tests missing (GitGuardian only), DataSpark failing `build-test` on main, and Texecon's
+required check building without testing. A review on 2026-12-07 fixed skipped test jobs reading as passed.
+
+**Before the next item:** commit the 2026-12-07 fixes so `main` is green again, deploy ps-026, declare
+`validate: build, test` for github-stats-spark and record baselines for the repositories you mean to make
+Core, then collect the post-deploy evidence.
+
+**Smallest useful next increment: ps-027.** ps-010 and ps-026 now say what needs work and whether it is
+safe to change; ps-027 turns that into a prioritized inbox with recorded dispositions, which also gives
+the 14-day neglect rule its "evaluated" measure. ps-020 remains unblocked and can run alongside; choosing
+Core repositories early sharpens ps-027's priorities. Start with `/devspark-specify ps-027`.
 
 **Housekeeping, not roadmap items:** fix `DataSpark`'s default-branch build (two NuGet advisories fail
-restore); fix `RequestSpark` CI; decide `github-stats-spark` #15 (worker image Python 3.11 → 3.15) and #17
-(Node 25); renew the expired NuGet key used by `Slurper`; change the admin password and remove it from the
+restore); fix `RequestSpark` CI; decide `github-stats-spark` #33 (Node 25), #32 (npm majors) and #22
+(python-dateutil 4); pin linters to a major version in `requirements-dev.txt` (an unpinned black 26
+release turned CI red without a code change); renew the expired NuGet key used by `Slurper`; change the admin password and remove it from the
 stack environment; rotate the Portainer token file; replace the stale `~/github.token`; set up an off-host
-backup copy; review the auto-merge trial after the first Monday run.
+backup copy; review the auto-merge trial: its first Monday run (2026-12-07) opened six updates in
+`github-stats-spark`, all failing `validate` at its first step (the black formatting on `main`), so none was
+tested and none merged: the gate held as intended. Re-run them once `main` is green, and check `Texecon` and
+`DataSpark`.

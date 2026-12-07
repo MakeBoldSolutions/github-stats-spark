@@ -1,11 +1,11 @@
 ---
 id: ps-026
 title: Functional assurance evidence
-status: proposed
+status: complete
 order: 220
 depends_on: [ps-010]
 blockers: []
-delivery: []
+delivery: ["branch 012-work-ps-026-functional-assurance", "commit 8b0f61d", "merge 20c84b6"]
 ---
 
 # ps-026: Functional assurance evidence
@@ -63,3 +63,28 @@ A repository whose only pull request check is a secret scan shows tests "missing
 "stale"; the recorded core function and the basis for each classification are visible; the list of
 auto-merge repositories without tests in their required checks matches GitHub; tests cover classification
 and every state.
+
+## Delivery (2026-12-06)
+
+- `src/spark/maintenance/assurance.py` classifies every pull request and default-branch check as build,
+  test, smoke, security, deploy or other (declared job kinds first, then conservative rules on the job's
+  own name; a workflow name counts only when declared) and keeps the basis; `baseline.py` stores each
+  repository's core function, kind, validation approach or not applicable, and job-kind overrides
+  (migration 10). The collector adds the default branch head commit's checks and `autoMergeAllowed` to the
+  existing query. The worker writes `maintenance/assurance.json` after each refresh and re-assesses from
+  stored evidence within seconds of a baseline change.
+- Maintenance → Functional assurance table (filters, CSV, checks with their basis); baseline editor in
+  Admin → Repositories (`GET/PUT /api/baselines`, sign-in and CSRF); the file stays under `/data/` and is
+  refused by the Pages check.
+- Decisions: evidence is job conclusions only (no JUnit or coverage artifacts); stale after 30 days until
+  ps-020; registry, not a file per repository, holds the baseline.
+- Live read before merge: KeyPressCounter tests missing on pull requests (GitGuardian only) and on main;
+  DataSpark `build-test` failed on main; github-stats-spark gate met once `validate: build, test` is
+  declared; Texecon gate gap (required check builds only).
+- Review fix (2026-12-07): a skipped or neutral test job had read as "passed" because the pull request
+  rollup's passing set was reused; a test result now passes only when a test job succeeded, otherwise it
+  is "unverified" with the reason. The merge also left `main` failing CI (black 26.12 formatting of
+  `pulls.py`), which blocked every Dependabot update in the 2026-12-07 trial run; reformatted.
+- Open: deployment not yet confirmed; post-deploy evidence (registry backup first, gate findings match the
+  repositories' rulesets, secret-scan-only repositories show tests missing); declare `validate: build,
+  test` for github-stats-spark and record baselines for the Core repositories.

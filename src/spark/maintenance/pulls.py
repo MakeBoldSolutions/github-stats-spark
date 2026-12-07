@@ -50,9 +50,7 @@ _ACTOR_EVENTS = (
 CONTEXTS = """contexts(first: %d) { nodes { __typename
     ... on CheckRun { name conclusion status detailsUrl completedAt
       checkSuite { workflowRun { workflow { name } } } }
-    ... on StatusContext { context state targetUrl createdAt } } }""" % (
-    MAX_CHECKS
-)
+    ... on StatusContext { context state targetUrl createdAt } } }""" % (MAX_CHECKS)
 
 PR_FIELDS = """
 number title url isDraft state createdAt updatedAt closedAt mergedAt body

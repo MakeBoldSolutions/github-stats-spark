@@ -93,12 +93,26 @@ def _parse(value: Optional[str]) -> Optional[datetime]:
 
 
 def _result(results: Iterable[str]) -> str:
+    """Passed only when something actually ran and succeeded. GitHub treats a
+    skipped or neutral check as satisfied, but a skipped test job is not
+    evidence that tests ran, so on its own it stays unverified."""
     results = list(results)
     if any(r in FAILING for r in results):
         return "failed"
-    if results and all(r in PASSING for r in results):
+    if (
+        results
+        and all(r in PASSING for r in results)
+        and any(r == "success" for r in results)
+    ):
         return "passed"
-    return "unverified"  # still running, queued or an unknown result
+    return "unverified"  # skipped or neutral only, running, queued or unknown
+
+
+def _skipped_note(results: Iterable[str]) -> str:
+    results = list(results)
+    if results and all(r in PASSING and r != "success" for r in results):
+        return f" ({', '.join(sorted(set(results)))}, so no result)"
+    return ""
 
 
 def _classified(checks: List[Dict[str, Any]], declared) -> List[Dict[str, Any]]:
@@ -167,7 +181,7 @@ def pull_request_side(prs: List[Dict[str, Any]], declared) -> Dict[str, Any]:
     return {
         "state": _result(c["result"] for c in tests),
         "at": max((c["completed_at"] or "" for c in tests), default="") or None,
-        "detail": summary,
+        "detail": summary + _skipped_note(c["result"] for c in tests),
         "pull_request": {"number": pr["number"], "url": pr["html_url"]},
         "checks": checks,
     }
@@ -191,7 +205,8 @@ def branch_side(
         side.update(
             state=_result(c["result"] for c in found),
             at=max((c["completed_at"] or "" for c in found), default="") or None,
-            detail="checks on the head commit",
+            detail="checks on the head commit"
+            + _skipped_note(c["result"] for c in found),
         )
         return side
     declared_runs, named_runs = [], []
@@ -203,10 +218,12 @@ def branch_side(
             named_runs.append(run)
     if declared_runs:
         latest = max(declared_runs, key=lambda r: r.get("run_at") or "")
+        conclusion = str(latest.get("conclusion") or "").lower()
         side.update(
-            state=_result([str(latest.get("conclusion") or "").lower()]),
+            state=_result([conclusion]),
             at=latest.get("run_at"),
-            detail=f"latest run of declared workflow '{latest['workflow']}'",
+            detail=f"latest run of declared workflow '{latest['workflow']}'"
+            + _skipped_note([conclusion]),
             sha=latest.get("sha"),
         )
         return side

@@ -144,6 +144,22 @@ def test_test_results_pass_fail_and_wait(registry):  # noqa: F811
     assert row["tests_default_branch"]["state"] == "unverified"
 
 
+def test_a_skipped_test_job_is_not_a_pass(registry):  # noqa: F811
+    # e.g. `if: github.actor != 'dependabot[bot]'` or a path filter
+    save(
+        registry,
+        prs=[pull(1, [run("pytest", "skipped"), run("build")])],
+        head=[run("pytest", "neutral")],
+    )
+    row = assess(registry)
+    assert row["tests_pull_requests"]["state"] == "unverified"
+    assert "skipped, so no result" in row["tests_pull_requests"]["detail"]
+    assert row["tests_default_branch"]["state"] == "unverified"
+    # one leg ran and passed, another skipped: tests did run
+    save(registry, head=[run("pytest (3.11)"), run("pytest (3.12)", "skipped")])
+    assert assess(registry)["tests_default_branch"]["state"] == "passed"
+
+
 def test_an_old_default_branch_result_is_stale_not_passed(registry):  # noqa: F811
     save(registry, head=[run("pytest", days_ago=40)])
     side = assess(registry)["tests_default_branch"]

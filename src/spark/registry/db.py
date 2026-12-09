@@ -425,6 +425,11 @@ MIGRATIONS: List[str] = [
         REFERENCES repository(id) ON DELETE SET NULL;
     ALTER TABLE site_environment ADD COLUMN sync_retired INTEGER NOT NULL DEFAULT 0;
     """,
+    # 12: GitHub Pages as a homepage fallback. A repository that publishes Pages
+    # but leaves its homepage blank is monitored at its github.io address.
+    """
+    ALTER TABLE repository ADD COLUMN has_pages INTEGER NOT NULL DEFAULT 0;
+    """,
 ]
 
 

@@ -12,10 +12,12 @@ import {
   filterEnvironments,
   recentIncidents,
   siteExportRows,
+  siteRepositoryOptions,
   siteTotals,
   withCheckedRows,
 } from "@/utils/sites";
 import { adminApi } from "@/services/adminApi";
+import { repoKey } from "@/utils/scope";
 import {
   environmentColumns,
   incidentColumns,
@@ -31,7 +33,13 @@ import styles from "./SitesView.module.css";
  * be checked on demand (admin session); its row shows that result until the
  * worker's next export catches up.
  */
-function SitesView({ file, onToast }) {
+function SitesView({
+  file,
+  onToast,
+  onOpenRepository,
+  repository = "",
+  onRepositoryChange,
+}) {
   const [filters, setFilters] = useState({ state: "", kind: "" });
   const [checked, setChecked] = useState({});
   const [checking, setChecking] = useState(() => new Set());
@@ -44,8 +52,12 @@ function SitesView({ file, onToast }) {
   );
   const totals = useMemo(() => siteTotals(environments), [environments]);
   const rows = useMemo(
-    () => filterEnvironments(environments, filters),
-    [environments, filters],
+    () => filterEnvironments(environments, { ...filters, repository }),
+    [environments, filters, repository],
+  );
+  const repositoryOptions = useMemo(
+    () => siteRepositoryOptions(environments),
+    [environments],
   );
   const incidents = useMemo(
     () => recentIncidents(environments),
@@ -86,8 +98,8 @@ function SitesView({ file, onToast }) {
     [onToast],
   );
   const columns = useMemo(
-    () => environmentColumns({ onCheck: checkNow, checking }),
-    [checkNow, checking],
+    () => environmentColumns({ onCheck: checkNow, checking, onOpenRepository }),
+    [checkNow, checking, onOpenRepository],
   );
   const minutes = Math.round((file.interval_seconds || 0) / 60);
 
@@ -151,6 +163,23 @@ function SitesView({ file, onToast }) {
                 label,
               })),
             },
+            ...(repositoryOptions.length > 0 && onRepositoryChange
+              ? [
+                  {
+                    id: "site-repository",
+                    label: "Repository",
+                    // the option's spelling, whatever case the caller used
+                    value:
+                      repositoryOptions.find(
+                        (option) =>
+                          repoKey(option.value) === repoKey(repository),
+                      )?.value ?? repository,
+                    onChange: onRepositoryChange,
+                    allLabel: "All repositories",
+                    options: repositoryOptions,
+                  },
+                ]
+              : []),
           ]}
         >
           <ExportButton
@@ -204,6 +233,10 @@ SitesView.propTypes = {
     environments: PropTypes.array.isRequired,
   }).isRequired,
   onToast: PropTypes.func,
+  onOpenRepository: PropTypes.func,
+  /** Show only this repository's sites ("" for all). */
+  repository: PropTypes.string,
+  onRepositoryChange: PropTypes.func,
 };
 
 export default SitesView;

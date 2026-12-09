@@ -151,6 +151,18 @@ def _present(row: sqlite3.Row) -> Dict[str, Any]:
     }
 
 
+def repositories_for(registry: Registry, environment: Dict[str, Any]) -> List[str]:
+    """Repositories an environment belongs to: those linked to its
+    application and, when it came from one, the repository whose homepage it
+    is. Excluded repositories are left out."""
+    rows = registry.conn.execute(
+        "SELECT full_name FROM repository WHERE excluded = 0"
+        " AND (application_id = ? OR full_name = ?)",
+        (environment["application_id"], environment.get("origin_repository")),
+    )
+    return sorted({row[0] for row in rows}, key=str.lower)
+
+
 def get_environment(registry: Registry, environment_id: int) -> Dict[str, Any]:
     row = registry.conn.execute(
         _LIST_SQL + " WHERE e.id = ?", (environment_id,)

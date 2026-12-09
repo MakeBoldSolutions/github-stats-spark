@@ -66,6 +66,7 @@ def environment_row(
     )
     return {
         **environment,
+        "repositories": store.repositories_for(registry, environment),
         "state": (
             "paused"
             if not environment["enabled"]

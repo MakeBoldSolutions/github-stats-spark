@@ -202,3 +202,35 @@ def test_discovery_keeps_the_homepage_for_the_sync(registry):
     run_discovery(registry, gh)
     assert registry.list_repositories()[0]["homepage"] is None
     assert len(sync_homepages(registry).retired) == 1
+
+
+def test_github_pages_is_the_fallback_for_a_blank_homepage(registry, source):
+    from spark.sites.homepages import pages_url
+
+    assert pages_url("Acme", "docs") == "https://acme.github.io/docs/"
+    assert pages_url("Acme", "Acme.github.io") == "https://acme.github.io/"
+    repo(registry, source, "docs", None, has_pages=True)
+    repo(registry, source, "blog", "https://blog.example.com", has_pages=True)
+    added = sync_homepages(registry).added
+    assert added == [
+        "acme/blog: https://blog.example.com/",
+        "acme/docs: https://acme.github.io/docs/",
+    ]
+
+
+def test_each_site_lists_its_repositories(registry, source):
+    from spark.sites.export import build_sites
+
+    repo(registry, source, "shop", "https://shop.example.com")
+    sync_homepages(registry)
+    repo(registry, source, "shop-api", None)
+    registry.associate_repository(
+        "acme/shop-api", client="Acme", project="shop", application="shop"
+    )
+    repo(registry, source, "hidden", None)
+    registry.associate_repository(
+        "acme/hidden", client="Acme", project="shop", application="shop"
+    )
+    registry.set_repository_excluded("acme/hidden", True)
+    [env] = build_sites(registry, 300)["environments"]
+    assert env["repositories"] == ["acme/shop", "acme/shop-api"]

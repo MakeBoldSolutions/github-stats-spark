@@ -140,12 +140,41 @@ export function sortEnvironments(environments) {
   );
 }
 
-export function filterEnvironments(environments, { state = "", kind = "" }) {
+/** True when `env` belongs to the repository `fullName` (any case). */
+export const siteHasRepository = (env, fullName) =>
+  (env.repositories || []).some((name) => repoKey(name) === repoKey(fullName));
+
+export function filterEnvironments(
+  environments,
+  { state = "", kind = "", repository = "" },
+) {
   return sortEnvironments(
     environments.filter(
-      (env) => (!state || env.state === state) && (!kind || env.kind === kind),
+      (env) =>
+        (!state || env.state === state) &&
+        (!kind || env.kind === kind) &&
+        (!repository || siteHasRepository(env, repository)),
     ),
   );
+}
+
+/** The monitored sites of one repository, down first. */
+export const sitesForRepository = (file, fullName) =>
+  file && fullName
+    ? sortEnvironments(
+        file.environments.filter((env) => siteHasRepository(env, fullName)),
+      )
+    : [];
+
+/** Every repository named by a site, for the repository filter. */
+export function siteRepositoryOptions(environments) {
+  const names = new Map();
+  for (const env of environments) {
+    for (const name of env.repositories || []) names.set(repoKey(name), name);
+  }
+  return [...names.values()]
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({ value: name, label: name }));
 }
 
 /** "99.65%" or "—" when there were no checks in the window. */

@@ -2,6 +2,7 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import SitesView from "../src/components/Sites/SitesView";
+import MonitoredSitesSection from "../src/components/DrillDown/RepositoryDetail/sections/MonitoredSitesSection";
 import SitesPanel, {
   applicationChoices,
 } from "../src/components/Admin/SitesPanel";
@@ -12,6 +13,8 @@ import {
   isSitesPayload,
   scopeSitesFile,
   siteExportRows,
+  siteRepositoryOptions,
+  sitesForRepository,
   siteTotals,
   sortEnvironments,
   withCheckedRows,
@@ -32,6 +35,7 @@ function env(id, overrides = {}) {
     application: "Shop",
     kind: "production",
     url: `https://site${id}.example.com/`,
+    repositories: [`Acme/site${id}`],
     enabled: true,
     retired: false,
     state: "up",
@@ -159,6 +163,18 @@ describe("site helpers", () => {
     expect(
       withCheckedRows(rows, { 2: fresh }, "2026-12-05T12:05:00+00:00")[1].state,
     ).toBe("down");
+  });
+
+  it("finds a repository's sites in any case, down first", () => {
+    const shared = env(5, { repositories: ["Acme/site1", "Acme/api"] });
+    const file = makeFile([env(1), down, shared]);
+    expect(sitesForRepository(file, "acme/SITE1").map((e) => e.id)).toEqual([
+      1, 5,
+    ]);
+    expect(sitesForRepository(null, "Acme/site1")).toEqual([]);
+    expect(
+      siteRepositoryOptions(file.environments).map((o) => o.value),
+    ).toEqual(["Acme/api", "Acme/site1", "Acme/site2"]);
   });
 
   it("flattens rows for export", () => {
@@ -322,11 +338,69 @@ describe("SitesView", () => {
     vi.restoreAllMocks();
   });
 
+  it("opens a site's repository and filters by repository", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const onRepositoryChange = vi.fn();
+    const { rerender } = render(
+      <SitesView
+        file={makeFile()}
+        onOpenRepository={onOpen}
+        onRepositoryChange={onRepositoryChange}
+      />,
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Open Acme/site2 details" }),
+    );
+    expect(onOpen).toHaveBeenCalledWith("Acme/site2");
+
+    await user.selectOptions(screen.getByLabelText("Repository"), "Acme/site1");
+    expect(onRepositoryChange).toHaveBeenCalledWith("Acme/site1");
+    rerender(
+      <SitesView
+        file={makeFile()}
+        onOpenRepository={onOpen}
+        repository="acme/site1"
+        onRepositoryChange={onRepositoryChange}
+      />,
+    );
+    expect(screen.getByText("Showing 1 environment")).toBeInTheDocument();
+    expect(screen.getByLabelText("Repository")).toHaveValue("Acme/site1");
+  });
+
   it("says when no environment is in scope", () => {
     render(<SitesView file={makeFile([])} />);
     expect(screen.getByRole("status")).toHaveTextContent(
       "No websites are registered",
     );
+  });
+});
+
+describe("MonitoredSitesSection", () => {
+  it("lists the repository's sites and opens them in Sites", async () => {
+    const user = userEvent.setup();
+    const onOpenSites = vi.fn();
+    render(
+      <MonitoredSitesSection
+        sites={[down, env(1)]}
+        expanded
+        onToggle={vi.fn()}
+        onOpenSites={onOpenSites}
+      />,
+    );
+    expect(screen.getByText("site2.example.com")).toBeInTheDocument();
+    expect(
+      screen.getByText("Could not connect: connection refused"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Open in Sites" }));
+    expect(onOpenSites).toHaveBeenCalled();
+  });
+
+  it("shows nothing for a repository without sites", () => {
+    const { container } = render(
+      <MonitoredSitesSection sites={[]} onToggle={vi.fn()} />,
+    );
+    expect(container).toBeEmptyDOMElement();
   });
 });
 

@@ -1316,3 +1316,16 @@
     gap: 0;
   }
 }
+
+.siteList {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.siteItem {
+  overflow-wrap: anywhere;
+}

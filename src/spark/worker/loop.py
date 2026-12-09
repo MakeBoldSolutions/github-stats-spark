@@ -38,6 +38,7 @@ from spark.pages.publisher import publish_pages
 from spark.worker import publish
 from spark.worker import maintenance as pull_request_refresh
 from spark.worker import security as security_refresh
+from spark.sites.homepages import sync_homepages
 from spark.worker.sites import SiteMonitor
 from spark.worker.rate_limit import fetch_rate_limit
 from spark.worker.runner import RunResult, build_command, run_collection
@@ -362,6 +363,7 @@ class CollectionWorker:
             results = run_discovery(
                 registry, github_for=github_for, source_id=source_id
             )
+            self._sync_homepages(registry)
             payload = write_portfolio(registry, stage / "data" / "portfolio.json")
             sources = {src["id"]: src for src in registry.list_sources()}
             problems = [
@@ -382,6 +384,20 @@ class CollectionWorker:
             return jobs, problems, payload["repository_count"]
         finally:
             registry.close()
+
+    def _sync_homepages(self, registry) -> None:
+        """Monitor repository homepages; a failure must not stop collection."""
+        try:
+            outcome = sync_homepages(registry)
+        except Exception as error:  # noqa: BLE001 - collection goes on
+            self.log(f"Homepage sites skipped: {type(error).__name__}: {error}")
+            return
+        if outcome.changed or outcome.skipped:
+            self.log(outcome.summary())
+            for line in outcome.added + outcome.updated + outcome.retired:
+                self.log(f"  {line}")
+            for line in outcome.skipped:
+                self.log(f"  skipped {line}")
 
     def _dashboard_job(self, registry, source) -> Optional[dict]:
         """One collection run for an enabled source, or None to skip it.

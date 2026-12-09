@@ -89,6 +89,13 @@ export default function SitesPanel({ onUnauthorized, onEditLists }) {
         accepted; addresses on this network, the server itself and metadata
         services are refused, also when reached through a redirect.
       </p>
+      <p className={styles.muted}>
+        Each repository&apos;s GitHub homepage is added as a production site
+        after every collection, with an application named after the repository
+        when it has none. Those sites follow GitHub: a changed homepage moves
+        the site and a cleared one retires it. Sites added here are never
+        changed by that.
+      </p>
 
       {!tree.loading && choices.length === 0 && (
         <p className={styles.notice} role="note">
@@ -190,7 +197,15 @@ export default function SitesPanel({ onUnauthorized, onEditLists }) {
                   <tr key={env.id}>
                     <td>{applicationPath(env)}</td>
                     <td>{KIND_LABELS[env.kind] || env.kind}</td>
-                    <td>{env.url}</td>
+                    <td>
+                      {env.url}
+                      {env.origin_repository && (
+                        <span className={styles.muted}>
+                          {" "}
+                          From the GitHub homepage of {env.origin_repository}
+                        </span>
+                      )}
+                    </td>
                     <td>{status}</td>
                     <td>
                       <div className={styles.actions}>

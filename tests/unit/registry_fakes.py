@@ -13,6 +13,7 @@ def make_repo(full_name: str, **overrides):
         description=None,
         language="Python",
         html_url=f"https://github.com/{full_name}",
+        homepage=None,
         default_branch="main",
         pushed_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
         fork=False,

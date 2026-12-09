@@ -54,6 +54,19 @@ export const STATE_FILTERS = [
   { value: "paused", label: "Paused" },
 ];
 
+/**
+ * Rows refreshed by "Check now" replace their sites.json rows until the
+ * worker writes a file at least as new as that check; then the file wins.
+ */
+export function withCheckedRows(environments, checked, generatedAt) {
+  const since = Date.parse(generatedAt || "") || 0;
+  return environments.map((env) => {
+    const fresh = checked[env.id];
+    const at = Date.parse(fresh?.last_check?.checked_at || "") || 0;
+    return fresh && at > since ? { ...env, ...fresh } : env;
+  });
+}
+
 /** True when `file` is a usable sites.json payload. */
 export function isSitesPayload(file) {
   return file?.schema_version === 1 && Array.isArray(file.environments);

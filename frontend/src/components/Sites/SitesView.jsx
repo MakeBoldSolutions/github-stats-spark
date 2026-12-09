@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Card } from "@/components/Brand";
 import DataTable from "@/components/Common/DataTable";
@@ -8,34 +8,87 @@ import {
   KIND_LABELS,
   SITE_EXPORT_COLUMNS,
   STATE_FILTERS,
+  failureText,
   filterEnvironments,
   recentIncidents,
   siteExportRows,
   siteTotals,
+  withCheckedRows,
 } from "@/utils/sites";
+import { adminApi } from "@/services/adminApi";
 import {
   environmentColumns,
   incidentColumns,
   incidentKey,
+  shortUrl,
 } from "./siteColumns";
 import styles from "./SitesView.module.css";
 
 /**
  * Website availability for the environments in scope: totals, a filterable
  * list with state, response, uptime and certificate, and recent incidents.
- * Uptime is what this server observed, not a service level.
+ * Uptime is what this server observed, not a service level. A down site can
+ * be checked on demand (admin session); its row shows that result until the
+ * worker's next export catches up.
  */
 function SitesView({ file, onToast }) {
   const [filters, setFilters] = useState({ state: "", kind: "" });
+  const [checked, setChecked] = useState({});
+  const [checking, setChecking] = useState(() => new Set());
   const set = (key) => (value) =>
     setFilters((previous) => ({ ...previous, [key]: value }));
 
-  const totals = useMemo(() => siteTotals(file.environments), [file]);
-  const rows = useMemo(
-    () => filterEnvironments(file.environments, filters),
-    [file, filters],
+  const environments = useMemo(
+    () => withCheckedRows(file.environments, checked, file.generated_at),
+    [file, checked],
   );
-  const incidents = useMemo(() => recentIncidents(file.environments), [file]);
+  const totals = useMemo(() => siteTotals(environments), [environments]);
+  const rows = useMemo(
+    () => filterEnvironments(environments, filters),
+    [environments, filters],
+  );
+  const incidents = useMemo(
+    () => recentIncidents(environments),
+    [environments],
+  );
+
+  const checkNow = useCallback(
+    async (env) => {
+      const name = shortUrl(env.url);
+      setChecking((previous) => new Set(previous).add(env.id));
+      try {
+        await adminApi.session(); // supplies the CSRF token for the request
+        const row = await adminApi.checkEnvironment(env.id);
+        setChecked((previous) => ({ ...previous, [env.id]: row }));
+        if (row.state === "up") {
+          onToast?.(`${name} is up`, "success");
+        } else {
+          onToast?.(
+            `${name} is still down: ${failureText(row.last_check) || "check failed"}`,
+            "error",
+          );
+        }
+      } catch (error) {
+        onToast?.(
+          error.status === 401
+            ? "Sign in under Admin to check a site."
+            : `Could not check ${name}: ${error.message}`,
+          "error",
+        );
+      } finally {
+        setChecking((previous) => {
+          const next = new Set(previous);
+          next.delete(env.id);
+          return next;
+        });
+      }
+    },
+    [onToast],
+  );
+  const columns = useMemo(
+    () => environmentColumns({ onCheck: checkNow, checking }),
+    [checkNow, checking],
+  );
   const minutes = Math.round((file.interval_seconds || 0) / 60);
 
   if (file.environments.length === 0) {
@@ -113,7 +166,7 @@ function SitesView({ file, onToast }) {
         <DataTable
           labelledBy="sites-heading"
           caption={`Showing ${rows.length} environment${rows.length === 1 ? "" : "s"}`}
-          columns={environmentColumns}
+          columns={columns}
           rows={rows}
           rowKey={(env) => env.id}
           emptyMessage="No environments match these filters."

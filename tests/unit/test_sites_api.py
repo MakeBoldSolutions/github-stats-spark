@@ -106,3 +106,86 @@ def test_there_is_no_delete(admin, application):  # noqa: F811
         json={"kind": "staging", "url": "https://staging.example.com"},
     ).json()
     assert admin.delete(f"/api/environments/{env['id']}").status_code == 405
+
+
+# -- check now -------------------------------------------------------------------
+def _result(up, failure=None):
+    from datetime import datetime, timezone
+
+    from spark.sites.probe import CheckResult
+
+    return CheckResult(
+        checked_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        up=up,
+        failure=failure,
+        detail=None if up else "connection refused",
+        status_code=200 if up else None,
+        response_ms=120,
+        final_url="https://shop.example.com/" if up else None,
+    )
+
+
+@pytest.fixture
+def stub_probe(monkeypatch):
+    from spark.api import site_routes
+
+    calls = []
+    outcomes = []
+
+    def probe(url, **_):
+        calls.append(url)
+        return outcomes.pop(0)
+
+    monkeypatch.setattr(site_routes, "check_url", probe)
+    return calls, outcomes
+
+
+@pytest.fixture
+def environment(admin, application):  # noqa: F811
+    return admin.post(
+        f"/api/applications/{application}/environments",
+        json={"kind": "production", "url": "https://shop.example.com"},
+    ).json()
+
+
+def test_check_now_requires_sign_in_and_csrf(
+    tmp_path, admin, environment  # noqa: F811
+):
+    client = TestClient(create_app(tmp_path / "other.db"))
+    assert client.post("/api/environments/1/check").status_code == 401
+    token = admin.headers.pop("X-CSRF-Token")
+    assert admin.post(f"/api/environments/{environment['id']}/check").status_code == 403
+    admin.headers["X-CSRF-Token"] = token
+
+
+def test_check_now_records_recovery_and_ends_the_incident(
+    admin, environment, stub_probe  # noqa: F811
+):
+    calls, outcomes = stub_probe
+    outcomes.extend([_result(False, "connect"), _result(False, "connect")])
+    for _ in range(2):
+        row = admin.post(f"/api/environments/{environment['id']}/check").json()
+    assert row["state"] == "down"
+    assert row["open_incident"] is not None
+
+    outcomes.append(_result(True))
+    response = admin.post(f"/api/environments/{environment['id']}/check")
+    assert response.status_code == 200
+    row = response.json()
+    assert calls == ["https://shop.example.com/"] * 3
+    assert row["id"] == environment["id"]
+    assert row["state"] == "up"
+    assert row["last_check"]["status_code"] == 200
+    assert row["open_incident"] is None
+    assert row["incidents"][0]["ended_at"] is not None
+
+
+def test_check_now_refuses_paused_and_unknown(
+    admin, environment, stub_probe  # noqa: F811
+):
+    calls, _ = stub_probe
+    admin.patch(f"/api/environments/{environment['id']}", json={"enabled": False})
+    response = admin.post(f"/api/environments/{environment['id']}/check")
+    assert response.status_code == 422
+    assert admin.post("/api/environments/999/check").status_code == 404
+    assert calls == []

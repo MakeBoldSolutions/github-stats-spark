@@ -30,7 +30,7 @@ anthropic>=0.101.0,<1.0.0
 tenacity>=9.1.4,<10.0.0
 
 # Semantic version parsing for dependency analysis
-packaging>=25.0,<26.0
+packaging>=26.4,<27.0
 
 # TOML parsing for pyproject.toml (Python <3.11)
 tomli>=2.0.0,<3.0.0; python_version < '3.11'

@@ -14,6 +14,7 @@ import {
   siteExportRows,
   siteTotals,
   sortEnvironments,
+  withCheckedRows,
 } from "../src/utils/sites";
 
 const uptime = (day, week, month) => ({
@@ -145,6 +146,21 @@ describe("site helpers", () => {
     expect(failureText(env(1).last_check)).toBe("");
   });
 
+  it("lets a checked row stand until a newer export arrives", () => {
+    const fresh = { ...down, state: "up" };
+    fresh.last_check = {
+      ...down.last_check,
+      checked_at: "2026-12-05T12:03:00+00:00",
+    };
+    const rows = [env(1), down];
+    expect(
+      withCheckedRows(rows, { 2: fresh }, "2026-12-05T12:00:00+00:00")[1].state,
+    ).toBe("up");
+    expect(
+      withCheckedRows(rows, { 2: fresh }, "2026-12-05T12:05:00+00:00")[1].state,
+    ).toBe("down");
+  });
+
   it("flattens rows for export", () => {
     const [row] = siteExportRows([down]);
     expect(row).toMatchObject({
@@ -247,6 +263,63 @@ describe("SitesView", () => {
     expect(
       within(table).getByText("Acme / Web / Api · Production"),
     ).toBeInTheDocument();
+  });
+
+  it("offers Check now only on down sites and shows the recovery", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(adminApi, "session").mockResolvedValue({ csrf_token: "t" });
+    const check = vi.spyOn(adminApi, "checkEnvironment").mockResolvedValue({
+      ...down,
+      state: "up",
+      open_incident: null,
+      last_check: {
+        ...env(2).last_check,
+        checked_at: "2026-12-05T12:03:00+00:00",
+      },
+    });
+    const onToast = vi.fn();
+    render(<SitesView file={makeFile()} onToast={onToast} />);
+
+    const buttons = screen.getAllByRole("button", { name: /^Check .* now$/ });
+    expect(buttons).toHaveLength(1);
+    await user.click(
+      screen.getByRole("button", { name: "Check site2.example.com now" }),
+    );
+    expect(check).toHaveBeenCalledWith(2);
+    await waitFor(() =>
+      expect(onToast).toHaveBeenCalledWith(
+        "site2.example.com is up",
+        "success",
+      ),
+    );
+    expect(
+      screen.queryByRole("button", { name: /^Check .* now$/ }),
+    ).not.toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it("reports a site that is still down", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(adminApi, "session").mockResolvedValue({ csrf_token: "t" });
+    vi.spyOn(adminApi, "checkEnvironment").mockResolvedValue({
+      ...down,
+      last_check: {
+        ...down.last_check,
+        checked_at: "2026-12-05T12:03:00+00:00",
+      },
+    });
+    const onToast = vi.fn();
+    render(<SitesView file={makeFile()} onToast={onToast} />);
+    await user.click(
+      screen.getByRole("button", { name: "Check site2.example.com now" }),
+    );
+    await waitFor(() =>
+      expect(onToast).toHaveBeenCalledWith(
+        "site2.example.com is still down: Could not connect: connection refused",
+        "error",
+      ),
+    );
+    vi.restoreAllMocks();
   });
 
   it("says when no environment is in scope", () => {

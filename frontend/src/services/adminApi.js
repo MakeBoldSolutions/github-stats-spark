@@ -123,6 +123,7 @@ export const adminApi = {
     request("POST", `/applications/${applicationId}/environments`, environment),
   editEnvironment: (id, changes) =>
     request("PATCH", `/environments/${id}`, changes),
+  checkEnvironment: (id) => request("POST", `/environments/${id}/check`),
 
   connections: () => request("GET", "/connections"),
   addConnection: (connection) => request("POST", "/connections", connection),

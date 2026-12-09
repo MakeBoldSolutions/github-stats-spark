@@ -49,65 +49,83 @@ def certificate_level(expires_at: Optional[str], now: datetime) -> Dict[str, Any
     return {"expires_at": expires_at, "days_left": days_left, "level": level}
 
 
+def environment_row(
+    registry: Registry,
+    environment: Dict[str, Any],
+    last: Optional[Dict[str, Any]],
+    now: datetime,
+) -> Dict[str, Any]:
+    """One environment as the Sites section shows it."""
+    env_id = environment["id"]
+    open_incident = next(
+        (i for i in store.incidents(registry, env_id, 1) if not i["ended_at"]),
+        None,
+    )
+    uses_tls = environment["url"].startswith("https://") or bool(
+        last and (last.get("final_url") or "").startswith("https://")
+    )
+    return {
+        **environment,
+        "state": (
+            "paused"
+            if not environment["enabled"]
+            else "unknown" if last is None else "up" if last["up"] else "down"
+        ),
+        "last_check": (
+            {
+                key: last[key]
+                for key in (
+                    "checked_at",
+                    "up",
+                    "failure",
+                    "detail",
+                    "status_code",
+                    "response_ms",
+                    "final_url",
+                    "redirects",
+                )
+            }
+            if last
+            else None
+        ),
+        "tls": (
+            certificate_level(store.latest_certificate(registry, env_id), now)
+            if uses_tls
+            else None
+        ),
+        "uptime": {
+            window: store.uptime(registry, env_id, now - delta)
+            for window, delta in (
+                ("24h", timedelta(hours=24)),
+                ("7d", timedelta(days=7)),
+                ("30d", timedelta(days=30)),
+            )
+        },
+        "daily": store.daily_summary(registry, env_id, TREND_DAYS),
+        "open_incident": open_incident,
+        "incidents": store.incidents(registry, env_id, 10),
+    }
+
+
+def build_environment(
+    registry: Registry, environment_id: int, now: Optional[datetime] = None
+) -> Dict[str, Any]:
+    """The Sites row for one environment, read fresh from the registry."""
+    now = now or datetime.now(timezone.utc)
+    environment = store.get_environment(registry, environment_id)
+    last = store.latest_checks(registry).get(environment_id)
+    return environment_row(registry, environment, last, now)
+
+
 def build_sites(
     registry: Registry, interval_seconds: int, now: Optional[datetime] = None
 ) -> Dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     latest = store.latest_checks(registry)
-    environments = []
-    for environment in store.list_environments(registry):
-        env_id = environment["id"]
-        last = latest.get(env_id)
-        open_incident = next(
-            (i for i in store.incidents(registry, env_id, 1) if not i["ended_at"]),
-            None,
-        )
-        uses_tls = environment["url"].startswith("https://") or bool(
-            last and (last.get("final_url") or "").startswith("https://")
-        )
-        environments.append(
-            {
-                **environment,
-                "state": (
-                    "paused"
-                    if not environment["enabled"]
-                    else "unknown" if last is None else "up" if last["up"] else "down"
-                ),
-                "last_check": (
-                    {
-                        key: last[key]
-                        for key in (
-                            "checked_at",
-                            "up",
-                            "failure",
-                            "detail",
-                            "status_code",
-                            "response_ms",
-                            "final_url",
-                            "redirects",
-                        )
-                    }
-                    if last
-                    else None
-                ),
-                "tls": (
-                    certificate_level(store.latest_certificate(registry, env_id), now)
-                    if uses_tls
-                    else None
-                ),
-                "uptime": {
-                    window: store.uptime(registry, env_id, now - delta)
-                    for window, delta in (
-                        ("24h", timedelta(hours=24)),
-                        ("7d", timedelta(days=7)),
-                        ("30d", timedelta(days=30)),
-                    )
-                },
-                "daily": store.daily_summary(registry, env_id, TREND_DAYS),
-                "open_incident": open_incident,
-                "incidents": store.incidents(registry, env_id, 10),
-            }
-        )
+    environments = [
+        environment_row(registry, environment, latest.get(environment["id"]), now)
+        for environment in store.list_environments(registry)
+    ]
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": now.astimezone(timezone.utc).isoformat(timespec="seconds"),

@@ -1,4 +1,4 @@
-import { Badge } from "@/components/Brand";
+import { Badge, Button } from "@/components/Brand";
 import {
   KIND_LABELS,
   STATE_LABELS,
@@ -15,8 +15,14 @@ import styles from "./SitesView.module.css";
 export const formatDateTime = (value) =>
   value ? value.slice(0, 16).replace("T", " ") : "—";
 
-/** Table columns for the environments list. */
-export const environmentColumns = [
+export const shortUrl = (url) =>
+  url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+/**
+ * Table columns for the environments list. With `onCheck`, a down site offers
+ * "Check now"; `checking` holds the ids whose check is running.
+ */
+export const environmentColumns = ({ onCheck, checking = new Set() } = {}) => [
   {
     key: "application",
     header: "Application",
@@ -45,7 +51,7 @@ export const environmentColumns = [
         rel="noopener noreferrer"
         className={styles.url}
       >
-        {env.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+        {shortUrl(env.url)}
       </a>
     ),
   },
@@ -64,6 +70,17 @@ export const environmentColumns = [
           <span className={styles.detail}>
             Since {formatDateTime(env.open_incident.started_at)} UTC
           </span>
+        )}
+        {onCheck && env.state === "down" && (
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={checking.has(env.id)}
+            aria-label={`Check ${shortUrl(env.url)} now`}
+            onClick={() => onCheck(env)}
+          >
+            {checking.has(env.id) ? "Checking…" : "Check now"}
+          </Button>
         )}
       </span>
     ),

@@ -21,7 +21,7 @@ certifi>=2024.2.2
 beautifulsoup4>=4.12.0,<5.0.0
 
 # Date and time utilities
-python-dateutil>=2.8.2,<3.0.0
+python-dateutil>=4.0.0,<5.0.0
 
 # AI Integration for repository summarization
 anthropic>=0.101.0,<1.0.0

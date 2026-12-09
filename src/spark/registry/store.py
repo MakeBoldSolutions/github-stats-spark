@@ -181,6 +181,7 @@ class Registry:
             repo.get("language"),
             repo.get("html_url"),
             repo.get("homepage"),
+            int(bool(repo.get("has_pages"))),
             repo.get("default_branch"),
             repo.get("pushed_at"),
             int(bool(repo.get("is_fork"))),
@@ -190,15 +191,15 @@ class Registry:
         with self.conn:
             self.conn.execute(
                 "INSERT INTO repository (full_name, full_name_lower, owner, name,"
-                " description, language, html_url, homepage, default_branch,"
-                " pushed_at, is_fork, is_private, is_archived, first_seen_at,"
-                " last_seen_at)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                " description, language, html_url, homepage, has_pages,"
+                " default_branch, pushed_at, is_fork, is_private, is_archived,"
+                " first_seen_at, last_seen_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                 " ON CONFLICT(full_name_lower) DO UPDATE SET"
                 " full_name = excluded.full_name, owner = excluded.owner,"
                 " name = excluded.name, description = excluded.description,"
                 " language = excluded.language, html_url = excluded.html_url,"
-                " homepage = excluded.homepage,"
+                " homepage = excluded.homepage, has_pages = excluded.has_pages,"
                 " default_branch = excluded.default_branch,"
                 " pushed_at = excluded.pushed_at, is_fork = excluded.is_fork,"
                 " is_private = excluded.is_private,"

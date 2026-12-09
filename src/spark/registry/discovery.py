@@ -87,6 +87,7 @@ def _serialize(repo: Any) -> Dict[str, Any]:
         "language": repo.language,
         "html_url": repo.html_url,
         "homepage": (repo.homepage or "").strip() or None,
+        "has_pages": bool(getattr(repo, "has_pages", False)),
         "default_branch": repo.default_branch,
         "pushed_at": repo.pushed_at.isoformat() if repo.pushed_at else None,
         "is_fork": repo.fork,

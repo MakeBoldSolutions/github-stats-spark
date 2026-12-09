@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { Badge, Button } from "@/components/Brand";
 import {
   KIND_LABELS,
@@ -18,11 +19,45 @@ export const formatDateTime = (value) =>
 export const shortUrl = (url) =>
   url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
+/** The site's repositories; each opens its details when `onOpen` is given. */
+export function RepositoryLinks({ names, onOpen }) {
+  if (!names?.length) return <span className={styles.muted}>None linked</span>;
+  return (
+    <span className={styles.stateCell}>
+      {names.map((name) =>
+        onOpen ? (
+          <button
+            key={name}
+            type="button"
+            className={styles.repoLink}
+            onClick={() => onOpen(name)}
+            aria-label={`Open ${name} details`}
+          >
+            {name}
+          </button>
+        ) : (
+          <span key={name}>{name}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
+RepositoryLinks.propTypes = {
+  names: PropTypes.arrayOf(PropTypes.string),
+  onOpen: PropTypes.func,
+};
+
 /**
  * Table columns for the environments list. With `onCheck`, a down site offers
  * "Check now"; `checking` holds the ids whose check is running.
+ * `onOpenRepository` makes each repository name open its details.
  */
-export const environmentColumns = ({ onCheck, checking = new Set() } = {}) => [
+export const environmentColumns = ({
+  onCheck,
+  checking = new Set(),
+  onOpenRepository,
+} = {}) => [
   {
     key: "application",
     header: "Application",
@@ -34,6 +69,13 @@ export const environmentColumns = ({ onCheck, checking = new Set() } = {}) => [
           {[env.client || "Internal", env.project].filter(Boolean).join(" / ")}
         </span>
       </>
+    ),
+  },
+  {
+    key: "repositories",
+    header: "Repositories",
+    render: (env) => (
+      <RepositoryLinks names={env.repositories} onOpen={onOpenRepository} />
     ),
   },
   {

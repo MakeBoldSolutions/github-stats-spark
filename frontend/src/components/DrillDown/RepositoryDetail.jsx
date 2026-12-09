@@ -30,6 +30,7 @@ import RankingSection from "./RepositoryDetail/sections/RankingSection";
 import TechStackSection from "./RepositoryDetail/sections/TechStackSection";
 import FixScorePromptSection from "./RepositoryDetail/sections/FixScorePromptSection";
 import SecuritySection from "./RepositoryDetail/sections/SecuritySection";
+import MonitoredSitesSection from "./RepositoryDetail/sections/MonitoredSitesSection";
 import DataFreshness from "./RepositoryDetail/sections/DataFreshness";
 
 /**
@@ -57,6 +58,10 @@ import DataFreshness from "./RepositoryDetail/sections/DataFreshness";
  * @param {string} [props.collectedAt] - When the dashboard data was collected
  * @param {Object} [props.pullRequests] - This repository's pull request read
  *   (self-hosted only), for when its pull requests were last checked
+ * @param {Array} [props.sites] - Monitored websites of this repository
+ *   (self-hosted only)
+ * @param {Function} [props.onOpenSites] - Show this repository's sites in the
+ *   Sites section
  */
 const STAT_TILES = [
   { key: "stars", label: "Stars" },
@@ -109,6 +114,8 @@ function RepositoryDetail({
   security = null,
   collectedAt = null,
   pullRequests = null,
+  sites = [],
+  onOpenSites,
 }) {
   const { expandedSections, toggleSection } = useSectionToggles();
   const bind = useRepositoryDetailInteractions({ onClose, onNext, onPrevious });
@@ -198,6 +205,13 @@ function RepositoryDetail({
 
             <AttentionBreakdown
               components={repository.attention_metrics?.components}
+            />
+
+            <MonitoredSitesSection
+              sites={sites}
+              expanded={expandedSections.sites}
+              onToggle={toggleSection}
+              onOpenSites={onOpenSites}
             />
 
             <SecuritySection

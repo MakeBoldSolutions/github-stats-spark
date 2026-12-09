@@ -1,7 +1,7 @@
 // SIZE JUSTIFICATION (Constitution I): the application shell. It wires the
 // data hooks, the scope every section follows and the lazily loaded sections
 // together; each section's behaviour lives in its own component.
-import React, { Suspense, lazy, useCallback, useMemo } from "react";
+import React, { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { ViewportProvider } from "@/contexts/ViewportContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import useRepositoryData from "@/hooks/useRepositoryData";
@@ -45,7 +45,7 @@ import {
   storedCoverage,
   withStoredAlerts,
 } from "@/utils/storedAlerts";
-import { scopeSitesFile } from "@/utils/sites";
+import { scopeSitesFile, sitesForRepository } from "@/utils/sites";
 
 // Composes the shell (header, sections, footer, drawer, toasts). Data
 // loading lives in the hooks and utils above; cross-cutting view state in
@@ -204,6 +204,18 @@ function App() {
     [data, alertFile, handleRepoClick],
   );
 
+  // Sites <-> repository: a site's repository opens its details; a
+  // repository's details open the Sites section filtered to it.
+  const [sitesRepository, setSitesRepository] = useState("");
+  const openSitesFor = useCallback(
+    (fullName) => {
+      setSitesRepository(fullName);
+      closeDetail();
+      handleViewChange("sites");
+    },
+    [closeDetail, handleViewChange],
+  );
+
   // Admin and Security do not depend on dashboard data, so a data failure must not hide them.
   const onAdminView = adminAvailable && currentView === "admin";
   const onSecurityView = currentView === "security";
@@ -335,7 +347,13 @@ function App() {
                           <LoadingState message="Loading sites view..." />
                         }
                       >
-                        <SitesView file={scopedSites} onToast={addToast} />
+                        <SitesView
+                          file={scopedSites}
+                          onToast={addToast}
+                          onOpenRepository={openRepository}
+                          repository={sitesRepository}
+                          onRepositoryChange={setSitesRepository}
+                        />
                       </Suspense>
                     ) : (
                       <p className="text-muted" role="status">
@@ -548,6 +566,12 @@ function App() {
                     repoKey(entry.full_name) ===
                     repoKey(fullNameOf(selectedRepo)),
                 )}
+                sites={
+                  selfHosted
+                    ? sitesForRepository(sitesFile, fullNameOf(selectedRepo))
+                    : []
+                }
+                onOpenSites={() => openSitesFor(fullNameOf(selectedRepo))}
               />
             </Suspense>
           )}

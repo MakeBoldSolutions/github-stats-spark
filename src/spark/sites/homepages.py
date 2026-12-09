@@ -1,5 +1,8 @@
 """Monitor each repository's GitHub homepage as a production website.
 
+The homepage is the repository's "Website" setting or, when that is blank and
+the repository publishes GitHub Pages, its github.io address.
+
 Runs after discovery, which keeps every repository's homepage. For a
 repository in the portfolio (not excluded, not archived, not a fork unless
 included) with a public http(s) homepage:
@@ -57,10 +60,20 @@ def site_key(url: str) -> str:
     return f"{host}{port}{parts.path.rstrip('/') or '/'}"
 
 
-def _homepage(raw: Optional[str]) -> Optional[str]:
-    """The homepage as a URL to check, or None when there is nothing usable.
+def pages_url(owner: str, name: str) -> str:
+    """The github.io address GitHub Pages serves a repository at. A custom
+    Pages domain is reached through GitHub's redirect from this address."""
+    host = f"{owner.lower()}.github.io"
+    return f"https://{host}/" if name.lower() == host else f"https://{host}/{name}/"
+
+
+def _homepage(repo: Dict[str, Any]) -> Optional[str]:
+    """The homepage as a URL to check (the GitHub Pages address when the
+    homepage is blank and Pages is on), or None when there is nothing usable.
     Raises ``TargetRefused`` for an address the checks may not reach."""
-    value = (raw or "").strip()
+    value = (repo["homepage"] or "").strip()
+    if not value and repo["has_pages"]:
+        value = pages_url(repo["owner"], repo["name"])
     if not value.lower().startswith(("http://", "https://")):
         return None
     if (urlsplit(value).hostname or "").lower() in ("github.com", "www.github.com"):
@@ -163,7 +176,7 @@ def sync_homepages(registry: Registry) -> HomepageSync:
     for repo in _repositories(registry):
         label = repo["full_name"]
         try:
-            url = _homepage(repo["homepage"]) if repo["in_portfolio"] else None
+            url = _homepage(repo) if repo["in_portfolio"] else None
         except TargetRefused as error:
             result.skipped.append(f"{label}: {error}")
             url = None

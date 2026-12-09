@@ -7,6 +7,7 @@ const INITIAL_SECTIONS = {
   signals: true,
   remediation: true,
   security: true,
+  sites: true,
   commits: false,
   languages: false,
   tech: false,

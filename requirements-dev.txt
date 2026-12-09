@@ -18,7 +18,7 @@ mypy>=2.1.0
 # Security scanning
 pip-audit>=2.9.0
 # Upgrade vulnerable packaging tools preinstalled on hosted Python runners.
-setuptools>=83.0.0
+setuptools>=84.2.1
 
 # Include production dependencies
 -r requirements.txt

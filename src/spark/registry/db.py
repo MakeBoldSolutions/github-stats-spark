@@ -412,6 +412,19 @@ MIGRATIONS: List[str] = [
         updated_at TEXT NOT NULL
     );
     """,
+    # 11: monitor repository homepages. Discovery keeps each repository's
+    # GitHub homepage; a website environment created from one records that
+    # repository, so it follows later homepage changes. Environments added by
+    # hand have no origin and are never changed by that sync. ``sync_retired``
+    # tells an environment the sync retired (homepage cleared, repository left
+    # the portfolio), which it may bring back, from one the administrator
+    # retired, which stays retired.
+    """
+    ALTER TABLE repository ADD COLUMN homepage TEXT;
+    ALTER TABLE site_environment ADD COLUMN origin_repository_id INTEGER
+        REFERENCES repository(id) ON DELETE SET NULL;
+    ALTER TABLE site_environment ADD COLUMN sync_retired INTEGER NOT NULL DEFAULT 0;
+    """,
 ]
 
 

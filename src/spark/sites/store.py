@@ -63,8 +63,15 @@ def _refuse_duplicate(registry, application_id, url, exclude=None) -> None:
 
 
 def add_environment(
-    registry: Registry, application_id: int, kind: str, url: str
+    registry: Registry,
+    application_id: int,
+    kind: str,
+    url: str,
+    *,
+    origin_repository_id: Optional[int] = None,
 ) -> Dict[str, Any]:
+    """Register a URL to check. ``origin_repository_id`` marks one created from
+    that repository's GitHub homepage, which the homepage sync maintains."""
     kind = _clean_kind(kind)
     url = _clean_url(url)
     application = registry.conn.execute(
@@ -78,9 +85,9 @@ def add_environment(
     with registry.conn:
         new_id = inserted_id(
             registry.conn.execute(
-                "INSERT INTO site_environment (application_id, kind, url, created_at)"
-                " VALUES (?, ?, ?, ?)",
-                (application_id, kind, url, now_iso()),
+                "INSERT INTO site_environment (application_id, kind, url,"
+                " origin_repository_id, created_at) VALUES (?, ?, ?, ?, ?)",
+                (application_id, kind, url, origin_repository_id, now_iso()),
             )
         )
     return get_environment(registry, new_id)
@@ -117,11 +124,13 @@ def update_environment(
 
 
 _LIST_SQL = """
-    SELECT e.*, a.name AS application, p.name AS project, c.name AS client
+    SELECT e.*, a.name AS application, p.name AS project, c.name AS client,
+        o.full_name AS origin_repository
     FROM site_environment e
     JOIN application a ON a.id = e.application_id
     LEFT JOIN project p ON p.id = a.project_id
     LEFT JOIN client c ON c.id = a.client_id
+    LEFT JOIN repository o ON o.id = e.origin_repository_id
 """
 
 
@@ -137,6 +146,8 @@ def _present(row: sqlite3.Row) -> Dict[str, Any]:
         "enabled": bool(row["enabled"]),
         "retired": bool(row["retired_at"]),
         "created_at": row["created_at"],
+        # Set when the GitHub homepage of this repository is the source.
+        "origin_repository": row["origin_repository"],
     }
 
 

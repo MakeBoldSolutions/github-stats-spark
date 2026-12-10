@@ -1,0 +1,116 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+
+.header h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: 17px;
+  color: var(--text-strong);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 24px;
+}
+
+.muted {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.finding {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.25));
+  border-radius: 10px;
+}
+
+.deferred {
+  opacity: 0.55;
+}
+
+.findingHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  color: var(--text-strong);
+}
+
+.reasons {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.recommendation {
+  margin: 0;
+  font-size: 14px;
+}
+
+.links {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.decision {
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.commands {
+  width: 100%;
+}
+
+.commandsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.code {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+  border-radius: 6px;
+  background: var(--surface-sunken, rgba(127, 127, 127, 0.12));
+}
+
+.form {
+  display: grid;
+  grid-template-columns: max-content minmax(220px, 420px);
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.form button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.problem {
+  grid-column: 2;
+  margin: 0;
+  color: var(--danger, #c0392b);
+}

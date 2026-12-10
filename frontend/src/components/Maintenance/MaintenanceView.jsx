@@ -19,6 +19,7 @@ import {
 } from "@/utils/pullRequests";
 import { pullRequestColumns, repositoryColumns } from "./pullRequestColumns";
 import AssuranceView from "./AssuranceView";
+import InboxView from "./InboxView";
 import styles from "./MaintenanceView.module.css";
 
 const options = (entries) =>
@@ -31,7 +32,7 @@ const options = (entries) =>
  * latest release. Facts only: what to do with a pull request is decided
  * elsewhere.
  */
-function MaintenanceView({ file, assurance, onToast }) {
+function MaintenanceView({ file, assurance, onToast, admin = false }) {
   const [filters, setFilters] = useState({
     state: "open",
     author: "",
@@ -58,9 +59,15 @@ function MaintenanceView({ file, assurance, onToast }) {
   );
   const grouped = useMemo(() => groupPullRequests(rows, group), [rows, group]);
   const unread = file.repositories.filter((r) => r.status !== "available");
+  const inScope = useMemo(
+    () => file.repositories.map((r) => r.full_name),
+    [file],
+  );
 
   return (
     <div className={styles.layout}>
+      {admin && <InboxView repositories={inScope} onToast={onToast} />}
+
       <div className={styles.summaryGrid}>
         {[
           ["Open pull requests", totals.open],
@@ -242,6 +249,7 @@ MaintenanceView.propTypes = {
   }).isRequired,
   assurance: PropTypes.object,
   onToast: PropTypes.func,
+  admin: PropTypes.bool,
 };
 
 export default MaintenanceView;

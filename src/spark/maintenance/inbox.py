@@ -93,15 +93,6 @@ def reconcile(
     return counts
 
 
-def _open_disposition(registry: Registry, key: str) -> Optional[Dict[str, Any]]:
-    row = registry.conn.execute(
-        "SELECT * FROM finding_disposition WHERE finding_key = ? AND outcome IS NULL"
-        " ORDER BY decided_at DESC, id DESC LIMIT 1",
-        (key,),
-    ).fetchone()
-    return dict(row) if row else None
-
-
 def record_disposition(
     registry: Registry,
     *,

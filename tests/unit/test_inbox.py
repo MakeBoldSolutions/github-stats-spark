@@ -1,8 +1,6 @@
 """The maintenance inbox: finding rules, priority, identity across
 collections, the disposition lifecycle, generated commands and the API."""
 
-# ruff: noqa: F811 - pytest fixtures are parameters named like their imports
-
 from datetime import timedelta
 
 import pytest
@@ -55,7 +53,7 @@ def cycle(reg, now=NOW, **kw):
 
 # -- rules --------------------------------------------------------------------
 def test_open_critical_and_high_alerts_make_one_security_finding(
-    registry,
+    registry,  # noqa: F811
 ):
     alert(registry, 1, "critical")
     alert(registry, 2, "high", package="axios")
@@ -68,12 +66,12 @@ def test_open_critical_and_high_alerts_make_one_security_finding(
     assert "repos/o/r/dependabot/alerts" in found["commands"]["investigate"][0]
 
 
-def test_medium_alerts_alone_make_no_finding(registry):
+def test_medium_alerts_alone_make_no_finding(registry):  # noqa: F811
     alert(registry, 1, "medium")
     assert "security:o/r" not in keys(derive(registry))
 
 
-def test_a_failing_default_branch_and_a_test_gap(registry):
+def test_a_failing_default_branch_and_a_test_gap(registry):  # noqa: F811
     save(
         registry,
         prs=[pull(5, [run("build")])],
@@ -91,14 +89,14 @@ def test_a_failing_default_branch_and_a_test_gap(registry):
     assert "No tests run on pull requests" in gap["reasons"]
 
 
-def test_a_healthy_repository_has_no_ci_findings(registry):
+def test_a_healthy_repository_has_no_ci_findings(registry):  # noqa: F811
     checks = [run("build"), run("unit tests")]
     save(registry, prs=[pull(5, checks)], head=checks)
     found = keys(derive(registry))
     assert "default_branch:o/r" not in found and "test_gap:o/r" not in found
 
 
-def test_every_open_pull_request_is_a_finding_with_its_reasons(registry):
+def test_every_open_pull_request_is_a_finding_with_its_reasons(registry):  # noqa: F811
     failing = pull(7, [run("build", "failure")], days_ago=40)
     save(registry, prs=[failing], head=[run("build"), run("unit tests")])
     found = keys(derive(registry))["pull_request:o/r#7"]
@@ -108,7 +106,7 @@ def test_every_open_pull_request_is_a_finding_with_its_reasons(registry):
     assert "merge_after_validation" in found["dispositions"]
 
 
-def test_a_down_site_makes_an_availability_finding(registry, monkeypatch):
+def test_a_down_site_makes_an_availability_finding(registry, monkeypatch):  # noqa: F811
     monkeypatch.setattr(
         sites,
         "check_registration",
@@ -131,7 +129,7 @@ def test_a_down_site_makes_an_availability_finding(registry, monkeypatch):
 
 
 def test_a_failed_publication_is_a_finding_and_a_good_one_is_not(
-    registry,
+    registry,  # noqa: F811
 ):
     failed = {"outcome": "failed", "reason": "push refused", "last_attempt_at": at(0)}
     assert keys(derive(registry, pages=failed))["publication"]["reasons"] == [
@@ -156,7 +154,7 @@ def test_commands_name_the_exact_repository_and_pull_request():
 
 
 # -- priority -----------------------------------------------------------------
-def test_inbox_orders_by_level_then_core_then_age(registry):
+def test_inbox_orders_by_level_then_core_then_age(registry):  # noqa: F811
     alert(registry, 1, "high")
     save(
         registry,
@@ -170,14 +168,14 @@ def test_inbox_orders_by_level_then_core_then_age(registry):
     assert view["summary"]["undecided"] == view["summary"]["active"]
 
 
-def test_core_repositories_come_first_within_a_level(registry):
+def test_core_repositories_come_first_within_a_level(registry):  # noqa: F811
     alert(registry, 1, "high")
     domains.classify(registry, ["o/r"], "tier", ["core"])
     (found,) = [f for f in derive(registry) if f["key"] == "security:o/r"]
     assert found["core"] is True
 
 
-def test_a_quiet_pull_request_is_promoted_to_neglected(registry):
+def test_a_quiet_pull_request_is_promoted_to_neglected(registry):  # noqa: F811
     save(registry, prs=[pull(3, [run("build")], days_ago=20)])
     (found,) = [f for f in cycle(registry)["findings"] if f["kind"] == "pull_request"]
     assert found["level"] == NEGLECTED
@@ -185,7 +183,7 @@ def test_a_quiet_pull_request_is_promoted_to_neglected(registry):
 
 
 def test_a_recent_decision_keeps_a_pull_request_from_being_neglected(
-    registry,
+    registry,  # noqa: F811
 ):
     save(registry, prs=[pull(3, [run("build")], days_ago=20)])
     cycle(registry)
@@ -202,7 +200,7 @@ def test_a_recent_decision_keeps_a_pull_request_from_being_neglected(
 
 
 # -- identity -----------------------------------------------------------------
-def test_a_finding_keeps_its_identity_and_reopens(registry):
+def test_a_finding_keeps_its_identity_and_reopens(registry):  # noqa: F811
     alert(registry, 1, "high")
     cycle(registry)
     registry.conn.execute("UPDATE dependabot_alert SET state = 'fixed'")
@@ -219,7 +217,7 @@ def test_a_finding_keeps_its_identity_and_reopens(registry):
 
 
 # -- dispositions -------------------------------------------------------------
-def test_a_deferral_needs_a_reason_and_a_future_review_date(registry):
+def test_a_deferral_needs_a_reason_and_a_future_review_date(registry):  # noqa: F811
     alert(registry, 1, "high")
     cycle(registry)
     record = dict(finding_key="security:o/r", disposition="defer", decided_by="a")
@@ -233,7 +231,7 @@ def test_a_deferral_needs_a_reason_and_a_future_review_date(registry):
         )
 
 
-def test_dispositions_are_checked_against_the_finding(registry):
+def test_dispositions_are_checked_against_the_finding(registry):  # noqa: F811
     alert(registry, 1, "high")
     cycle(registry)
     with pytest.raises(inbox.DispositionError, match="does not apply"):
@@ -249,7 +247,7 @@ def test_dispositions_are_checked_against_the_finding(registry):
         )
 
 
-def test_a_deferred_finding_stays_visible_and_sorts_last(registry):
+def test_a_deferred_finding_stays_visible_and_sorts_last(registry):  # noqa: F811
     alert(registry, 1, "high")
     save(registry, head=[run("build", "failure"), run("unit tests")])
     cycle(registry)
@@ -273,7 +271,7 @@ def test_a_deferred_finding_stays_visible_and_sorts_last(registry):
 
 
 def test_a_new_decision_replaces_the_open_one_and_resolution_closes_it(
-    registry,
+    registry,  # noqa: F811
 ):
     alert(registry, 1, "high")
     cycle(registry)
@@ -297,7 +295,7 @@ def test_inbox_routes_require_sign_in(tmp_path):
     assert client.post("/api/dispositions", json={}).status_code == 401
 
 
-def test_dispositions_are_recorded_through_the_api(admin, tmp_path):
+def test_dispositions_are_recorded_through_the_api(admin, tmp_path):  # noqa: F811
     reg = Registry.open(tmp_path / "registry.db")
     try:
         inbox.reconcile(
@@ -329,7 +327,7 @@ def test_dispositions_are_recorded_through_the_api(admin, tmp_path):
     assert finding["disposition"]["note"] == "log"
 
 
-def test_a_review_date_ahead_counts_as_evaluation(registry):
+def test_a_review_date_ahead_counts_as_evaluation(registry):  # noqa: F811
     save(registry, prs=[pull(3, [run("build")], days_ago=20)])
     cycle(registry)
     inbox.record_disposition(

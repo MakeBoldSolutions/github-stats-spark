@@ -85,6 +85,6 @@ and every state.
   rollup's passing set was reused; a test result now passes only when a test job succeeded, otherwise it
   is "unverified" with the reason. The merge also left `main` failing CI (black 26.12 formatting of
   `pulls.py`), which blocked every Dependabot update in the 2026-12-07 trial run; reformatted.
-- Open: deployment not yet confirmed; post-deploy evidence (registry backup first, gate findings match the
-  repositories' rulesets, secret-scan-only repositories show tests missing); declare `validate: build,
+- Deployed 2026-12-09 with the stack redeploy that brought ps-029.
+- Open: post-deploy evidence (gate findings match the repositories' rulesets, secret-scan-only repositories show tests missing); declare `validate: build,
   test` for github-stats-spark and record baselines for the Core repositories.

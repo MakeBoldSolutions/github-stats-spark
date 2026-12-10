@@ -71,8 +71,8 @@ Developer decisions, 2026-12-08 and 2026-12-09:
 - GitHub Pages is the fallback when the homepage field is blank.
 
 A one-off registry script, prepared on 2026-12-08, registers the twelve domains in the Cloudflare
-account by hand, so they are not homepage-origin environments. Whether it ran on the server is not
-confirmed.
+account by hand, so they are not homepage-origin environments. The developer ran it on the server
+on 2026-12-09.
 
 ## Completion Expectations
 
@@ -87,8 +87,12 @@ Met in code and tests (merged 2026-12-09, PRs #38 and #39).
   Repositories column and filter, and the Monitored websites section.
 - pytest 823 and vitest 284 pass on `main`.
 
-Not yet deployed. Still to confirm on the server after a redeploy:
-- registry migrations 11 and 12 apply after the pre-migration copy;
-- the first collection logs `Homepage sites: N added`, with roughly 20 expected;
+Deployed 2026-12-09: the developer ran Pull and redeploy of stack 3 from `main`. Afterwards, repository
+homepages appeared as monitored sites, so migrations 11 and 12 applied and the sync ran after the first
+collection. The one-off script registering the twelve Cloudflare domains was also run.
+
+Still to confirm on the server:
+- the `Homepage sites: N added` log line and any skipped repositories;
+- no duplicate of a hand-registered domain;
 - Check now on a down site records a check and, when the site is up, closes its incident;
 - Admin → Sites marks homepage-origin environments.

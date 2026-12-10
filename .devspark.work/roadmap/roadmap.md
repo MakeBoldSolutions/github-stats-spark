@@ -148,13 +148,13 @@ a completed spec.
 | Capability | State | Evidence and notes |
 | --- | --- | --- |
 | Three-container stack (web, api, worker), Portainer, volumes, backups and restore | Implemented, verified | ps-001, ps-002, ps-009; running at 192.168.1.197:8086; restore drill passed |
-| SQLite registry, sources, discovery, de-duplicated portfolio | Implemented, verified | ps-003; `src/spark/registry/`; migrations 1–12 on `main` (11 and 12 from ps-029, not yet applied on the server) |
+| SQLite registry, sources, discovery, de-duplicated portfolio | Implemented, verified | ps-003; `src/spark/registry/`; migrations 1–12 applied on the server (11 and 12 from ps-029, deployed 2026-12-09) |
 | Admin authentication, encrypted tokens, admin UI | Implemented, verified | ps-004; Argon2id, sessions, CSRF, Fernet |
 | Per-source collection, scope selector, collect now | Implemented; ps-025 hand checks open | ps-021, ps-022, ps-025 |
 | Classification domains and managed lists | Implemented, verified | ps-023; seeded Tier (Core, Supporting, Archive), Type, Lifecycle (Active, Maintenance, Experiment, …), Stack |
 | Dependabot alerts, lifecycle, history, time to fix | Implemented; ps-007 browser check open | ps-006, ps-007; `src/spark/security/` |
 | Website availability and TLS checks | Implemented; down→incident→up check open | ps-011; `src/spark/sites/` |
-| Repository homepages monitored, Check now, site↔repository navigation | Implemented (ps-029, 2026-12-09); not deployed | `sites/homepages.py`: each stewarded repository's homepage (or Pages address) is synced after discovery; Check now on a down site; Repositories column, filter and Monitored websites section |
+| Repository homepages monitored, Check now, site↔repository navigation | Implemented, deployed 2026-12-09 (ps-029); hand checks open | `sites/homepages.py`: each stewarded repository's homepage (or Pages address) is synced after discovery; Check now on a down site; Repositories column, filter and Monitored websites section |
 | Public Pages export (allowlist, check, publish after collection) | Implemented, verified | ps-024; `src/spark/pages/`; unsafe trees refused. Unverified: that a partly failed collection cannot publish a reduced portfolio |
 | Repository "fix score" prompt | Implemented, generic | `FixScorePromptSection.jsx`; built from attention signals, not from maintenance findings |
 | Attention score (security, PRs, dependencies, staleness) | Implemented; to be demoted | `unified_data_generator.py`, `ranker.py`; one composite number, which the four pillars replace as the lead view |
@@ -163,7 +163,7 @@ a completed spec.
 | Scope: forks | Implemented (ps-005, 2026-12-06) | forks excluded by default with the reason and included on demand |
 | Protection of generated data | Implemented (ps-005, 2026-12-06) | `/data/` needs sign-in; a failed source cannot shrink the published site |
 | Pull request inventory | Implemented (ps-010, 2026-12-06) | `src/spark/maintenance/`: every open and recently closed pull request with checks, Dependabot detail, required checks and human activity. Was: counts only in `fetcher.fetch_pull_request_summary` |
-| Build and test evidence | Implemented (ps-010, ps-026, 2026-12-06); deployment unconfirmed | Classified checks per pull request and default-branch head commit, tests run or missing, latest result and age, auto-merge gate finding (`maintenance/assurance.json`). Was: `has_ci_cd`/`has_tests` file presence only |
+| Build and test evidence | Implemented (ps-010, ps-026, 2026-12-06); deployed 2026-12-09, post-deploy evidence open | Classified checks per pull request and default-branch head commit, tests run or missing, latest result and age, auto-merge gate finding (`maintenance/assurance.json`). Was: `has_ci_cd`/`has_tests` file presence only |
 | Repository figure age | Implemented (2026-12-07, outside a PS) | `data_freshness.py`: oldest cached reading per repository, shown in the drawer and published as `figures_fetched_at`; a full collection now always re-reads Dependabot alerts (863895d) |
 | Releases | Partial | latest release tag and date per repository (`cache_refresh_metadata.py`) |
 | Functional baseline per repository (core function, validation approach) | Implemented (ps-026); none recorded yet | Admin → Repositories; registry table `functional_baseline` |
@@ -193,7 +193,7 @@ Ordered by the active sequence. Everything here passes the feature justification
 2. **Maintenance and functional evidence** (know what needs work and whether it is safe to change):
    [ps-010 Pull request and CI evidence](specs/complete/ps-010-github-delivery-evidence.md) (delivered),
    [ps-026 Functional assurance evidence](specs/complete/ps-026-functional-assurance-evidence.md)
-   (delivered; deployment to confirm)
+   (delivered; deployed 2026-12-09)
 3. **Resolve neglected maintenance:**
    [ps-027 Maintenance inbox and pull request disposition](specs/ps-027-maintenance-inbox-and-pr-disposition.md)
 4. **Intentional lifecycle and trust:**
@@ -276,7 +276,7 @@ never counted as success, and a falling pull request or alert count never hides 
 | Core default-branch build failures without explanation | Cores not yet chosen | 0 |
 | Cores with documented core function and meaningful regression tests | 0 documented | All |
 | Automatic merges gated on a build and passing unit tests | Trial on 3 repositories; all three run unit tests and a build in their required checks | All automatic merges |
-| Broken core demo or documentation links | Demonstration homepages monitored automatically from ps-029 (once deployed); documentation links not measured | 0 |
+| Broken core demo or documentation links | Demonstration homepages monitored automatically since ps-029 (deployed 2026-12-09); documentation links not measured | 0 |
 | Public portfolio freshness | Published after each 6-hourly collection | Normally within 24 h |
 | Routine maintenance effort | Hours (manual cleanup 2026-12-06) | About 30 min a week |
 | Additional recurring hosting cost | $0 | $0 |
@@ -345,26 +345,26 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-007 Alert history and remediation metrics](specs/complete/ps-007-alert-history-and-trends.md) | Security → History: new and resolved, time to fix, recurrence, aging, 12-month trend (deployed 2026-12-06) |
 | [ps-005 Stewardship boundary and protected workbench data](specs/complete/ps-005-private-data-boundary.md) | One eligibility rule (public, non-archived, forks on demand) everywhere; generated data behind sign-in (deployed 2026-12-06) |
 | [ps-010 Pull request and CI evidence](specs/complete/ps-010-github-delivery-evidence.md) | Every open and recently closed pull request with checks, Dependabot detail and human activity; default-branch workflow results; Maintenance section (deployed 2026-12-06) |
-| [ps-026 Functional assurance evidence](specs/complete/ps-026-functional-assurance-evidence.md) | Classified checks, tests on pull requests and the default branch with age and staleness, per-repository baselines, auto-merge gate findings in Maintenance (merged 2026-12-06; deployment not yet confirmed) |
-| [ps-029 Repository homepage monitoring and site navigation](specs/complete/ps-029-repository-homepage-monitoring.md) | Each stewarded repository's homepage or Pages address monitored automatically, Check now on a down site, navigation between a site and its repositories (merged 2026-12-09, PRs #38 and #39; not yet deployed) |
+| [ps-026 Functional assurance evidence](specs/complete/ps-026-functional-assurance-evidence.md) | Classified checks, tests on pull requests and the default branch with age and staleness, per-repository baselines, auto-merge gate findings in Maintenance (merged 2026-12-06; deployed 2026-12-09) |
+| [ps-029 Repository homepage monitoring and site navigation](specs/complete/ps-029-repository-homepage-monitoring.md) | Each stewarded repository's homepage or Pages address monitored automatically, Check now on a down site, navigation between a site and its repositories (PRs #38 and #39; deployed 2026-12-09) |
 
 Open checks on delivered work: ps-011 down→incident→up with a stoppable test site and refusal of localhost
 and internal addresses; ps-025 scoped collect and a refused second click; ps-007 History panel in the
 browser and reopen times after a security refresh; ps-005 a signed-in browser session and `docker/smoke.sh`
-with administrator credentials; ps-010 a merged pull request leaving the open list; ps-026 deployment and its
-post-deploy evidence (backup first; gate findings match GitHub's rulesets; secret-scan-only repositories
-show tests missing); ps-021 a single-repository source on the server; ps-022
+with administrator credentials; ps-010 a merged pull request leaving the open list; ps-026 post-deploy
+evidence (gate findings match GitHub's rulesets; secret-scan-only repositories show tests missing); ps-021 a single-repository source on the server; ps-022
 a client and domain filter giving the same counts in Security and Health; independent confirmation of the
-low-severity review fixes in ps-011, ps-022 and ps-023; ps-029 migrations 11 and 12 on the server, the first
-`Homepage sites` log after collection, and Check now closing an incident (it also serves ps-011's
-down→incident→up check).
+low-severity review fixes in ps-011, ps-022 and ps-023; ps-029's `Homepage sites` log and any skipped
+repositories, no duplicate of a hand-registered domain, Check now closing an incident (it also serves
+ps-011's down→incident→up check), and the homepage marker in Admin → Sites.
 
 ## Where we are and what is next
 
 **Current state (2026-12-09).** The stack collects every enabled source, shows security history and site
-availability, and publishes the public site. On `main` but not yet on the server: ps-029 (repository
-homepages monitored automatically, Check now, navigation between sites and repositories) and the
-2026-12-07 figure-age and alert-refresh changes. Dependency upkeep for public repositories is now partly
+availability, and publishes the public site. Redeployed 2026-12-09 from `main`, so the server now runs
+ps-026, ps-029 (repository homepages monitored automatically, Check now, navigation between sites and
+repositories) and the 2026-12-07 figure-age and alert-refresh changes. Repository homepages appear as
+monitored sites, and the twelve hand-registered domains are in place. Dependency upkeep for public repositories is now partly
 automated outside the app (`ops/repo-upkeep`, trial in three repositories). The app now knows which
 repositories it stewards, every open pull request with its checks, and whether each repository's tests
 actually run, but not what has been decided about any of it, so stewardship still needs manual judgement
@@ -376,18 +376,17 @@ included); generated data needs sign-in; a failed source cannot shrink the publi
 **Delivered: ps-010 (2026-12-06).** All 38 stewarded repositories read; 25 open pull requests (20 Dependabot,
 9 failing checks, 1 conflict) in the Maintenance section, matching GitHub.
 
-**Delivered: ps-026 (merged 2026-12-06; deployment to confirm).** Before merge, a live read showed
+**Delivered: ps-026 (merged 2026-12-06; deployed 2026-12-09).** Before merge, a live read showed
 KeyPressCounter with tests missing (GitGuardian only), DataSpark failing `build-test` on main, and Texecon's
 required check building without testing. A review on 2026-12-07 fixed skipped test jobs reading as passed.
 
-**Delivered: ps-029 (merged 2026-12-09; deployment to confirm).** A stewarded repository's homepage, or its
-Pages address, becomes a monitored site with an application created when missing; sites and repositories
-link both ways.
+**Delivered: ps-029 (merged and deployed 2026-12-09).** A stewarded repository's homepage, or its Pages
+address, becomes a monitored site with an application created when missing; sites and repositories link
+both ways. After the redeploy, homepage sites appeared on the server.
 
-**Before the next item:** take a backup and redeploy stack 3, which brings the server to `main`:
-ps-026 (if not yet deployed), ps-029, and registry migrations up to v12. Then collect the post-deploy
-evidence for ps-026 and ps-029, declare `validate: build, test` for github-stats-spark, and record
-baselines for the repositories you mean to make Core.
+**Before the next item:** collect the post-deploy evidence for ps-026 and ps-029 (see open checks above),
+declare `validate: build, test` for github-stats-spark, and record baselines for the repositories you mean
+to make Core.
 
 **Smallest useful next increment: ps-027.** ps-010 and ps-026 now say what needs work and whether it is
 safe to change; ps-027 turns that into a prioritized inbox with recorded dispositions, which also gives

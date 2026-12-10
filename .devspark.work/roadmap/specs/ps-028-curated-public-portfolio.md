@@ -22,16 +22,19 @@ dates, so a visitor understands what each project is, whether it works and how i
 The public site (ps-024, github-stats.makeboldspark.com) opens on a summary and repository list per source,
 with statistics and an attention score without the security component. The export is allowlisted and
 checked; classifications, lifecycle and curated text are not published. Registered site URLs are probed
-(ps-011) but repository documentation and demonstration links are not. Publishing runs after each successful
-collection.
+(ps-011). Since ps-029, each repository's GitHub homepage, or its Pages address, is probed automatically
+and tied to the repository, but that availability stays server-only. Documentation links are not probed.
+Each repository's figure age (`figures_fetched_at`, 2026-12-07) is already published. Publishing runs after
+each successful collection.
 
 ## Scope and Independence
 
 In scope: administrator-curated public fields (display name, description, documentation and demonstration
 URLs) published with role, lifecycle and technologies from ps-020; latest release; last successful build and
 last test run with their validation states from ps-026, shown as dated evidence and never as claims;
-documentation and demonstration links checked through the ps-011 probe, with a broken link shown honestly or
-withheld; the attention score removed from the public site and replaced by those per-pillar indicators
+documentation and demonstration links checked through the ps-011 probe, reusing ps-029's
+homepage environments and their repository relation for demonstration links, with a broken link shown
+honestly or withheld (a public availability field needs its own allowlist entry); the attention score removed from the public site and replaced by those per-pillar indicators
 (it stays an internal ranking in the workbench); filtering the repository list by role, technology and lifecycle; the summary counting role and
 lifecycle; visible data freshness. The landing page layout and per-source dashboards stay. Every new field is
 added to the export allowlist and covered by its test.

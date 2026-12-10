@@ -131,6 +131,8 @@ value must justify complexity.
 
 Assessed 2026-12-06 against `main` at 31c5156 (code, tests, CI workflows, the 2026-12-06 audit, the server
 deployment and GitHub). The previous external review examined 3df85a0; this baseline supersedes it.
+Capability rows updated 2026-12-09 against `main` at 24f8ad1, after ps-029 and the Dependabot cleanup;
+the portfolio figures below are still those of 2026-12-06.
 
 **Portfolio, measured 2026-12-06 with `gh` (public, non-archived only):** 33 repositories plus 7 public
 forks awaiting a curation decision; 16 private repositories are out of scope. 39 open pull requests across
@@ -146,12 +148,13 @@ a completed spec.
 | Capability | State | Evidence and notes |
 | --- | --- | --- |
 | Three-container stack (web, api, worker), Portainer, volumes, backups and restore | Implemented, verified | ps-001, ps-002, ps-009; running at 192.168.1.197:8086; restore drill passed |
-| SQLite registry, sources, discovery, de-duplicated portfolio | Implemented, verified | ps-003; `src/spark/registry/`; migrations 1–7 applied |
+| SQLite registry, sources, discovery, de-duplicated portfolio | Implemented, verified | ps-003; `src/spark/registry/`; migrations 1–12 on `main` (11 and 12 from ps-029, not yet applied on the server) |
 | Admin authentication, encrypted tokens, admin UI | Implemented, verified | ps-004; Argon2id, sessions, CSRF, Fernet |
 | Per-source collection, scope selector, collect now | Implemented; ps-025 hand checks open | ps-021, ps-022, ps-025 |
 | Classification domains and managed lists | Implemented, verified | ps-023; seeded Tier (Core, Supporting, Archive), Type, Lifecycle (Active, Maintenance, Experiment, …), Stack |
 | Dependabot alerts, lifecycle, history, time to fix | Implemented; ps-007 browser check open | ps-006, ps-007; `src/spark/security/` |
 | Website availability and TLS checks | Implemented; down→incident→up check open | ps-011; `src/spark/sites/` |
+| Repository homepages monitored, Check now, site↔repository navigation | Implemented (ps-029, 2026-12-09); not deployed | `sites/homepages.py`: each stewarded repository's homepage (or Pages address) is synced after discovery; Check now on a down site; Repositories column, filter and Monitored websites section |
 | Public Pages export (allowlist, check, publish after collection) | Implemented, verified | ps-024; `src/spark/pages/`; unsafe trees refused. Unverified: that a partly failed collection cannot publish a reduced portfolio |
 | Repository "fix score" prompt | Implemented, generic | `FixScorePromptSection.jsx`; built from attention signals, not from maintenance findings |
 | Attention score (security, PRs, dependencies, staleness) | Implemented; to be demoted | `unified_data_generator.py`, `ranker.py`; one composite number, which the four pillars replace as the lead view |
@@ -161,13 +164,14 @@ a completed spec.
 | Protection of generated data | Implemented (ps-005, 2026-12-06) | `/data/` needs sign-in; a failed source cannot shrink the published site |
 | Pull request inventory | Implemented (ps-010, 2026-12-06) | `src/spark/maintenance/`: every open and recently closed pull request with checks, Dependabot detail, required checks and human activity. Was: counts only in `fetcher.fetch_pull_request_summary` |
 | Build and test evidence | Implemented (ps-010, ps-026, 2026-12-06); deployment unconfirmed | Classified checks per pull request and default-branch head commit, tests run or missing, latest result and age, auto-merge gate finding (`maintenance/assurance.json`). Was: `has_ci_cd`/`has_tests` file presence only |
+| Repository figure age | Implemented (2026-12-07, outside a PS) | `data_freshness.py`: oldest cached reading per repository, shown in the drawer and published as `figures_fetched_at`; a full collection now always re-reads Dependabot alerts (863895d) |
 | Releases | Partial | latest release tag and date per repository (`cache_refresh_metadata.py`) |
 | Functional baseline per repository (core function, validation approach) | Implemented (ps-026); none recorded yet | Admin → Repositories; registry table `functional_baseline` |
 | Maintenance inbox, recorded dispositions, outcome tracking | Missing | the 2026-12-06 cleanup was done by hand with `gh` |
-| Dependency update automation | Implemented outside the app, trial | `ops/repo-upkeep/`: grouped weekly Dependabot settings, auto-merge of minor and patch (and GitHub Actions majors) behind a required-CI ruleset; on trial in `github-stats-spark`, `Texecon`, `DataSpark` since 2026-12-06 |
+| Dependency update automation | Implemented outside the app, trial | `ops/repo-upkeep/`: grouped weekly Dependabot settings, auto-merge of minor and patch (and GitHub Actions majors) behind a required-CI ruleset; on trial in `github-stats-spark`, `Texecon`, `DataSpark` since 2026-12-06. In `github-stats-spark` the gate held while `main` was red and auto-merged #34 once a rebase passed (2026-12-09) |
 | Curated public presentation (description, role, lifecycle, demo links, evidence) | Missing | the public landing page (summary and repository list) shows statistics and attention, not curated or evidence fields |
 | Notifications | Missing | ntfy approved as the channel (ps-008) |
-| Tests and CI | Implemented; `main` red 2026-12-06 to 07 | pytest 797, vitest 271 (2026-12-07). `validate.yml` failed on `main` from the ps-026 merge (20c84b6): black 26.12, installed unpinned in CI, reformats `pulls.py`; fixed 2026-12-07. Audit 2026-12-06 resolved except six justified large modules |
+| Tests and CI | Implemented, green | pytest 823, vitest 284 (2026-12-09). `validate.yml` was red on `main` 2026-12-06 to 07 (an unpinned black 26 reformatted `pulls.py`), green since abbc6ca. Linters are still unpinned. Audit 2026-12-06 resolved except six justified large modules |
 
 **No longer required for the active roadmap:** client/project/application modelling for client portfolios
 (kept, used only for grouping), multi-provider presence analytics, broad delivery intelligence, signal
@@ -231,6 +235,7 @@ retention, Trivy/SBOM/Scorecard, and the archived signal classifier (`archive/00
 | ps-014 Synthetic smoke checks | **Defer** | Repository-owned smoke evidence is consumed by ps-026 |
 | ps-015 Release timeline and verification | **Defer** | Latest relevant release moves to ps-010 and ps-028 |
 | ps-016, ps-017, ps-018, ps-019 | **Defer** | Outside public stewardship |
+| ps-029 Repository homepage monitoring and site navigation | **New, delivered** 2026-12-09 | Removes the manual step from ps-011 for repository websites; ps-028 reuses its homepage environments for demonstration links |
 | Completed ps-001–004, 006, 007, 009, 011, 021–025 | **Retain** | Delivered capability stays; the attention score is demoted below the pillars, not removed |
 
 No item is retired outright; retired parts are recorded inside the refocused items.
@@ -271,7 +276,7 @@ never counted as success, and a falling pull request or alert count never hides 
 | Core default-branch build failures without explanation | Cores not yet chosen | 0 |
 | Cores with documented core function and meaningful regression tests | 0 documented | All |
 | Automatic merges gated on a build and passing unit tests | Trial on 3 repositories; all three run unit tests and a build in their required checks | All automatic merges |
-| Broken core demo or documentation links | Not measured | 0 |
+| Broken core demo or documentation links | Demonstration homepages monitored automatically from ps-029 (once deployed); documentation links not measured | 0 |
 | Public portfolio freshness | Published after each 6-hourly collection | Normally within 24 h |
 | Routine maintenance effort | Hours (manual cleanup 2026-12-06) | About 30 min a week |
 | Additional recurring hosting cost | $0 | $0 |
@@ -341,6 +346,7 @@ All on `main` and running on the home server (stack `github-stats-spark`, Portai
 | [ps-005 Stewardship boundary and protected workbench data](specs/complete/ps-005-private-data-boundary.md) | One eligibility rule (public, non-archived, forks on demand) everywhere; generated data behind sign-in (deployed 2026-12-06) |
 | [ps-010 Pull request and CI evidence](specs/complete/ps-010-github-delivery-evidence.md) | Every open and recently closed pull request with checks, Dependabot detail and human activity; default-branch workflow results; Maintenance section (deployed 2026-12-06) |
 | [ps-026 Functional assurance evidence](specs/complete/ps-026-functional-assurance-evidence.md) | Classified checks, tests on pull requests and the default branch with age and staleness, per-repository baselines, auto-merge gate findings in Maintenance (merged 2026-12-06; deployment not yet confirmed) |
+| [ps-029 Repository homepage monitoring and site navigation](specs/complete/ps-029-repository-homepage-monitoring.md) | Each stewarded repository's homepage or Pages address monitored automatically, Check now on a down site, navigation between a site and its repositories (merged 2026-12-09, PRs #38 and #39; not yet deployed) |
 
 Open checks on delivered work: ps-011 down→incident→up with a stoppable test site and refusal of localhost
 and internal addresses; ps-025 scoped collect and a refused second click; ps-007 History panel in the
@@ -349,12 +355,16 @@ with administrator credentials; ps-010 a merged pull request leaving the open li
 post-deploy evidence (backup first; gate findings match GitHub's rulesets; secret-scan-only repositories
 show tests missing); ps-021 a single-repository source on the server; ps-022
 a client and domain filter giving the same counts in Security and Health; independent confirmation of the
-low-severity review fixes in ps-011, ps-022 and ps-023.
+low-severity review fixes in ps-011, ps-022 and ps-023; ps-029 migrations 11 and 12 on the server, the first
+`Homepage sites` log after collection, and Check now closing an incident (it also serves ps-011's
+down→incident→up check).
 
 ## Where we are and what is next
 
-**Current state (2026-12-07).** The stack collects every enabled source, shows security history and site
-availability, and publishes the public site. Dependency upkeep for public repositories is now partly
+**Current state (2026-12-09).** The stack collects every enabled source, shows security history and site
+availability, and publishes the public site. On `main` but not yet on the server: ps-029 (repository
+homepages monitored automatically, Check now, navigation between sites and repositories) and the
+2026-12-07 figure-age and alert-refresh changes. Dependency upkeep for public repositories is now partly
 automated outside the app (`ops/repo-upkeep`, trial in three repositories). The app now knows which
 repositories it stewards, every open pull request with its checks, and whether each repository's tests
 actually run, but not what has been decided about any of it, so stewardship still needs manual judgement
@@ -370,21 +380,32 @@ included); generated data needs sign-in; a failed source cannot shrink the publi
 KeyPressCounter with tests missing (GitGuardian only), DataSpark failing `build-test` on main, and Texecon's
 required check building without testing. A review on 2026-12-07 fixed skipped test jobs reading as passed.
 
-**Before the next item:** commit the 2026-12-07 fixes so `main` is green again, deploy ps-026, declare
-`validate: build, test` for github-stats-spark and record baselines for the repositories you mean to make
-Core, then collect the post-deploy evidence.
+**Delivered: ps-029 (merged 2026-12-09; deployment to confirm).** A stewarded repository's homepage, or its
+Pages address, becomes a monitored site with an application created when missing; sites and repositories
+link both ways.
+
+**Before the next item:** take a backup and redeploy stack 3, which brings the server to `main`:
+ps-026 (if not yet deployed), ps-029, and registry migrations up to v12. Then collect the post-deploy
+evidence for ps-026 and ps-029, declare `validate: build, test` for github-stats-spark, and record
+baselines for the repositories you mean to make Core.
 
 **Smallest useful next increment: ps-027.** ps-010 and ps-026 now say what needs work and whether it is
 safe to change; ps-027 turns that into a prioritized inbox with recorded dispositions, which also gives
 the 14-day neglect rule its "evaluated" measure. ps-020 remains unblocked and can run alongside; choosing
 Core repositories early sharpens ps-027's priorities. Start with `/devspark-specify ps-027`.
 
-**Housekeeping, not roadmap items:** fix `DataSpark`'s default-branch build (two NuGet advisories fail
-restore); fix `RequestSpark` CI; decide `github-stats-spark` #33 (Node 25), #32 (npm majors) and #22
-(python-dateutil 4); pin linters to a major version in `requirements-dev.txt` (an unpinned black 26
-release turned CI red without a code change); renew the expired NuGet key used by `Slurper`; change the admin password and remove it from the
-stack environment; rotate the Portainer token file; replace the stale `~/github.token`; set up an off-host
-backup copy; review the auto-merge trial: its first Monday run (2026-12-07) opened six updates in
-`github-stats-spark`, all failing `validate` at its first step (the black formatting on `main`), so none was
-tested and none merged: the gate held as intended. Re-run them once `main` is green, and check `Texecon` and
-`DataSpark`.
+**Housekeeping, not roadmap items:**
+- Fix `DataSpark`'s default-branch build (two NuGet advisories fail restore) and `RequestSpark` CI.
+- Pin linters to a major version in `requirements-dev.txt`. `black>=23.7.0` is still unpinned; an unpinned
+  black 26 release turned CI red without a code change.
+- Renew the expired NuGet key used by `Slurper`.
+- Change the admin password and remove it from the stack environment.
+- Rotate the Portainer token file and replace the stale `~/github.token`.
+- Set up an off-host backup copy.
+- Check the auto-merge trial in `Texecon` and `DataSpark`.
+
+Done 2026-12-09: the `github-stats-spark` Dependabot backlog is cleared.
+- #22 (python-dateutil 4), #35, #36 and #37 were merged; #34 was auto-merged by the gate after its rebase.
+- #33 (Node 25, not long-term support) was closed and its major version ignored.
+- #32 (npm majors) was replaced by #40 after Dependabot did not rebase it.
+- Merged branches were deleted.

@@ -61,3 +61,9 @@ HTTPS, a DNS failure with an incident after two failures, and 192.168.1.197 refu
 Deployed: the server ran e541547, which includes it, before the 2026-12-05 redeploy at e9833bf; registry
 migration 5 is applied. Still to confirm on the server: a stopped test site is reported down with the correct
 failure class, opens an incident and recovers; registering `http://localhost/` or an internal IP is refused.
+
+## Later Work
+
+[ps-029](ps-029-repository-homepage-monitoring.md) (2026-12-09) builds on this item. It registers each
+stewarded repository's homepage automatically, adds Check now for a down site, and links sites and
+repositories in both directions. Hand registration is unchanged.

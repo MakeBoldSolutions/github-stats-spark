@@ -322,6 +322,7 @@ function App() {
                           file={scopedPullRequests}
                           assurance={scopedAssurance}
                           onToast={addToast}
+                          admin={adminAvailable}
                         />
                       </Suspense>
                     ) : (

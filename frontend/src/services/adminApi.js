@@ -125,6 +125,10 @@ export const adminApi = {
     request("PATCH", `/environments/${id}`, changes),
   checkEnvironment: (id) => request("POST", `/environments/${id}/check`),
 
+  inbox: () => request("GET", "/inbox"),
+  recordDisposition: (disposition) =>
+    request("POST", "/dispositions", disposition),
+
   connections: () => request("GET", "/connections"),
   addConnection: (connection) => request("POST", "/connections", connection),
   removeConnection: (id) => request("DELETE", `/connections/${id}`),

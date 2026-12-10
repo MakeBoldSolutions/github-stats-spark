@@ -430,6 +430,39 @@ MIGRATIONS: List[str] = [
     """
     ALTER TABLE repository ADD COLUMN has_pages INTEGER NOT NULL DEFAULT 0;
     """,
+    # 13: maintenance inbox. A finding is identified by a stable key (kind,
+    # repository and subject) and keeps the latest evidence it was derived
+    # from; it is resolved when the evidence no longer shows it and reopened
+    # when it returns. Each disposition the administrator records is kept with
+    # who decided and when; ``outcome`` says how it ended (the finding was
+    # resolved, or a later disposition replaced it). Nothing is deleted.
+    """
+    CREATE TABLE finding (
+        key TEXT PRIMARY KEY,
+        repo TEXT,
+        kind TEXT NOT NULL,
+        detail TEXT NOT NULL,
+        first_seen_at TEXT NOT NULL,
+        last_seen_at TEXT NOT NULL,
+        resolved_at TEXT,
+        reopened_count INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE finding_disposition (
+        id INTEGER PRIMARY KEY,
+        finding_key TEXT NOT NULL,
+        disposition TEXT NOT NULL CHECK (disposition IN (
+            'merge_after_validation', 'update', 'consolidate', 'close_superseded',
+            'close_obsolete', 'defer', 'investigate', 'strengthen_tests')),
+        note TEXT NOT NULL DEFAULT '',
+        review_on TEXT,
+        decided_by TEXT NOT NULL,
+        decided_at TEXT NOT NULL,
+        outcome TEXT CHECK (outcome IN ('resolved', 'replaced')),
+        outcome_at TEXT
+    );
+    CREATE INDEX finding_disposition_key
+        ON finding_disposition (finding_key, decided_at);
+    """,
 ]
 
 

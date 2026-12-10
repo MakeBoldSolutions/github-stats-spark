@@ -34,6 +34,8 @@ from spark.registry.connections import resolve_token
 from spark.registry.secrets import SecretBox, SecretError, load_key
 from spark.registry.discovery import run_discovery
 from spark.registry.export import write_portfolio
+from spark.maintenance import inbox
+from spark.maintenance.findings import derive_findings
 from spark.pages.publisher import publish_pages
 from spark.worker import publish
 from spark.worker import maintenance as pull_request_refresh
@@ -49,6 +51,7 @@ HEARTBEAT_EVERY_SECONDS = 15
 # How often a running collection refreshes its lock in the registry; well
 # inside STALE_LOCK_SECONDS, after which the API stops honouring the lock.
 LOCK_TOUCH_SECONDS = 60
+INBOX_EVERY_SECONDS = 60
 RATE_LIMIT_RESUME_PAD_SECONDS = 60
 BACKUP_RETRY_SECONDS = 15 * 60
 
@@ -82,6 +85,7 @@ class CollectionWorker:
         self._locked = False
         self._last_lock_touch = 0.0
         self._baseline_seen: Optional[str] = None
+        self._inbox_at = float("-inf")
 
     # -- liveness -----------------------------------------------------
     def heartbeat(self, force: bool = False) -> None:
@@ -602,6 +606,27 @@ class CollectionWorker:
         )
         return result.outcome
 
+    # -- maintenance inbox ---------------------------------------------
+    def reconcile_inbox(self, force: bool = False) -> None:
+        """Bring the maintenance inbox in step with the stored evidence. It
+        reads only the registry; a failure is logged and the loop goes on."""
+        if not force and time.monotonic() - self._inbox_at < INBOX_EVERY_SECONDS:
+            return
+        self._inbox_at = time.monotonic()
+        if not self.settings.registry_path.exists():
+            return
+        pages = self.status.state.get("pages")
+
+        def update(registry) -> None:
+            counts = inbox.reconcile(registry, derive_findings(registry, pages=pages))
+            if any(counts.values()):
+                self.log(
+                    "Inbox: {opened} opened, {reopened} reopened, "
+                    "{resolved} resolved".format(**counts)
+                )
+
+        self._with_registry(update)
+
     # -- scheduling ----------------------------------------------------
     def _next_request(self) -> Optional[dict]:
         """The admin's oldest waiting collection request, if any. It is consumed
@@ -650,4 +675,5 @@ class CollectionWorker:
             self._baseline_seen = pull_request_refresh.reassess_if_changed(
                 s, self._baseline_seen, self.log
             )
+            self.reconcile_inbox()
             self.stop_event.wait(timeout=5)

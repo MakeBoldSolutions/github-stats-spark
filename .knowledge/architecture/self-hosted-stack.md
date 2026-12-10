@@ -6,6 +6,8 @@ appliesTo:
   - src/spark/registry/
   - src/spark/worker/
   - src/spark/api/
+  - src/spark/maintenance/inbox.py
+  - src/spark/maintenance/findings.py
 ---
 
 # Self-hosted stack, registry and collection worker
@@ -91,6 +93,28 @@ evidence into conclusions, so a changed baseline or threshold re-assesses withou
 
 The assessment is written to `/data/maintenance/assurance.json` (signed-in only, never in the Pages
 export) after each pull request refresh, and by the worker loop within seconds of a baseline change.
+
+## Maintenance inbox
+
+`src/spark/maintenance/findings.py` derives findings from what the registry already stores, with no
+GitHub call: open critical or high Dependabot alerts, a failing default-branch build or test, every open
+pull request, test-protection gaps from the assessment, down monitored sites, and a failed Pages
+publication (from the worker's status). Each has a stable key (kind, repository, subject, such as
+`pull_request:owner/repo#12`) and copyable `gh` commands for each disposition; commands are never run.
+
+`src/spark/maintenance/inbox.py` keeps the `finding` and `finding_disposition` tables (migration 13) in
+step. The worker reconciles them about once a minute (`reconcile_inbox` in `loop.py`, which never raises):
+a finding no longer seen is resolved, along with its open disposition; one that comes back is reopened
+with its history. Only evidence resolves a finding, never a disposition. A new disposition replaces the
+open one; a deferral needs a reason and a future review date. Active findings are ordered by level
+(security, failing default branch, neglected pull request, test gap, availability, other), Core-tier
+repositories first, then oldest first. A pull request with no update or decision for 14 days, or whose
+review date has passed, moves to the neglected level; a decision with a review date ahead counts as
+attention until then. Deferred findings stay visible and sort last.
+
+The admin API serves `GET /api/inbox` (built from the registry when read, so a decision shows at once)
+and `POST /api/dispositions` (session and CSRF; the decider is the signed-in user). The inbox is never
+written to `/data/` files or the Pages export.
 
 ## Publishing collected data
 

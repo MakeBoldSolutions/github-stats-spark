@@ -5,6 +5,9 @@ state-changing routes also require the session's CSRF token and a matching
 Origin. Credentials are accepted but never returned.
 """
 
+# SIZE JUSTIFICATION: existing session/source routes share the authentication
+# closures here; feature-specific routes are mounted from separate modules.
+
 from __future__ import annotations
 
 import os
@@ -20,6 +23,7 @@ from spark.api import security
 from spark.api.baseline_routes import build_baseline_router
 from spark.api.catalog_routes import build_router, http_error
 from spark.api.inbox_routes import build_inbox_router
+from spark.api.infrastructure_routes import build_infrastructure_router
 from spark.api.site_routes import build_site_router
 from spark.registry import Registry, connections, domains, eligibility
 from spark.registry.discovery import (
@@ -397,6 +401,7 @@ def create_app(
 
     app.include_router(build_router(admin, get_registry))
     app.include_router(build_site_router(admin, get_registry))
+    app.include_router(build_infrastructure_router(admin, get_registry))
     app.include_router(build_baseline_router(admin, get_registry))
     app.include_router(build_inbox_router(admin, get_registry))
 

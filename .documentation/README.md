@@ -23,6 +23,8 @@ Approved README exceptions are linked here so contributors have a single entry p
 
 ### User Guides
 
+- **[Web Properties](web-properties.md)** - Join private IIS and Cloudflare inventory with repositories, lifecycle and availability in the Docker dashboard
+
 - **[Analyze Command Guide](guides/analyze-command.md)** - AI-powered repository analysis
 - **[Embedding Guide](guides/embedding-guide.md)** - How to embed SVGs in your profile
 - **[Unified Pipeline Guide](guides/unified-pipeline.md)** - Schema 2.3.0 output contract and generation flow

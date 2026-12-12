@@ -6,7 +6,8 @@ import SourcePicker from "@/components/Common/SourcePicker";
 
 /**
  * The banner: brand, section navigation, and (self-hosted only) the scope
- * selector every section follows; on the public site, the source picker
+ * selector used by repository and availability views; Sites can collapse
+ * it above its complete property inventory. On the public site, the source picker
  * when more than one source is published. Navigation lists only visible sections,
  * so the public dashboard shows Overview, Insights and Health as before.
  */
@@ -21,6 +22,7 @@ export default function AppHeader({
   publicSources = [],
   currentSource = "",
   onRetry,
+  compactScope = false,
 }) {
   return (
     <header className="header" role="banner">
@@ -78,7 +80,19 @@ export default function AppHeader({
       {!portfolio && (
         <SourcePicker sources={publicSources} current={currentSource} />
       )}
-      {portfolio && (
+      {portfolio && compactScope && (
+        <details>
+          <summary style={{ padding: "12px 24px", cursor: "pointer" }}>
+            Availability filters
+          </summary>
+          <ScopeSelector
+            portfolio={portfolio}
+            scope={scope}
+            onChange={onScopeChange}
+          />
+        </details>
+      )}
+      {portfolio && !compactScope && (
         <ScopeSelector
           portfolio={portfolio}
           scope={scope}
@@ -106,4 +120,5 @@ AppHeader.propTypes = {
   publicSources: PropTypes.array,
   currentSource: PropTypes.string,
   onRetry: PropTypes.func.isRequired,
+  compactScope: PropTypes.bool,
 };

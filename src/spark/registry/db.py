@@ -6,6 +6,9 @@ one database, but are kept apart by purpose. Every record that can belong to a
 client carries a nullable ``client_id`` (NULL means an internal asset).
 """
 
+# SIZE JUSTIFICATION: append-only SQL migrations keep existing installations
+# upgradeable; these schema definitions are one versioned data-access concern.
+
 from __future__ import annotations
 
 import os
@@ -462,6 +465,30 @@ MIGRATIONS: List[str] = [
     );
     CREATE INDEX finding_disposition_key
         ON finding_disposition (finding_key, decided_at);
+    """,
+    # Private infrastructure is served only by authenticated API routes; it
+    # never enters repository discovery, worker exports or the Pages build.
+    """
+    CREATE TABLE infrastructure_import (
+        id INTEGER PRIMARY KEY,
+        digest TEXT NOT NULL UNIQUE,
+        observed_on TEXT NOT NULL,
+        imported_at TEXT NOT NULL,
+        property_count INTEGER NOT NULL
+    );
+    CREATE TABLE web_property (
+        id INTEGER PRIMARY KEY,
+        property_key TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        application_id INTEGER REFERENCES application(id),
+        repository_name TEXT,
+        status TEXT NOT NULL,
+        next_action TEXT NOT NULL DEFAULT '',
+        replacement_url TEXT,
+        snapshot TEXT NOT NULL,
+        observed_on TEXT NOT NULL,
+        import_id INTEGER NOT NULL REFERENCES infrastructure_import(id)
+    );
     """,
 ]
 

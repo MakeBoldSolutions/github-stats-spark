@@ -1,0 +1,103 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+.controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0;
+}
+.controls label,
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+  flex: 1;
+}
+.controls input,
+.controls select,
+.form input,
+.form select,
+.form textarea {
+  padding: 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  color: var(--text-strong);
+  background: var(--surface-card);
+  font: inherit;
+  max-width: 100%;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+.tiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tiles strong {
+  font-size: 30px;
+  color: var(--text-strong);
+}
+.stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+}
+.preview {
+  max-height: 220px;
+  overflow: auto;
+  padding-left: 24px;
+}
+.check {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  margin: 16px 0;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 3fr;
+  gap: 12px 20px;
+}
+.facts dt {
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.facts ul {
+  padding-left: 18px;
+  margin: 0;
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+@media (max-width: 600px) {
+  .facts {
+    display: block;
+  }
+  .facts dt {
+    margin-top: 16px;
+  }
+  .facts dd {
+    margin-top: 4px;
+  }
+}

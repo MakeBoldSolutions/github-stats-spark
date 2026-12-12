@@ -1,0 +1,161 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import InfrastructureView from "../src/components/Sites/InfrastructureView";
+import InventoryImport from "../src/components/Sites/InventoryImport";
+import { adminApi, ApiError } from "../src/services/adminApi";
+
+const property = {
+  id: 1,
+  name: "Example demo",
+  application_id: null,
+  repository_name: null,
+  status: "redirect-pending",
+  next_action: "Validate old links",
+  replacement_url: "https://demo.example.com/",
+  observed_on: "2026-12-12",
+  monitoring: [],
+  facts: {
+    iis: {
+      site_name: "old-demo",
+      application_pool: "demo-pool",
+      physical_path: "C:\\sites\\demo",
+      state_at_export: "Started",
+      bindings: ["https *:443:old.example.com"],
+    },
+    hostnames: [
+      {
+        hostname: "old.example.com",
+        dns_verification: "matched-record",
+        cloudflare: {
+          type: "CNAME",
+          target: "origin.example.com",
+          proxied: true,
+          observed_on: "2026-12-12",
+        },
+      },
+    ],
+    runtime: { source_target: "net11.0", public_runtime: null },
+    consolidation: { status: "redirect-pending" },
+    repository_relationship: {
+      confidence: "candidate",
+      candidates: [{ name: "MakeBoldSolutions/demo", is_private: true }],
+    },
+  },
+};
+const inventory = {
+  properties: [property],
+  imports: [{ observed_on: "2026-12-12" }],
+  summary: {
+    properties: 1,
+    hostnames: 1,
+    needs_mapping: 1,
+    redirect_pending: 1,
+  },
+};
+
+beforeEach(() => {
+  vi.spyOn(adminApi, "infrastructure").mockResolvedValue(inventory);
+  vi.spyOn(adminApi, "portfolio").mockResolvedValue([]);
+  vi.spyOn(adminApi, "session").mockResolvedValue({ csrf_token: "test" });
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("Private web properties", () => {
+  it("requires sign-in and clears private rows on a failed session", async () => {
+    adminApi.infrastructure.mockRejectedValue(
+      new ApiError(401, "sign in required"),
+    );
+    render(<InfrastructureView />);
+    expect(await screen.findByText(/Sign in under/)).toBeInTheDocument();
+    expect(screen.queryByText("old.example.com")).not.toBeInTheDocument();
+  });
+
+  it("shows snapshot facts without treating IIS Started as live health", async () => {
+    const user = userEvent.setup();
+    render(<InfrastructureView />);
+    expect(await screen.findByText("old.example.com")).toBeInTheDocument();
+    expect(screen.getByText("Needs review (candidate)")).toBeInTheDocument();
+    expect(screen.getByText("Not monitored")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Example demo" }));
+    expect(screen.getByText("Started")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Start monitoring this URL" }),
+    ).toBeDisabled();
+    expect(screen.getByText(/private reference/)).toBeInTheDocument();
+  });
+
+  it("filters by hostname and saves a reviewed mapping and next action", async () => {
+    const user = userEvent.setup();
+    const edit = vi
+      .spyOn(adminApi, "editWebProperty")
+      .mockResolvedValue(inventory);
+    render(<InfrastructureView />);
+    await screen.findByText("old.example.com");
+    await user.type(screen.getByLabelText("Find a web property"), "other-site");
+    expect(screen.queryByText("old.example.com")).not.toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Find a web property"));
+    await user.click(screen.getByRole("button", { name: "Example demo" }));
+    await user.type(
+      screen.getByLabelText("Confirmed repository"),
+      "MakeBoldSolutions/demo",
+    );
+    await user.click(screen.getByRole("button", { name: "Save property" }));
+    await waitFor(() =>
+      expect(edit).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({
+          repository_name: "MakeBoldSolutions/demo",
+          next_action: "Validate old links",
+          application_id: null,
+        }),
+      ),
+    );
+  });
+
+  it("previews an upload and requires explicit private-inventory consent", async () => {
+    const user = userEvent.setup();
+    const onImported = vi.fn();
+    vi.spyOn(adminApi, "previewInfrastructure").mockResolvedValue({
+      observed_on: "2026-12-12",
+      new: 1,
+      updated: 0,
+      unchanged: 0,
+      properties: [
+        {
+          key: "1",
+          name: "Example demo",
+          action: "new",
+          relationship: property.facts.repository_relationship,
+        },
+      ],
+    });
+    const imported = vi
+      .spyOn(adminApi, "importInfrastructure")
+      .mockResolvedValue({ already_imported: false });
+    render(
+      <InventoryImport onImported={onImported} onUnauthorized={vi.fn()} />,
+    );
+    await user.click(screen.getByText("Import IIS and Cloudflare inventory"));
+    const file = new File(['{"schema_version":1}'], "inventory.json", {
+      type: "application/json",
+    });
+    file.text = vi.fn().mockResolvedValue('{"schema_version":1}');
+    await user.upload(screen.getByLabelText("Inventory JSON"), file);
+    await user.click(screen.getByRole("button", { name: "Preview inventory" }));
+    const button = await screen.findByRole("button", {
+      name: "Import 1 properties",
+    });
+    expect(button).toBeDisabled();
+    expect(imported).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(button);
+    await waitFor(() =>
+      expect(imported).toHaveBeenCalledWith({ schema_version: 1 }, true),
+    );
+    expect(onImported).toHaveBeenCalledOnce();
+  });
+});

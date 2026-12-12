@@ -7,6 +7,8 @@
 
 **Live Site**: [https://github-stats.makeboldspark.com](https://github-stats.makeboldspark.com)
 
+**Self-hosted web properties:** The Docker dashboard's Sites section can import a private IIS/Cloudflare inventory and connect repository ownership, hostnames, hosting paths, lifecycle and live checks. See the [web properties guide](.documentation/web-properties.md). Infrastructure data stays in the signed-in dashboard.
+
 **📊 [View Sample Analysis Report](output/users/markhazleton/reports/markhazleton-analysis.md)** - See real-world output with AI-powered insights
 **🎨 [View Interactive Dashboard](https://github-stats.makeboldspark.com)** - Explore repositories with live visualizations
 

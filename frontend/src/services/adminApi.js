@@ -15,6 +15,12 @@ export class ApiError extends Error {
   constructor(status, detail) {
     const message =
       detail?.message ||
+      (Array.isArray(detail)
+        ? detail
+            .slice(0, 3)
+            .map((error) => `${(error.loc || []).join(".")}: ${error.msg}`)
+            .join("; ")
+        : null) ||
       (typeof detail === "string" ? detail : `Request failed (${status})`);
     super(message);
     this.name = "ApiError";
@@ -124,6 +130,19 @@ export const adminApi = {
   editEnvironment: (id, changes) =>
     request("PATCH", `/environments/${id}`, changes),
   checkEnvironment: (id) => request("POST", `/environments/${id}/check`),
+
+  infrastructure: () => request("GET", "/infrastructure"),
+  previewInfrastructure: (inventory) =>
+    request("POST", "/infrastructure/preview", { inventory }),
+  importInfrastructure: (inventory, privateInventory) =>
+    request("POST", "/infrastructure/imports", {
+      inventory,
+      private_inventory: privateInventory,
+    }),
+  editWebProperty: (id, changes) =>
+    request("PATCH", `/infrastructure/properties/${id}`, changes),
+  createPropertyApplication: (id) =>
+    request("POST", `/infrastructure/properties/${id}/application`),
 
   inbox: () => request("GET", "/inbox"),
   recordDisposition: (disposition) =>

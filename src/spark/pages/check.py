@@ -35,6 +35,11 @@ FORBIDDEN_KEYS = {
     "token",
     "secret",
     "password",
+    "infrastructure",
+    "web_properties",
+    "physical_path",
+    "application_pool",
+    "repository_relationship",
 }
 OUTPUT_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp"}
 TEXT_SUFFIXES = {".json", ".md", ".svg"}

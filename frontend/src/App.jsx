@@ -60,6 +60,9 @@ const AttentionView = lazy(
 const SourcesView = lazy(() => import("@/components/Admin/SourcesView"));
 const SecurityView = lazy(() => import("@/components/Security/SecurityView"));
 const SitesView = lazy(() => import("@/components/Sites/SitesView"));
+const InfrastructureView = lazy(
+  () => import("@/components/Sites/InfrastructureView"),
+);
 const MaintenanceView = lazy(
   () => import("@/components/Maintenance/MaintenanceView"),
 );
@@ -159,7 +162,7 @@ function App() {
   const sections = visibleSections({
     security: Boolean(alertFile),
     maintenance: Boolean(pullRequestFile),
-    sites: Boolean(selfHosted && sitesFile),
+    sites: Boolean(adminAvailable || (selfHosted && sitesFile)),
     admin: adminAvailable,
   });
   const header = selfHosted
@@ -249,6 +252,7 @@ function App() {
             portfolio={portfolio}
             scope={scope}
             onScopeChange={setScope}
+            compactScope={onSitesView && adminAvailable}
             publicSources={publicSources}
             currentSource={selfHosted ? "" : getSelectedUser()}
             onRetry={() => refetch({ cacheBust: false })}
@@ -338,16 +342,30 @@ function App() {
                   <section aria-labelledby="sites-view-heading">
                     <PageHeader
                       eyebrow="Sites"
-                      title="Website availability"
+                      title="Web properties"
                       titleId="sites-view-heading"
-                      {...header}
                     />
+                    {adminAvailable && (
+                      <Suspense
+                        fallback={
+                          <LoadingState message="Loading web properties..." />
+                        }
+                      >
+                        <InfrastructureView />
+                      </Suspense>
+                    )}
                     {scopedSites ? (
                       <Suspense
                         fallback={
                           <LoadingState message="Loading sites view..." />
                         }
                       >
+                        <PageHeader
+                          eyebrow="Monitoring"
+                          title="Website availability"
+                          titleId="site-checks-heading"
+                          {...header}
+                        />
                         <SitesView
                           file={scopedSites}
                           onToast={addToast}

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Private web property inventory in the self-hosted Sites section, with reviewed snapshot import, IIS/Cloudflare evidence, repository mappings, lifecycle/next-action editing, managed application links and existing website checks. Imports preserve curation, reject stale observations and keep infrastructure out of public exports.
+
 ## [2.1.0] - 2026-04-19
 
 ### Added

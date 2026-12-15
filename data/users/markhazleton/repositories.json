@@ -1,0 +1,1020 @@
+{
+  "metadata": {
+    "attention_formula_version": "1.0",
+    "generated_at": "2026-12-15T08:11:17.909339+00:00",
+    "generator": "unified_data_generator",
+    "schema_features": [
+      "attention_metrics",
+      "dependency_version_coverage",
+      "activity_calendar"
+    ],
+    "schema_version": "2.3.0"
+  },
+  "profile": {
+    "activity_calendar": {
+      "2025-12-28": 1,
+      "2026-01-12": 1,
+      "2026-01-29": 1,
+      "2026-02-03": 1,
+      "2026-02-07": 1,
+      "2026-02-09": 1,
+      "2026-02-15": 1,
+      "2026-02-16": 5,
+      "2026-02-17": 2,
+      "2026-02-19": 1,
+      "2026-02-20": 2,
+      "2026-02-22": 1,
+      "2026-02-25": 1,
+      "2026-02-26": 1,
+      "2026-02-27": 1,
+      "2026-03-01": 1,
+      "2026-03-17": 1,
+      "2026-03-19": 3,
+      "2026-03-20": 1,
+      "2026-03-31": 2,
+      "2026-04-01": 1,
+      "2026-04-02": 2,
+      "2026-04-04": 1,
+      "2026-04-08": 1,
+      "2026-04-09": 1,
+      "2026-04-12": 2,
+      "2026-04-13": 1,
+      "2026-04-16": 1,
+      "2026-04-18": 1,
+      "2026-04-20": 1,
+      "2026-04-22": 1,
+      "2026-04-23": 1,
+      "2026-05-08": 1,
+      "2026-05-11": 2,
+      "2026-05-12": 1,
+      "2026-05-20": 1,
+      "2026-05-27": 13,
+      "2026-05-31": 1,
+      "2026-06-01": 1,
+      "2026-06-09": 1,
+      "2026-06-28": 1,
+      "2026-07-02": 1,
+      "2026-07-16": 1,
+      "2026-07-22": 1,
+      "2026-07-29": 1,
+      "2026-08-04": 1,
+      "2026-08-11": 1,
+      "2026-08-16": 1,
+      "2026-08-17": 1,
+      "2026-08-18": 1,
+      "2026-08-22": 1,
+      "2026-09-07": 1,
+      "2026-09-11": 1,
+      "2026-10-02": 1,
+      "2026-10-04": 1,
+      "2026-10-09": 1,
+      "2026-10-10": 1,
+      "2026-10-21": 1,
+      "2026-10-23": 1,
+      "2026-10-27": 1,
+      "2026-10-29": 1,
+      "2026-10-31": 1,
+      "2026-11-09": 1,
+      "2026-11-14": 1,
+      "2026-11-16": 1,
+      "2026-11-19": 1,
+      "2026-11-20": 1,
+      "2026-11-22": 1,
+      "2026-11-24": 1,
+      "2026-12-04": 1,
+      "2026-12-06": 1,
+      "2026-12-07": 1,
+      "2026-12-10": 1
+    },
+    "total_commits": 97,
+    "total_forks": 0,
+    "total_repositories": 3,
+    "total_stars": 3,
+    "username": "markhazleton",
+    "weekly_activity": [
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 15",
+        "week": "2025-W51"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Dec 22",
+        "week": "2025-W52"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 29",
+        "week": "2026-W01"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 5",
+        "week": "2026-W02"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jan 12",
+        "week": "2026-W03"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 19",
+        "week": "2026-W04"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jan 26",
+        "week": "2026-W05"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Feb 2",
+        "week": "2026-W06"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Feb 9",
+        "week": "2026-W07"
+      },
+      {
+        "active_repos": 5,
+        "commits": 11,
+        "label": "Feb 16",
+        "week": "2026-W08"
+      },
+      {
+        "active_repos": 4,
+        "commits": 4,
+        "label": "Feb 23",
+        "week": "2026-W09"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 2",
+        "week": "2026-W10"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 9",
+        "week": "2026-W11"
+      },
+      {
+        "active_repos": 3,
+        "commits": 5,
+        "label": "Mar 16",
+        "week": "2026-W12"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 23",
+        "week": "2026-W13"
+      },
+      {
+        "active_repos": 4,
+        "commits": 6,
+        "label": "Mar 30",
+        "week": "2026-W14"
+      },
+      {
+        "active_repos": 3,
+        "commits": 4,
+        "label": "Apr 6",
+        "week": "2026-W15"
+      },
+      {
+        "active_repos": 3,
+        "commits": 3,
+        "label": "Apr 13",
+        "week": "2026-W16"
+      },
+      {
+        "active_repos": 3,
+        "commits": 3,
+        "label": "Apr 20",
+        "week": "2026-W17"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 27",
+        "week": "2026-W18"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "May 4",
+        "week": "2026-W19"
+      },
+      {
+        "active_repos": 2,
+        "commits": 3,
+        "label": "May 11",
+        "week": "2026-W20"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "May 18",
+        "week": "2026-W21"
+      },
+      {
+        "active_repos": 2,
+        "commits": 14,
+        "label": "May 25",
+        "week": "2026-W22"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jun 1",
+        "week": "2026-W23"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jun 8",
+        "week": "2026-W24"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 15",
+        "week": "2026-W25"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jun 22",
+        "week": "2026-W26"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jun 29",
+        "week": "2026-W27"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 6",
+        "week": "2026-W28"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jul 13",
+        "week": "2026-W29"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jul 20",
+        "week": "2026-W30"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Jul 27",
+        "week": "2026-W31"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Aug 3",
+        "week": "2026-W32"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Aug 10",
+        "week": "2026-W33"
+      },
+      {
+        "active_repos": 3,
+        "commits": 3,
+        "label": "Aug 17",
+        "week": "2026-W34"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 24",
+        "week": "2026-W35"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 31",
+        "week": "2026-W36"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Sep 7",
+        "week": "2026-W37"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 14",
+        "week": "2026-W38"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 21",
+        "week": "2026-W39"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Sep 28",
+        "week": "2026-W40"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Oct 5",
+        "week": "2026-W41"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 12",
+        "week": "2026-W42"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Oct 19",
+        "week": "2026-W43"
+      },
+      {
+        "active_repos": 3,
+        "commits": 3,
+        "label": "Oct 26",
+        "week": "2026-W44"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 2",
+        "week": "2026-W45"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Nov 9",
+        "week": "2026-W46"
+      },
+      {
+        "active_repos": 4,
+        "commits": 4,
+        "label": "Nov 16",
+        "week": "2026-W47"
+      },
+      {
+        "active_repos": 1,
+        "commits": 1,
+        "label": "Nov 23",
+        "week": "2026-W48"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Nov 30",
+        "week": "2026-W49"
+      },
+      {
+        "active_repos": 2,
+        "commits": 2,
+        "label": "Dec 7",
+        "week": "2026-W50"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 14",
+        "week": "2026-W51"
+      }
+    ]
+  },
+  "repositories": [
+    {
+      "age_days": 2067,
+      "ai_summary": null,
+      "attention_metrics": {
+        "components": {
+          "dependencies": {
+            "currency_score": 100,
+            "latest_version_coverage_percentage": 100.0,
+            "outdated_count": 0,
+            "outdated_percentage": 0.0,
+            "score": 0.0,
+            "total_dependencies": 0,
+            "unknown_versions_count": 0,
+            "version_coverage_percentage": 100.0
+          },
+          "pull_requests": {
+            "availability": "available",
+            "draft_count": 0,
+            "oldest_open_age_days": null,
+            "reason": "none",
+            "review_requested_count": 0,
+            "score": 0.0,
+            "total_open": 0
+          },
+          "security": {
+            "active_alert_counts": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total_open": 0
+            },
+            "availability": "partial",
+            "overall_state": "unknown",
+            "reason": "not_published",
+            "score": 10.0
+          },
+          "staleness": {
+            "days_since_last_push": 4,
+            "open_issues": 0,
+            "recent_commits_90d": 19,
+            "score": 0.0
+          }
+        },
+        "needs_attention": false,
+        "reasons": [],
+        "score": 3.5,
+        "tier": "healthy"
+      },
+      "attention_rank": 3,
+      "attention_score": 3.5,
+      "avg_commit_size": null,
+      "commit_history": {
+        "activity_rate": 0.211,
+        "commit_frequency": 6.33,
+        "consistency_score": 0,
+        "days_since_last_commit": 5,
+        "first_commit_date": "2021-04-17T15:50:07+00:00",
+        "last_commit_date": "2026-12-10T00:00:00+00:00",
+        "patterns": [
+          "active",
+          "recently_updated"
+        ],
+        "recent_180d": 31,
+        "recent_365d": 66,
+        "recent_90d": 19,
+        "repository_name": "markhazleton",
+        "total_commits": 66
+      },
+      "commit_metrics": null,
+      "commit_velocity": 6.33,
+      "composite_score": 38.62,
+      "created_at": "2021-04-17T15:50:07+00:00",
+      "days_since_last_push": 4,
+      "description": null,
+      "diagnostics_summary": {
+        "actions": {
+          "availability": "available",
+          "failure_count": 0,
+          "last_run_age_days": 0,
+          "last_run_conclusion": "success",
+          "last_run_status": "completed",
+          "reason": "none",
+          "recent_runs": 20,
+          "success_count": 20
+        },
+        "availability": "available",
+        "issues": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "stale_over_30d": 0,
+          "stale_over_90d": 0,
+          "total_open": 0
+        },
+        "pull_requests": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "total_open": 0
+        },
+        "reason": "none",
+        "security": {
+          "availability": "partial",
+          "reason": "not_published"
+        },
+        "sources": [
+          "rest.pulls.list",
+          "rest.issues.list",
+          "rest.actions.runs"
+        ]
+      },
+      "figures_fetched_at": "2026-12-10T15:30:32.165901+00:00",
+      "first_commit_date": "2021-04-17T15:50:07+00:00",
+      "forks": 0,
+      "has_ci_cd": true,
+      "has_docs": false,
+      "has_license": false,
+      "has_pages": false,
+      "has_readme": true,
+      "has_tests": false,
+      "homepage": null,
+      "is_archived": false,
+      "is_fork": false,
+      "is_private": false,
+      "language": null,
+      "language_count": 0,
+      "language_stats": {},
+      "languages": {},
+      "largest_commit": null,
+      "last_commit_date": "2026-12-10T00:00:00+00:00",
+      "name": "markhazleton",
+      "pages_url": null,
+      "pull_request_summary": {
+        "availability": "available",
+        "draft_count": 0,
+        "has_open_pull_requests": false,
+        "oldest_open_age_days": null,
+        "reason": "none",
+        "review_requested_count": 0,
+        "source": "rest.pulls.list",
+        "total_open": 0
+      },
+      "pushed_at": "2026-12-10T13:49:47+00:00",
+      "rank": 1,
+      "recent_commits_90d": 19,
+      "security_summary": {
+        "active_alert_counts": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "total_open": 0
+        },
+        "availability": "partial",
+        "feature_status": {},
+        "overall_state": "unknown",
+        "reason": "not_published",
+        "sources": []
+      },
+      "size_kb": 6625,
+      "smallest_commit": null,
+      "stars": 0,
+      "summary": {
+        "ai_generated": false,
+        "confidence_score": 60,
+        "generated_at": "2026-12-15T08:11:17.776101",
+        "generation_method": "enhanced-template",
+        "model_used": null,
+        "text": ".NET + Azure engineer building modern web apps and developer tooling. Actively maintained with regular updates.",
+        "tokens_used": 0
+      },
+      "tech_stack": null,
+      "total_commits": 66,
+      "updated_at": "2026-11-25T09:06:18+00:00",
+      "url": "https://github.com/markhazleton/markhazleton",
+      "watchers": 0,
+      "website_url": null
+    },
+    {
+      "age_days": 2066,
+      "ai_summary": null,
+      "attention_metrics": {
+        "components": {
+          "dependencies": {
+            "currency_score": 56,
+            "latest_version_coverage_percentage": 100.0,
+            "outdated_count": 1,
+            "outdated_percentage": 33.3,
+            "score": 51.9,
+            "total_dependencies": 3,
+            "unknown_versions_count": 2,
+            "version_coverage_percentage": 33.3
+          },
+          "pull_requests": {
+            "availability": "available",
+            "draft_count": 0,
+            "oldest_open_age_days": null,
+            "reason": "none",
+            "review_requested_count": 0,
+            "score": 0.0,
+            "total_open": 0
+          },
+          "security": {
+            "active_alert_counts": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total_open": 0
+            },
+            "availability": "partial",
+            "overall_state": "unknown",
+            "reason": "not_published",
+            "score": 10.0
+          },
+          "staleness": {
+            "days_since_last_push": 8,
+            "open_issues": 0,
+            "recent_commits_90d": 1,
+            "score": 0.0
+          }
+        },
+        "needs_attention": false,
+        "reasons": [
+          "dependencies"
+        ],
+        "score": 11.3,
+        "tier": "healthy"
+      },
+      "attention_rank": 2,
+      "attention_score": 11.3,
+      "avg_commit_size": null,
+      "commit_history": {
+        "activity_rate": 0.011,
+        "commit_frequency": 0.33,
+        "consistency_score": 0,
+        "days_since_last_commit": 9,
+        "first_commit_date": "2021-04-18T16:34:26+00:00",
+        "last_commit_date": "2026-12-06T00:00:00+00:00",
+        "patterns": [
+          "maintained",
+          "current",
+          "accelerating"
+        ],
+        "recent_180d": 1,
+        "recent_365d": 20,
+        "recent_90d": 1,
+        "repository_name": "markhazleton.github.io",
+        "total_commits": 20
+      },
+      "commit_metrics": null,
+      "commit_velocity": 0.33,
+      "composite_score": 26.12,
+      "created_at": "2021-04-18T16:34:26+00:00",
+      "days_since_last_push": 8,
+      "description": "This is the personal GitHub profile for Mark Hazleton",
+      "diagnostics_summary": {
+        "actions": {
+          "availability": "available",
+          "failure_count": 0,
+          "last_run_age_days": 0,
+          "last_run_conclusion": "success",
+          "last_run_status": "completed",
+          "reason": "none",
+          "recent_runs": 20,
+          "success_count": 20
+        },
+        "availability": "available",
+        "issues": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "stale_over_30d": 0,
+          "stale_over_90d": 0,
+          "total_open": 0
+        },
+        "pull_requests": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "total_open": 0
+        },
+        "reason": "none",
+        "security": {
+          "availability": "partial",
+          "reason": "not_published"
+        },
+        "sources": [
+          "rest.pulls.list",
+          "rest.issues.list",
+          "rest.actions.runs"
+        ]
+      },
+      "figures_fetched_at": "2026-12-06T17:31:09.219735+00:00",
+      "first_commit_date": "2021-04-18T16:34:26+00:00",
+      "forks": 0,
+      "has_ci_cd": true,
+      "has_docs": true,
+      "has_license": true,
+      "has_pages": true,
+      "has_readme": true,
+      "has_tests": false,
+      "homepage": "http://simpleblog.makeboldspark.com/",
+      "is_archived": false,
+      "is_fork": false,
+      "is_private": false,
+      "language": "SCSS",
+      "language_count": 5,
+      "language_stats": {},
+      "languages": {},
+      "largest_commit": null,
+      "last_commit_date": "2026-12-06T00:00:00+00:00",
+      "name": "markhazleton.github.io",
+      "pages_url": "https://markhazleton.github.io/markhazleton.github.io/",
+      "pull_request_summary": {
+        "availability": "available",
+        "draft_count": 0,
+        "has_open_pull_requests": false,
+        "oldest_open_age_days": null,
+        "reason": "none",
+        "review_requested_count": 0,
+        "source": "rest.pulls.list",
+        "total_open": 0
+      },
+      "pushed_at": "2026-12-06T17:25:17+00:00",
+      "rank": 2,
+      "recent_commits_90d": 1,
+      "security_summary": {
+        "active_alert_counts": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "total_open": 0
+        },
+        "availability": "partial",
+        "feature_status": {},
+        "overall_state": "unknown",
+        "reason": "not_published",
+        "sources": []
+      },
+      "size_kb": 200,
+      "smallest_commit": null,
+      "stars": 0,
+      "summary": {
+        "ai_generated": false,
+        "confidence_score": 60,
+        "generated_at": "2026-12-15T08:11:17.905887",
+        "generation_method": "enhanced-template",
+        "model_used": null,
+        "text": "[![Deploy Jekyll site to Pages](https://github.com/markhazleton/markhazleton.github.io/actions/workflows/jekyll.yml/badge.svg)](https://github.com/markhazleton/markhazleton.github.io/actions/workflows/jekyll.yml) [![Ruby](https://img.shields.io/badge/Ruby-3.2.2-red.svg)](https://www.ruby-lang.org/)  Built with SCSS. Maintained project with periodic updates.",
+        "tokens_used": 0
+      },
+      "tech_stack": {
+        "currency_score": 56,
+        "dependencies": [
+          {
+            "current_version": "latest",
+            "current_version_known": false,
+            "ecosystem": "rubygems",
+            "is_outdated": false,
+            "latest_version": "233",
+            "latest_version_source": "rubygems",
+            "latest_version_status": "resolved",
+            "name": "github-pages",
+            "source_file": "Gemfile",
+            "status": "unknown",
+            "version_requirement": "latest",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "latest",
+            "current_version_known": false,
+            "ecosystem": "rubygems",
+            "is_outdated": false,
+            "latest_version": "2.4.0",
+            "latest_version_source": "rubygems",
+            "latest_version_status": "resolved",
+            "name": "faraday-retry",
+            "source_file": "Gemfile",
+            "status": "unknown",
+            "version_requirement": "latest",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "0.1.1",
+            "current_version_known": true,
+            "ecosystem": "rubygems",
+            "is_outdated": true,
+            "latest_version": "0.2.0",
+            "latest_version_source": "rubygems",
+            "latest_version_status": "resolved",
+            "name": "wdm",
+            "source_file": "Gemfile",
+            "status": "minor_outdated",
+            "version_requirement": "0.1.1",
+            "versions_behind": 0
+          }
+        ],
+        "dependency_file_type": "Gemfile",
+        "frameworks": [],
+        "known_versions_count": 1,
+        "language_diversity": 0,
+        "languages": {},
+        "latest_version_coverage_percentage": 100.0,
+        "outdated_count": 1,
+        "outdated_percentage": 33.3,
+        "primary_language": null,
+        "repository_name": "markhazleton.github.io",
+        "resolved_latest_versions_count": 3,
+        "total_dependencies": 3,
+        "unknown_versions_count": 2,
+        "version_coverage_percentage": 33.3,
+        "version_info": {}
+      },
+      "total_commits": 20,
+      "updated_at": "2026-05-27T16:28:21+00:00",
+      "url": "https://github.com/markhazleton/markhazleton.github.io",
+      "watchers": 0,
+      "website_url": "http://simpleblog.makeboldspark.com/"
+    },
+    {
+      "age_days": 3373,
+      "ai_summary": null,
+      "attention_metrics": {
+        "components": {
+          "dependencies": {
+            "currency_score": 100,
+            "latest_version_coverage_percentage": 100.0,
+            "outdated_count": 0,
+            "outdated_percentage": 0.0,
+            "score": 0.0,
+            "total_dependencies": 0,
+            "unknown_versions_count": 0,
+            "version_coverage_percentage": 100.0
+          },
+          "pull_requests": {
+            "availability": "available",
+            "draft_count": 0,
+            "oldest_open_age_days": null,
+            "reason": "none",
+            "review_requested_count": 0,
+            "score": 0.0,
+            "total_open": 0
+          },
+          "security": {
+            "active_alert_counts": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total_open": 0
+            },
+            "availability": "partial",
+            "overall_state": "unknown",
+            "reason": "not_published",
+            "score": 10.0
+          },
+          "staleness": {
+            "days_since_last_push": 165,
+            "open_issues": 0,
+            "recent_commits_90d": 0,
+            "score": 65.0
+          }
+        },
+        "needs_attention": false,
+        "reasons": [
+          "staleness"
+        ],
+        "score": 19.8,
+        "tier": "healthy"
+      },
+      "attention_rank": 1,
+      "attention_score": 19.8,
+      "avg_commit_size": null,
+      "commit_history": {
+        "activity_rate": 0.0,
+        "commit_frequency": 0.0,
+        "consistency_score": 0,
+        "days_since_last_commit": 166,
+        "first_commit_date": "2017-09-19T20:17:04+00:00",
+        "last_commit_date": "2026-07-02T00:00:00+00:00",
+        "patterns": [
+          "minimal_activity",
+          "declining"
+        ],
+        "recent_180d": 1,
+        "recent_365d": 11,
+        "recent_90d": 0,
+        "repository_name": "WebProjectMechanics",
+        "total_commits": 11
+      },
+      "commit_metrics": null,
+      "commit_velocity": 0.0,
+      "composite_score": 23.25,
+      "created_at": "2017-09-19T20:17:04+00:00",
+      "days_since_last_push": 165,
+      "description": "Web Content Management system written in ASP.Net ",
+      "diagnostics_summary": {
+        "actions": {
+          "availability": "available",
+          "failure_count": 8,
+          "last_run_age_days": 136,
+          "last_run_conclusion": "failure",
+          "last_run_status": "completed",
+          "reason": "none",
+          "recent_runs": 13,
+          "success_count": 5
+        },
+        "availability": "available",
+        "issues": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "stale_over_30d": 0,
+          "stale_over_90d": 0,
+          "total_open": 0
+        },
+        "pull_requests": {
+          "availability": "available",
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "total_open": 0
+        },
+        "reason": "none",
+        "security": {
+          "availability": "partial",
+          "reason": "not_published"
+        },
+        "sources": [
+          "rest.pulls.list",
+          "rest.issues.list",
+          "rest.actions.runs"
+        ]
+      },
+      "figures_fetched_at": "2026-11-16T14:42:26.594233+00:00",
+      "first_commit_date": "2017-09-19T20:17:04+00:00",
+      "forks": 0,
+      "has_ci_cd": true,
+      "has_docs": false,
+      "has_license": false,
+      "has_pages": false,
+      "has_readme": true,
+      "has_tests": true,
+      "homepage": "https://wpm.makeboldspark.com",
+      "is_archived": false,
+      "is_fork": false,
+      "is_private": false,
+      "language": "Visual Basic .NET",
+      "language_count": 10,
+      "language_stats": {},
+      "languages": {},
+      "largest_commit": null,
+      "last_commit_date": "2026-07-02T00:00:00+00:00",
+      "name": "WebProjectMechanics",
+      "pages_url": null,
+      "pull_request_summary": {
+        "availability": "available",
+        "draft_count": 0,
+        "has_open_pull_requests": false,
+        "oldest_open_age_days": null,
+        "reason": "none",
+        "review_requested_count": 0,
+        "source": "rest.pulls.list",
+        "total_open": 0
+      },
+      "pushed_at": "2026-07-02T17:12:49+00:00",
+      "rank": 3,
+      "recent_commits_90d": 0,
+      "security_summary": {
+        "active_alert_counts": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "total_open": 0
+        },
+        "availability": "partial",
+        "feature_status": {},
+        "overall_state": "unknown",
+        "reason": "not_published",
+        "sources": []
+      },
+      "size_kb": 52589,
+      "smallest_commit": null,
+      "stars": 3,
+      "summary": {
+        "ai_generated": false,
+        "confidence_score": 60,
+        "generated_at": "2026-12-15T08:11:17.906306",
+        "generation_method": "enhanced-template",
+        "model_used": null,
+        "text": "A multi-tenant, multi-domain content management system that publishes static HTML websites from SQLite databases. Built with Visual Basic .NET. Maintained project with periodic updates.",
+        "tokens_used": 0
+      },
+      "tech_stack": null,
+      "total_commits": 11,
+      "updated_at": "2026-07-02T17:13:18+00:00",
+      "url": "https://github.com/markhazleton/WebProjectMechanics",
+      "watchers": 3,
+      "website_url": "https://wpm.makeboldspark.com"
+    }
+  ]
+}

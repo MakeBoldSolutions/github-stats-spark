@@ -66,7 +66,7 @@ if [[ -f "$CONSTITUTION_PATH" ]]; then
     # Extract version if present
     CONSTITUTION_VERSION=$(sed -nE 's/\*\*Version\*\*:[[:space:]]*([^[:space:]|]+).*/\1/p' "$CONSTITUTION_PATH" 2>/dev/null | head -1 || echo "")
     # Extract principles (### headers)
-    CONSTITUTION_PRINCIPLES=$(grep -E '^###\s+' "$CONSTITUTION_PATH" 2>/dev/null | sed 's/^###\s*//' | jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo "[]")
+    CONSTITUTION_PRINCIPLES=$(grep -E '^###[[:space:]]+' "$CONSTITUTION_PATH" 2>/dev/null | sed -E 's/^###[[:space:]]*//' | jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo "[]")
 fi
 
 # Exclusion predicates for find (bash array for reliable word-splitting)
@@ -75,26 +75,26 @@ EXCLUDE_DIRS=(-path '*/node_modules/*' -o -path '*/.git/*' -o -path '*/venv/*' -
 # Count files by category
 count_files() {
     local pattern="$1"
-    find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o -name "$pattern" -print 2>/dev/null | wc -l | tr -d ' '
+    find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o -name "$pattern" -print 2>/dev/null | wc -l | tr -d ' '
 }
 
 # Source files
-SOURCE_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" -o -name "*.cs" -o -name "*.java" -o -name "*.go" -o -name "*.rs" \) -print 2>/dev/null | grep -v -E '(test_|_test\.|\.test\.|_spec\.)' | wc -l | tr -d ' ')
+SOURCE_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" -o -name "*.cs" -o -name "*.java" -o -name "*.go" -o -name "*.rs" \) -print 2>/dev/null | grep -v -E '(test_|_test\.|\.test\.|_spec\.)' | wc -l | tr -d ' ')
 
 # Test files
-TEST_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -path '*/test/*' -o -path '*/tests/*' -o -name 'test_*' -o -name '*_test.*' -o -name '*.test.*' -o -name '*_spec.*' \) -print 2>/dev/null | wc -l | tr -d ' ')
+TEST_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -path '*/test/*' -o -path '*/tests/*' -o -name 'test_*' -o -name '*_test.*' -o -name '*.test.*' -o -name '*_spec.*' \) -print 2>/dev/null | wc -l | tr -d ' ')
 
 # Config files
-CONFIG_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "*.json" -o -name "*.yaml" -o -name "*.yml" -o -name "*.toml" -o -name "*.ini" -o -name ".env*" \) -print 2>/dev/null | wc -l | tr -d ' ')
+CONFIG_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "*.json" -o -name "*.yaml" -o -name "*.yml" -o -name "*.toml" -o -name "*.ini" -o -name ".env*" \) -print 2>/dev/null | wc -l | tr -d ' ')
 
 # Documentation
-DOC_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "*.md" -o -name "*.rst" -o -name "*.txt" \) -print 2>/dev/null | wc -l | tr -d ' ')
+DOC_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "*.md" -o -name "*.rst" -o -name "*.txt" \) -print 2>/dev/null | wc -l | tr -d ' ')
 
 # Scripts
-SCRIPT_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "*.sh" -o -name "*.ps1" -o -name "*.bash" \) -print 2>/dev/null | wc -l | tr -d ' ')
+SCRIPT_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "*.sh" -o -name "*.ps1" -o -name "*.bash" \) -print 2>/dev/null | wc -l | tr -d ' ')
 
 # Build files
-BUILD_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "Dockerfile*" -o -name "Makefile" -o -path '*/.github/workflows/*' \) -print 2>/dev/null | wc -l | tr -d ' ')
+BUILD_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "Dockerfile*" -o -name "Makefile" -o -path '*/.github/workflows/*' \) -print 2>/dev/null | wc -l | tr -d ' ')
 
 # Detect package manager
 PACKAGE_MANAGER="null"
@@ -125,10 +125,47 @@ elif [[ -f "$REPO_ROOT/Cargo.toml" ]]; then
     PACKAGE_LOCKFILE="Cargo.lock"
 fi
 
+# Dependency health plan (offline): inventory, coverage and the external checks awaiting approval
+DEPENDENCY_HEALTH_JSON="null"
+DEPENDENCY_HEALTH_SUMMARY=""
+if [[ "$SCOPE" == "full" || "$SCOPE" == "packages" ]]; then
+    DH_ENGINE="$SCRIPT_DIR/../dependency-health.py"
+    DH_PYTHON=$(command -v python3 || command -v python || true)
+    DH_REASON=""
+    if [[ ! -f "$DH_ENGINE" ]]; then
+        DH_REASON="dependency-health engine not found"
+    elif [[ -z "$DH_PYTHON" ]]; then
+        DH_REASON="Python 3.11+ unavailable"
+    else
+        DH_ARGS=(plan --json --no-detail --repo-root "$REPO_ROOT")
+        if [[ "${DEVSPARK_SCOPE:-}" == "single-app" && -n "${DEVSPARK_DOC_ROOT:-}" ]]; then
+            DH_APP_ROOT="${DEVSPARK_DOC_ROOT%/.devspark.work}"
+            DH_APP_ROOT="${DH_APP_ROOT#"$REPO_ROOT"/}"
+            if [[ -n "$DH_APP_ROOT" && "$DH_APP_ROOT" != "$REPO_ROOT" ]]; then
+                DH_ARGS+=(--app-root "$DH_APP_ROOT")
+            fi
+        fi
+        DH_STATUS=0
+        DH_PLAN=$("$DH_PYTHON" "$DH_ENGINE" ${DH_ARGS[@]+"${DH_ARGS[@]}"} 2>/dev/null) || DH_STATUS=$?
+        if [[ "$DH_STATUS" -eq 0 && -n "$DH_PLAN" ]]; then
+            DEPENDENCY_HEALTH_JSON="{ \"available\": true, \"reason\": null, \"plan\": $DH_PLAN }"
+            DEPENDENCY_HEALTH_SUMMARY=$(printf '%s' "$DH_PLAN" | "$DH_PYTHON" -c 'import json,sys; d=json.load(sys.stdin); print("%s, %d projects, %d checks awaiting approval (plan %s)" % (d["inventory_status"], d["totals"]["projects"], len(d["operations"]), d["plan_id"]))' 2>/dev/null || true)
+        elif [[ "$DH_STATUS" -eq 3 ]]; then
+            DH_REASON="Python 3.11+ unavailable"
+        else
+            DH_REASON="dependency-health exited $DH_STATUS"
+        fi
+    fi
+    if [[ -n "$DH_REASON" ]]; then
+        DEPENDENCY_HEALTH_JSON="{ \"available\": false, \"reason\": \"$DH_REASON\", \"plan\": null }"
+        DEPENDENCY_HEALTH_SUMMARY="unavailable ($DH_REASON)"
+    fi
+fi
+
 # Calculate total lines of code (limit to first 100 files for performance)
 TOTAL_LINES=0
 if [[ "$SCOPE" == "full" || "$SCOPE" == "quality" ]]; then
-    TOTAL_LINES=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.js" \) -print 2>/dev/null | head -100 | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}' || echo 0)
+    TOTAL_LINES=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.js" \) -print 2>/dev/null | head -100 | xargs wc -l 2>/dev/null | tail -1 | awk '{print $1}' || echo 0)
 fi
 
 # Pattern detection (limited scan)
@@ -137,10 +174,10 @@ TODO_COUNT=0
 
 if [[ "$SCOPE" == "full" || "$SCOPE" == "constitution" || "$SCOPE" == "quality" || "$SCOPE" == "comments" ]]; then
     # Check for potential secrets (limited to 50 files)
-    SECRET_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.js" -o -name "*.json" \) -print 2>/dev/null | head -50 | xargs grep -l -E '(api[_-]?key|password|secret|token)\s*[=:]\s*['"'"'"][^'"'"'"]{8,}['"'"'"]' 2>/dev/null | wc -l | tr -d ' ' || echo 0)
+    SECRET_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.js" -o -name "*.json" \) -print 2>/dev/null | head -50 | xargs grep -l -E '(api[_-]?key|password|secret|token)[[:space:]]*[=:][[:space:]]*['"'"'"][^'"'"'"]{8,}['"'"'"]' 2>/dev/null | wc -l | tr -d ' ' || echo 0)
 
     # Count TODO/FIXME comments
-    TODO_COUNT=$(find "$REPO_ROOT" -type f \( "${EXCLUDE_DIRS[@]}" \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.js" -o -name "*.md" \) -print 2>/dev/null | head -100 | xargs grep -c -E '(TODO|FIXME|HACK|XXX):' 2>/dev/null | awk -F: '{sum+=$1} END {print sum}' || echo 0)
+    TODO_COUNT=$(find "$REPO_ROOT" -type f \( ${EXCLUDE_DIRS[@]+"${EXCLUDE_DIRS[@]}"} \) -prune -o \( -name "*.py" -o -name "*.ts" -o -name "*.js" -o -name "*.md" \) -print 2>/dev/null | head -100 | xargs grep -c -E '(TODO|FIXME|HACK|XXX):' 2>/dev/null | awk -F: '{sum+=$1} END {print sum}' || echo 0)
 fi
 
 # Knowledge pre-scan (index currency, entity coverage)
@@ -217,6 +254,7 @@ if [[ "$OUTPUT_FORMAT" == "json" ]]; then
     "manifest": $(if [[ "$PACKAGE_MANIFEST" != "null" ]]; then echo "\"$PACKAGE_MANIFEST\""; else echo "null"; fi),
     "lockfile": $(if [[ "$PACKAGE_LOCKFILE" != "null" ]]; then echo "\"$PACKAGE_LOCKFILE\""; else echo "null"; fi)
   },
+  "dependency_health": $DEPENDENCY_HEALTH_JSON,
   "metrics": {
     "total_lines": $TOTAL_LINES,
     "total_files": $SOURCE_COUNT
@@ -248,6 +286,9 @@ else
     echo "  Build files: $BUILD_COUNT"
     echo ""
     echo "Package Manager: $PACKAGE_MANAGER"
+    if [[ -n "$DEPENDENCY_HEALTH_SUMMARY" ]]; then
+        echo "Dependency health: $DEPENDENCY_HEALTH_SUMMARY"
+    fi
     echo ""
     if [[ "$SCOPE" == "full" || "$SCOPE" == "quality" ]]; then
         echo "Code Metrics:"

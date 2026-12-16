@@ -2,9 +2,22 @@
 # DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Common functions and variables for all scripts
 
+# A script that has already resolved the root calls remember_repo_root, so later lookups from the
+# same directory do not start Git again (slow on Windows).
+KNOWN_REPO_ROOT=""
+KNOWN_REPO_ROOT_PWD=""
+remember_repo_root() {
+    KNOWN_REPO_ROOT="$1"
+    KNOWN_REPO_ROOT_PWD="$PWD"
+}
+
 # Get repository root, with fallback for non-git repositories
 get_repo_root() {
     local top
+    if [[ -n "$KNOWN_REPO_ROOT" && "$KNOWN_REPO_ROOT_PWD" == "$PWD" ]]; then
+        printf '%s\n' "$KNOWN_REPO_ROOT"
+        return
+    fi
     if top="$(git rev-parse --show-toplevel 2>/dev/null)"; then
         printf '%s\n' "$top"
     else
@@ -36,21 +49,19 @@ resolve_knowledge_engine() {
 get_devspark_version() {
     local repo_root="${1:-$(get_repo_root)}"
     local version="unknown"
-    local candidate
+    local stamp="$repo_root/.devspark/VERSION"
 
-    for candidate in "$repo_root/.devspark/VERSION" "$repo_root/.documentation/DEVSPARK_VERSION"; do
-        [[ -f "$candidate" ]] || continue
-        version="$(sed -n 's/^[[:space:]]*version:[[:space:]]*\([^[:space:]]\{1,\}\).*/\1/p' "$candidate" | head -n 1)"
+    if [[ -f "$stamp" ]]; then
+        version="$(sed -n 's/^[[:space:]]*version:[[:space:]]*\([^[:space:]]\{1,\}\).*/\1/p' "$stamp" | head -n 1)"
         if [[ -z "$version" ]]; then
-            # Legacy stamps may hold a bare semver with no key.
+            # The canonical stamp also accepts a bare semver with no key.
             local bare
-            bare="$(head -n 1 "$candidate" | tr -d '[:space:]')"
+            bare="$(head -n 1 "$stamp" | tr -d '[:space:]')"
             if [[ "$bare" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+ ]]; then
                 version="$bare"
             fi
         fi
-        [[ -n "$version" ]] && break
-    done
+    fi
 
     echo "${version:-unknown}"
 }
@@ -62,12 +73,9 @@ get_devspark_revision() {
 
 get_default_doc_taxon() {
     local relative_path="$1"
-    local content="${2:-}"
     local normalized_path="${relative_path//\\//}"
-    local deprecated_pattern='pydantic_agent|AGENT_REGISTRY|REPO_MODE_AGENTS|data_field|function_name|display_card_id'
 
-    if [[ "$normalized_path" =~ ^docs/ ]] ||
-        { [[ "$normalized_path" =~ ^\.documentation/ ]] && [[ "$content" =~ $deprecated_pattern ]]; }; then
+    if [[ "$normalized_path" =~ ^docs/ ]]; then
         echo 'STALE_REFERENCE'
         return
     fi
@@ -88,7 +96,6 @@ get_default_doc_taxon() {
         .devspark.work/improvement-loop/*) echo 'RESEARCH_OR_CONTEXT' ;;
         .devspark.work/templates/*|.devspark.work/commands/*) echo 'ENGINEERING_PATTERN' ;;
         .devspark.work/scripts/*) echo 'OPERATIONS_RUNBOOK' ;;
-        .documentation/*) echo 'AUTHORITATIVE_REFERENCE' ;;
         *) echo 'AUTHORITATIVE_REFERENCE' ;;
     esac
 }
@@ -159,8 +166,9 @@ get_current_branch() {
     fi
 
     # Then check git if available
-    if git rev-parse --abbrev-ref HEAD >/dev/null 2>&1; then
-        git rev-parse --abbrev-ref HEAD
+    local current
+    if current=$(git rev-parse --abbrev-ref HEAD 2>/dev/null); then
+        printf '%s\n' "$current"
         return
     fi
 
@@ -262,7 +270,7 @@ get_next_unified_index() {
 # hyphens, collapse repeats, trim leading/trailing hyphens.
 clean_branch_name() {
     local name="$1"
-    echo "$name" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/-\+/-/g' | sed 's/^-//' | sed 's/-$//'
+    echo "$name" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed -E 's/-+/-/g' | sed 's/^-//' | sed 's/-$//'
 }
 
 # Collision guard: prints "true" if this 3-digit index is already owned
@@ -324,7 +332,7 @@ resolve_template_path() {
     )
 
     local candidate
-    for candidate in "${candidates[@]}"; do
+    for candidate in ${candidates[@]+"${candidates[@]}"}; do
         if [[ -f "$candidate" ]]; then
             echo "$candidate"
             return 0
@@ -624,6 +632,12 @@ get_git_user() {
 }
 
 # Emit "org\tproject\trepo" from devspark.json, falling back to the origin remote URL.
+# Percent-decode a URL path segment (Azure DevOps remotes encode spaces as %20).
+url_decode() {
+    local value="${1//+/ }"
+    printf '%b' "${value//%/\\x}"
+}
+
 get_azdo_repo_context() {
     local org project repo url
     org=$(get_devspark_config_value '.organization')
@@ -632,9 +646,9 @@ get_azdo_repo_context() {
     if [[ -z "$org" || -z "$project" || -z "$repo" ]]; then
         url=$(git remote get-url origin 2>/dev/null || echo "")
         if [[ "$url" =~ dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/[:space:]]+) ]]; then
-            [[ -z "$org" ]] && org="${BASH_REMATCH[1]}"
-            [[ -z "$project" ]] && project="${BASH_REMATCH[2]}"
-            [[ -z "$repo" ]] && repo="${BASH_REMATCH[3]%.git}"
+            [[ -z "$org" ]] && org="$(url_decode "${BASH_REMATCH[1]}")"
+            [[ -z "$project" ]] && project="$(url_decode "${BASH_REMATCH[2]}")"
+            [[ -z "$repo" ]] && repo="$(url_decode "${BASH_REMATCH[3]%.git}")"
         fi
     fi
     printf '%s\t%s\t%s\n' "$org" "$project" "$repo"
@@ -705,9 +719,9 @@ get_work_tracking_context() {
     if [[ -z "$org" || -z "$project" || -z "$repo" ]]; then
         url=$(git remote get-url origin 2>/dev/null || echo "")
         if [[ "$url" =~ dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/[:space:]]+) ]]; then
-            [[ -z "$org" ]] && { org="${BASH_REMATCH[1]}"; org_src="origin_remote"; }
-            [[ -z "$project" ]] && { project="${BASH_REMATCH[2]}"; project_src="origin_remote"; }
-            [[ -z "$repo" ]] && { repo="${BASH_REMATCH[3]%.git}"; repo_src="origin_remote"; }
+            [[ -z "$org" ]] && { org="$(url_decode "${BASH_REMATCH[1]}")"; org_src="origin_remote"; }
+            [[ -z "$project" ]] && { project="$(url_decode "${BASH_REMATCH[2]}")"; project_src="origin_remote"; }
+            [[ -z "$repo" ]] && { repo="$(url_decode "${BASH_REMATCH[3]%.git}")"; repo_src="origin_remote"; }
         fi
     fi
 
@@ -848,7 +862,7 @@ parse_app_context() {
     export DEVSPARK_APP_ID DEVSPARK_REPO_SCOPE
     # Set remaining args back (used by callers after sourcing)
     export DEVSPARK_REMAINING_ARGS
-    DEVSPARK_REMAINING_ARGS=("${remaining_args[@]}")
+    DEVSPARK_REMAINING_ARGS=(${remaining_args[@]+"${remaining_args[@]}"})
 }
 
 # Resolve scope and validate
@@ -989,7 +1003,7 @@ generate_scope_report() {
             echo ""
             echo "### Declared downstream dependencies"
             IFS=',' read -r -a deps <<< "$downstream"
-            for dep in "${deps[@]}"; do
+            for dep in ${deps[@]+"${deps[@]}"}; do
                 echo "- $dep"
             done
         fi
@@ -1061,7 +1075,7 @@ get_feature_paths_app_aware() {
     fi
 
     # Determine doc root based on app context
-    local doc_root="$repo_root/.documentation"
+    local doc_root="$repo_root/.devspark.work"
     if [[ -n "$DEVSPARK_DOC_ROOT" ]]; then
         doc_root="$DEVSPARK_DOC_ROOT"
     fi
@@ -1072,7 +1086,7 @@ get_feature_paths_app_aware() {
     if [[ -d "$specs_dir" ]]; then
         feature_dir=$(find_feature_dir_by_prefix "$(dirname "$doc_root")" "$current_branch" 2>/dev/null || echo "$specs_dir/$current_branch")
         # Re-base if we're in app scope
-        if [[ "$doc_root" != "$repo_root/.documentation" ]]; then
+        if [[ "$doc_root" != "$repo_root/.devspark.work" ]]; then
             feature_dir="$specs_dir/$current_branch"
         fi
     else

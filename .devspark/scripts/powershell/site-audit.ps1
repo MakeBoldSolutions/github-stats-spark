@@ -237,23 +237,6 @@ function Get-PackageInfo {
                 ForEach-Object { ($_ -split '[<>=!~\[]')[0].Trim(' "') }
             $packages.dependencies.direct = @($deps | Where-Object { $_ })
         }
-
-        # Check for pip-audit
-        try {
-            $auditResult = pip-audit --format=json 2>$null | ConvertFrom-Json -ErrorAction SilentlyContinue
-            if ($auditResult) {
-                $packages.analysis.vulnerable = @($auditResult | ForEach-Object {
-                    @{
-                        name = $_.name
-                        version = $_.version
-                        vulnerability = $_.id
-                        fix_versions = $_.fix_versions
-                    }
-                })
-            }
-        } catch {
-            # pip-audit not available or failed
-        }
     }
     elseif (Test-Path $requirementsPath) {
         $packages.manager = 'pip'
@@ -316,6 +299,52 @@ function Get-PackageInfo {
     }
 
     return $packages
+}
+
+# Offline dependency-health plan: inventory, coverage and the external checks awaiting approval.
+# External checks run only later, through the engine's `run --approve-plan`.
+function Get-DependencyHealth {
+    param(
+        [string]$RepoRoot,
+        [string]$AppRoot = ''
+    )
+
+    $engine = Join-Path $PSScriptRoot '../dependency-health.py'
+    $python = Get-Command python3 -ErrorAction SilentlyContinue
+    if (-not $python) { $python = Get-Command python -ErrorAction SilentlyContinue }
+
+    $reason = $null
+    if (-not (Test-Path $engine)) {
+        $reason = 'dependency-health engine not found'
+    } elseif (-not $python) {
+        $reason = 'Python 3.11+ unavailable'
+    } else {
+        $engineArgs = @('plan', '--json', '--no-detail', '--repo-root', $RepoRoot)
+        if ($AppRoot) { $engineArgs += @('--app-root', $AppRoot) }
+        $planText = & $python.Source $engine @engineArgs 2>$null
+        $status = $LASTEXITCODE
+        if ($status -eq 0 -and $planText) {
+            try {
+                return [ordered]@{
+                    available = $true
+                    reason = $null
+                    plan = ($planText -join "`n") | ConvertFrom-Json
+                }
+            } catch {
+                $reason = 'dependency-health output was not JSON'
+            }
+        } elseif ($status -eq 3) {
+            $reason = 'Python 3.11+ unavailable'
+        } else {
+            $reason = "dependency-health exited $status"
+        }
+    }
+
+    return [ordered]@{
+        available = $false
+        reason = $reason
+        plan = $null
+    }
 }
 
 function Get-CodeMetrics {
@@ -671,6 +700,18 @@ if ($IncludeFullInventory) {
 # Get package info (if scope includes packages)
 if ($Scope -in @('full', 'packages')) {
     $result.packages = Get-PackageInfo -RepoRoot $repoRoot
+
+    $dependencyAppRoot = ''
+    $appContext = Parse-AppContext -Arguments @($RemainingArgs | Where-Object { $_ })
+    if ($appContext.AppId -or $appContext.RepoScope) {
+        $appScope = Resolve-AppScope -AppId $appContext.AppId -RepoScope $appContext.RepoScope
+        if ($appScope.Scope -eq 'single-app' -and $appScope.DocRoot) {
+            $appDir = Split-Path -Parent $appScope.DocRoot
+            $dependencyAppRoot = [System.IO.Path]::GetRelativePath($repoRoot, $appDir).Replace('\', '/')
+            if ($dependencyAppRoot -eq '.') { $dependencyAppRoot = '' }
+        }
+    }
+    $result.dependency_health = Get-DependencyHealth -RepoRoot $repoRoot -AppRoot $dependencyAppRoot
 }
 
 # Get code metrics (if scope includes quality)
@@ -740,6 +781,16 @@ if ($OutputFormat -eq 'json') {
         Write-Output "Package Manager: $($result.packages.manager ?? 'None detected')"
         if ($result.packages.dependencies.direct) {
             Write-Output "  Direct deps: $($result.packages.dependencies.direct.Count)"
+        }
+    }
+
+    if ($result.dependency_health) {
+        $dh = $result.dependency_health
+        if ($dh.available) {
+            $plan = $dh.plan
+            Write-Output "Dependency health: $($plan.inventory_status), $($plan.totals.projects) projects, $(@($plan.operations).Count) checks awaiting approval (plan $($plan.plan_id))"
+        } else {
+            Write-Output "Dependency health: unavailable ($($dh.reason))"
         }
     }
 

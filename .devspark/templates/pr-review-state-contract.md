@@ -32,7 +32,10 @@ optional remediation, verification, governed disposition, and reopen reason. The
 another historical finding or blocker.
 
 `conditions` records existing applicable review obligations and their actual results; it does not
-create policy gates or erase failed required evidence. `last_change` describes the most recent
+create policy gates or erase failed required evidence. A condition is `required` (the default) only
+when the review itself can satisfy it; external gates the review cannot complete before merge, such
+as hosted CI, are recorded with `required: false` and rendered as outstanding without affecting the
+recommendation. `last_change` describes the most recent
 accepted operation. Earlier snapshots remain in Git; the frontmatter is not an event ledger.
 
 ## Reading and Compatibility
@@ -126,7 +129,9 @@ pending lists, unresolved blockers, gate summary, and local recommendation deriv
 and applicable condition results. Category or identifier prefix alone does not determine blocking.
 Historical totals count canonical identities once. `remediated` and `awaiting-verification` blockers
 remain unresolved; only the latter appears in the pending-reviewer subset. `not-applicable`
-conditions do not block closeout, while required failing or pending conditions do. A positive local
+conditions do not block closeout, while required failing or pending conditions do. Non-required
+conditions that are not `pass` or `not-applicable` are listed as outstanding in the summary and
+decision views but do not block. A positive local
 recommendation is not a hosted approval vote or merge authorization.
 
 The existing PR review `UPDATE` performs bounded evaluation of the original concern, correction, and

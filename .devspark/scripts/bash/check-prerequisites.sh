@@ -188,8 +188,8 @@ checklists_overall="PASS"
 if [[ -d "$CHECKLISTS_DIR" ]]; then
     for f in "$CHECKLISTS_DIR"/*.md; do
         [[ -f "$f" ]] || continue
-        total=$(grep -cE '^\s*-\s*\[[xX ]\]' "$f" || true)
-        completed=$(grep -cE '^\s*-\s*\[[xX]\]' "$f" || true)
+        total=$(grep -cE '^[[:space:]]*-[[:space:]]*\[[xX ]\]' "$f" || true)
+        completed=$(grep -cE '^[[:space:]]*-[[:space:]]*\[[xX]\]' "$f" || true)
         incomplete=$((total - completed))
         checklist_names+=("$(basename "$f")")
         checklist_totals+=("$total")
@@ -206,7 +206,7 @@ if $JSON_MODE; then
     if [[ ${#docs[@]} -eq 0 ]]; then
         json_docs="[]"
     else
-        json_docs=$(printf '"%s",' "${docs[@]}")
+        json_docs=$(printf '"%s",' ${docs[@]+"${docs[@]}"})
         json_docs="[${json_docs%,}]"
     fi
 

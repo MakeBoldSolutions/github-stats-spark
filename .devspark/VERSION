@@ -1,6 +1,6 @@
 product: DevSpark
 edition: Make-Bold
-version: 9.6.0
-installed: 2026-11-15
+version: 9.11.0
+installed: 2026-12-16
 method: claude-code-quickstart
 migrated-from: public-devspark

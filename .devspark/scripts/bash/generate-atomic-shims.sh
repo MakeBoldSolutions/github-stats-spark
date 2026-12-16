@@ -42,11 +42,14 @@ fi
 # Every template's description, keyed by path, from one awk pass: the first description line
 # of each file, with a trailing CR and surrounding whitespace removed. On Windows each extra
 # process costs tens of milliseconds, so nothing below runs one per command.
-declare -A DESCRIPTIONS=()
+# Parallel arrays, not an associative array: macOS /bin/bash 3.2 has no declare -A.
+DESCRIPTION_PATHS=()
+DESCRIPTION_VALUES=()
 load_descriptions() {
   local path description
   while IFS=$'\t' read -r path description; do
-    DESCRIPTIONS["$path"]="$description"
+    DESCRIPTION_PATHS+=("$path")
+    DESCRIPTION_VALUES+=("$description")
   done < <(awk '
     FNR == 1 { found = 0 }
     !found { sub(/\r$/, "") }
@@ -54,6 +57,18 @@ load_descriptions() {
       sub(/^description:[[:space:]]*/, ""); sub(/[[:space:]]+$/, "")
       print FILENAME "\t" $0; found = 1
     }' "$@")
+}
+
+# Sets REPLY to the description loaded for path $1 (empty when none); no subshell, so no extra process.
+lookup_description() {
+  local i
+  REPLY=""
+  for ((i = 0; i < ${#DESCRIPTION_PATHS[@]}; i++)); do
+    if [[ "${DESCRIPTION_PATHS[$i]}" == "$1" ]]; then
+      REPLY="${DESCRIPTION_VALUES[$i]}"
+      return 0
+    fi
+  done
 }
 
 # True when file $1 holds exactly $2 followed by one newline. read reports success only when
@@ -67,7 +82,7 @@ file_matches() {
 
 is_source_only() {
   local c
-  for c in "${SOURCE_ONLY_COMMANDS[@]}"; do
+  for c in ${SOURCE_ONLY_COMMANDS[@]+"${SOURCE_ONLY_COMMANDS[@]}"}; do
     [[ "$c" == "$1" ]] && return 0
   done
   return 1
@@ -147,16 +162,17 @@ EOF
 shopt -s nullglob
 
 templates=("$COMMANDS_DIR"/*.md)
-(( ${#templates[@]} )) && load_descriptions "${templates[@]}"
+(( ${#templates[@]} )) && load_descriptions ${templates[@]+"${templates[@]}"}
 
 # Validate every source before writing anything, so a bad source never leaves partial output.
 for f in ${templates[@]+"${templates[@]}"}; do
-  if [[ -z "${DESCRIPTIONS[$f]:-}" ]]; then
+  lookup_description "$f"
+  if [[ -z "$REPLY" ]]; then
     echo "command template has no description: $f" >&2
     exit 2
   fi
 done
-for cmd in "${SOURCE_ONLY_COMMANDS[@]}"; do
+for cmd in ${SOURCE_ONLY_COMMANDS[@]+"${SOURCE_ONLY_COMMANDS[@]}"}; do
   if [[ -f "$COMMANDS_DIR/$cmd.md" && ! -f "$STOP_DIR/$cmd.md" ]]; then
     echo "missing source-only stop body: $STOP_DIR/$cmd.md" >&2
     exit 2
@@ -174,7 +190,8 @@ for f in ${templates[@]+"${templates[@]}"}; do
   cmd="${f##*/}"
   cmd="${cmd%.md}"
 
-  description="${DESCRIPTIONS[$f]}"
+  lookup_description "$f"
+  description="$REPLY"
   description="${description//\\/\\\\}"
   description="${description//\"/\\\"}"
   skill="$SKILLS_DIR/devspark-$cmd/SKILL.md"
@@ -219,22 +236,22 @@ if [[ "$CHECK" -eq 1 ]]; then
   failed=0
   if [[ ${#skill_drift[@]} -gt 0 ]]; then
     echo "Skill entry-point drift detected for ${#skill_drift[@]} skill(s):"
-    for d in "${skill_drift[@]}"; do echo "  - $d"; done
+    for d in ${skill_drift[@]+"${skill_drift[@]}"}; do echo "  - $d"; done
     failed=1
   fi
   if [[ ${#consumer_drift[@]} -gt 0 ]]; then
     echo "Consumer skill drift detected for ${#consumer_drift[@]} skill(s):"
-    for d in "${consumer_drift[@]}"; do echo "  - $d"; done
+    for d in ${consumer_drift[@]+"${consumer_drift[@]}"}; do echo "  - $d"; done
     failed=1
   fi
   if [[ ${#orphans[@]} -gt 0 ]]; then
     echo "Orphaned skill entry point(s) with no command template:"
-    for d in "${orphans[@]}"; do echo "  - $d"; done
+    for d in ${orphans[@]+"${orphans[@]}"}; do echo "  - $d"; done
     failed=1
   fi
   if [[ ${#consumer_orphans[@]} -gt 0 ]]; then
     echo "Orphaned consumer skill(s) with no command template:"
-    for d in "${consumer_orphans[@]}"; do echo "  - $d"; done
+    for d in ${consumer_orphans[@]+"${consumer_orphans[@]}"}; do echo "  - $d"; done
     failed=1
   fi
   if [[ "$failed" -eq 1 ]]; then

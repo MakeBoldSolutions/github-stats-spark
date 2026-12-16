@@ -37,6 +37,10 @@ $repoRoot = Get-RepoRoot
 $constitutionPath = Join-Path $repoRoot ".knowledge/governance/constitution.md"
 $quickfixDir = Join-Path $repoRoot ".devspark.work/quickfixes"
 $currentBranch = Get-CurrentBranch
+if ($currentBranch -match '^(release/|\d+-hotfix-)') {
+    [Console]::Error.WriteLine('[quickfix] Use /devspark-release-hotfix for a deployed release, not quickfix.')
+    exit 1
+}
 
 # Check constitution exists
 $constitutionExists = Test-Path $constitutionPath

@@ -266,7 +266,7 @@ scrub_stderr() {
     value="$(printf '%s' "$value" \
         | sed -E 's/[Bb]earer[[:space:]]+[A-Za-z0-9._~+/-]+=*/bearer [redacted]/g' \
         | sed -E 's/([Pp]at|[Tt]oken|[Pp]assword|[Ss]ecret|[Aa]uthorization)[[:space:]]*[=:][[:space:]]*[^[:space:]]+/\1=[redacted]/g' \
-        | sed -E 's/\b[A-Za-z0-9_-]{40,}\b/[redacted]/g' \
+        | sed -E 's/[A-Za-z0-9_-]{40,}/[redacted]/g' \
         | tr '\n' ' ' \
         | sed -E 's/[[:space:]]+/ /g; s/^ //; s/ $//')"
     printf '%s' "${value:0:400}"
@@ -329,8 +329,9 @@ CTX_AREA=""; CTX_ITERATION=""; CTX_TYPE=""; CTX_TAGS=""; CTX_REVIEW=""
 # ones this script does not read (platform, repo, review).
 # shellcheck disable=SC2034
 resolve_context() {
-    local fields=()
-    mapfile -t fields < <(get_work_tracking_context "$ARG_ORG" "$ARG_PROJECT" "$ARG_AREA")
+    local fields=() field
+    # bash 3.2 has no mapfile; read the tuple line by line.
+    while IFS= read -r field; do fields+=("$field"); done < <(get_work_tracking_context "$ARG_ORG" "$ARG_PROJECT" "$ARG_AREA")
     CTX_CONFIGURED="${fields[0]:-false}"
     CTX_PLATFORM="${fields[1]:-}"
     CTX_ORG="${fields[2]:-}"
@@ -375,8 +376,8 @@ assert_context() {
 CAP_CLI=""; CAP_EXT=""; CAP_VERSION=""; CAP_MIN=""; CAP_MEETS=""
 
 probe_capability() {
-    local fields=()
-    mapfile -t fields < <(get_azdo_workitem_capability)
+    local fields=() field
+    while IFS= read -r field; do fields+=("$field"); done < <(get_azdo_workitem_capability)
     CAP_CLI="${fields[0]:-false}"
     CAP_EXT="${fields[1]:-false}"
     CAP_VERSION="${fields[2]:-}"
@@ -684,7 +685,7 @@ invoke_patch_write() {
     fi
     args+=(--api-version 7.0)
 
-    invoke_az "${args[@]}"
+    invoke_az ${args[@]+"${args[@]}"}
     PATCH_EXIT=$AZ_EXIT; PATCH_STDOUT="$AZ_STDOUT"; PATCH_STDERR="$AZ_STDERR"
     rm -f "$payload_file"
 }
@@ -803,8 +804,8 @@ op_apply_update() {
             "audit${WORKITEM_TAB}null")"
     fi
 
-    PATCH_NAMES=("${SET_NAMES[@]}")
-    PATCH_VALUES=("${SET_VALUES[@]}")
+    PATCH_NAMES=(${SET_NAMES[@]+"${SET_NAMES[@]}"})
+    PATCH_VALUES=(${SET_VALUES[@]+"${SET_VALUES[@]}"})
     invoke_patch_write "$ID"
     if [[ $PATCH_EXIT -ne 0 ]]; then
         emit_failure 'item_unresolvable' \
@@ -830,7 +831,7 @@ op_apply_update() {
         "verified${WORKITEM_TAB}$verified" \
         "divergence${WORKITEM_TAB}$(json_array_of ${divergent[@]+"${divergent[@]}"})" \
         "refused${WORKITEM_TAB}null" \
-        "audit${WORKITEM_TAB}$(audit_fragment 'apply-update' "$ID" "$REV" "$after_rev" "${SET_NAMES[@]}")")"
+        "audit${WORKITEM_TAB}$(audit_fragment 'apply-update' "$ID" "$REV" "$after_rev" ${SET_NAMES[@]+"${SET_NAMES[@]}"})")"
 }
 
 op_comment() {
@@ -881,7 +882,7 @@ op_comment() {
     # A comment must not disturb the item's own fields. The verification read exists to prove it.
     get_work_item_snapshot "$ID"
     local divergent=() name before after after_rev verified
-    for name in "${WORKITEM_FIELD_NAMES[@]}"; do
+    for name in ${WORKITEM_FIELD_NAMES[@]+"${WORKITEM_FIELD_NAMES[@]}"}; do
         before="$(item_field_from "$before_json" "$(workitem_field_reference "$name")")"
         after="$(item_field "$(workitem_field_reference "$name")")"
         [[ "$before" != "$after" ]] && divergent+=("$(json_str "$name")")
@@ -1012,7 +1013,7 @@ op_apply_create() {
         "url${WORKITEM_TAB}$(json_str "$(organization_url "$CTX_ORG")/$CTX_PROJECT/_workitems/edit/$new_id")" \
         "verified${WORKITEM_TAB}$verified" \
         "divergence${WORKITEM_TAB}$(json_array_of ${divergent[@]+"${divergent[@]}"})" \
-        "audit${WORKITEM_TAB}$(audit_fragment 'apply-create' "$new_id" "" "$after_rev" "${PATCH_NAMES[@]}")")"
+        "audit${WORKITEM_TAB}$(audit_fragment 'apply-create' "$new_id" "" "$after_rev" ${PATCH_NAMES[@]+"${PATCH_NAMES[@]}"})")"
 }
 
 op_verify_link() {
@@ -1023,7 +1024,7 @@ op_verify_link() {
     # Only an explicit reference counts. Nothing here searches for a plausible match, because a
     # wrong guess writes to somebody else's work item.
     local entries=() seen=" " raw number resolves in_area url probe_json
-    for raw in "${REFERENCES[@]}"; do
+    for raw in ${REFERENCES[@]+"${REFERENCES[@]}"}; do
         [[ -z "$raw" ]] && continue
         number="$(reference_id_of "$raw")"
         [[ -z "$number" ]] && exit_usage "not a work item reference: $raw"

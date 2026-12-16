@@ -1,6 +1,6 @@
 ---
 source: "DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
-description: Seal a release from the verified repository delta, sweep .devspark.work retention and archive-eligible work, and keep current knowledge accurate.
+description: Standard release from main with cleanup, archival, optional document publishing, and a retained release branch.
 handoffs:
   - label: Run Final Audit
     agent: devspark-site-audit
@@ -20,6 +20,11 @@ You MUST consider non-empty user input. Load and obey the shared command preambl
 step 1.
 
 ## Purpose
+
+This is the **standard release from `main`**, not a production hotfix. Refuse full release
+execution on any other branch, especially `release/*` and `NNN-hotfix-*`, and route deployed
+fixes to `/devspark-release-hotfix`. Read-only scan scopes do not seal a release.
+Never merge a release branch back to `main`; use `/devspark-cherry-pick` for individual fixes.
 
 Release seals the verified delta between the previous release and HEAD, and is the **sole** command
 that ever moves anything from `.devspark.work/` into `.archive/{YYYY-MM-DD}/` (or the same dated
@@ -48,9 +53,63 @@ scans all run here.
 | `--scope=knowledge` | Evaluate current-knowledge currentness and code/knowledge consistency only                   |
 | `--scope=scan`      | Report candidates only; make no changes                                                      |
 | `--dry-run`         | Print the complete plan without writing files                                                |
+| `--publish-docs`    | Include the approved document corpus, site build, and configured publication target in this release |
+| `--cut <tag>`       | Cut `release/<tag>` later from an existing standard-release tag on `main`; no archive or new version |
+
+## Document publishing
+
+For `--publish-docs`, or an explicit request to publish documentation, apply the following within
+the standard release workflow. The release-context helper still supplies the durable Git delta;
+the calling agent reads the publication request from User Input. Existing release, archive,
+authorization, and `--dry-run` rules continue to apply.
+
+1. Resolve the audience, approved source corpus, review status, and destination from the request
+   and existing publication configuration. Reuse recorded decisions; ask only for missing material
+   information. Publish only the agreed content. Never sweep the repository, `.knowledge/`,
+   `.devspark.work/`, `.devspark/`, or `.archive/` into a public site. Do not read
+   archived content to populate the site. Keep drafts and internal material outside the published
+   corpus unless the owner explicitly includes them.
+2. Reuse the existing site generator, navigation, build commands, and deployment workflow. When
+   the repository has no publishing setup, adapt the three starters under
+   `.devspark/templates/documentation/` (source: `templates/documentation/`):
+   `index-template.md` to the selected docs root's `index.md`, `mkdocs-template.yml` to `mkdocs.yml`,
+   and `github-pages-workflow-template.yml` to `.github/workflows/documentation.yml`. Render the
+   placeholders from the actual project and hosting configuration. Never replace an existing
+   site, configuration, or workflow without an agreed migration. Keep generated output ignored.
+3. Build an audience-oriented landing page and navigation from the approved documents. Every
+   publishable document must be reachable through the landing page, catalog, or section navigation.
+   Use verified sources, preserve attribution, identify the document owner/review state where
+   applicable, and resolve missing citations, broken links, assets, and anchors. Keep explicitly
+   excluded documents out of both the navigation and generated artifact.
+4. Verify the configured canonical URL and project-site base path; a custom domain may use `/`,
+   while a project site normally needs its repository prefix. Use the host's observed/configured
+   URL. Run the existing build and link checks; the MkDocs fallback uses
+   `python -m mkdocs build --strict`. Inspect the resulting landing page, section pages, search,
+   assets, canonical links, and exclusion boundaries. The release must fail when required
+   publication checks fail. A dry run only reports this plan; it creates no files, installs no
+   tools, builds nothing, and publishes nothing.
+5. Include the exact source commit, documentation version, build command, artifact, destination,
+   and existing authorization in step 11's release plan. In a consumer repository,
+   `.devspark/VERSION` is the installed framework version, not the document version; do not change
+   it to version a document release. Use the repository's document version/tag convention.
+6. Publish the verified artifact only to the authorized target through its existing workflow.
+   For GitHub Pages, verify workflow publishing is enabled and use the `github-pages` environment;
+   pull requests validate artifacts without deploying. Report the host's deployment result and
+   check the live landing page and representative document/asset URLs before claiming publication.
+   If host access or authority is unavailable, provide the ready artifact and exact remaining
+   operator action, and report publication as pending.
 
 ## Workflow
 
+0. For `--cut <tag>`, fetch the authorized remote's tags and branches read-only, then use
+   `release-branch.sh cut --tag <tag> --dry-run` (PowerShell: `release-branch.ps1 cut
+   --tag <tag> -DryRun`). Show its exact source SHA and branch; rerun with `--yes` / `-Yes`
+   only after confirmation, then stop. The helper refuses tags absent from `main` and existing
+   release branches. Push only when separately authorized. Do not run the full workflow for a cut.
+   Otherwise require `main` for a full release. Read `.devspark.work/hotfixes/*.json` on current
+   branches and the canonical release history for outstanding ports to `main`; for each open port
+   require a decision to port now, defer with a tracked owner, or mark not needed with a reason.
+   Do not assume an absent local record proves there are no outstanding ports.
 1. Resolve repository or app scope and run the release-context script. Its JSON output is
    diagnostic input for this run only — never commit it to Git under any name (e.g.
    `release-context-*.json`). Check the script's `STRAY_RELEASE_ARTIFACTS` field: any match is a
@@ -184,7 +243,8 @@ scans all run here.
    `{YYYY-MM-DD}/release/` folder (`.archive/{YYYY-MM-DD}/release/` by default; `ARCHIVE_ROOT` names
    it). Release output is never staged under `.devspark.work/`, even temporarily: the archive is the
    only place any of this release's output lives once the run completes.
-10. Bump source version files and the `.devspark/VERSION` stamp where applicable.
+10. Bump source version files and the `.devspark/VERSION` stamp where applicable. For a consumer
+    document release, preserve the installed framework stamp and version the documents themselves.
 11. Show the exact commit, version, and tag plan, including the archive already applied in step 4.
     Require explicit confirmation before the release commit, tags, pushes, or publication;
     `--dry-run` never writes.
@@ -192,6 +252,13 @@ scans all run here.
     checks) against the post-archive workspace. Create the release commit — archive moves, release
     note, version metadata — only after success, create the tag only when authorized, and report
     publication status from the host.
+13. Offer to cut `release/<tag>` from the exact standard-release tag using step 0's helper, not a
+    later `main` tip. Declining leaves the standard release complete; `--cut <tag>` can run later.
+    Record it as a candidate, not deployed. Keep a release branch open while any production target
+    runs that line; after every target supersedes it, lock and retain it, never delete or archive
+    it. A rollback makes the restored line live again. Update the canonical per-repository release
+    history with the tag, branch and verified commit; deployment status comes only from successful
+    deployment records and their pinned artifacts, never a tag or successful build.
 
 Git is the sole history for `.knowledge/`: release never archives it, only corrects it in place or
 deletes it. `.devspark.work/` retained work products and archive-eligible specs/quickfixes are the

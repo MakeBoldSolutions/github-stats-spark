@@ -91,8 +91,8 @@ fi
 # Extract constitution principles
 CONSTITUTION_PRINCIPLES='[]'
 if [[ -f "$CONSTITUTION_PATH" ]]; then
-    CONSTITUTION_PRINCIPLES=$(grep -E '^###\s+' "$CONSTITUTION_PATH" 2>/dev/null | \
-        sed 's/^###\s*//' | \
+    CONSTITUTION_PRINCIPLES=$(grep -E '^###[[:space:]]+' "$CONSTITUTION_PATH" 2>/dev/null | \
+        sed -E 's/^###[[:space:]]*//' | \
         jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo '[]')
 fi
 

@@ -5,7 +5,7 @@
 - Resolved ARCH1 by updating `.devspark/scripts/powershell/site-audit.ps1` to source scan exclusions from `config/spark.yml` and enforce source-scope filtering.
 - Resolved QUAL1 by refactoring `frontend/src/components/DrillDown/RepositoryDetail.jsx` into focused hooks, utility helpers, and section components.
 - Refreshed `.documentation/copilot/audit/2026-05-05_results.md` with rerun evidence showing zero insecure-pattern findings from generated artifact paths.
-- Canonical project changelog remains at .documentation/CHANGELOG.md.
+- Detailed project history is in .knowledge/guides/CHANGELOG.md.
 
 ## [2.1.0] - 2026-04-19
 

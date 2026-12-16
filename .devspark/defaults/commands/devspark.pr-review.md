@@ -118,9 +118,10 @@ principle only when a finding under evaluation cites it. No final discovery swee
    contracts, evidence, or findings — found through shared changed paths, direct dependencies, or
    test inputs; do not audit incoming commits. A merge alone neither invalidates nor preserves
    evidence, and a merge-only update records its new head only after this bounded check completes.
-   If no correction is pending and no relevant behavior changed (for example, only the review file
-   or planning records moved), check evidence validity under verification-contract.md §4.1, set
-   `reviewed_commit` to the current head, refresh the report, and stop.
+   If no correction is pending and no relevant behavior changed (for example, only the review file,
+   planning records, or documentation that no test reads moved), check evidence validity under
+   verification-contract.md §4.1 without rerunning tests, set `reviewed_commit` to the current head,
+   refresh the report, and stop.
 4. **Evaluate.** Evaluate only each submitted correction against its original expectation and
    directly affected behavior, plus the relevant intervening changes from step 3, using §5 Testing
    Validation's evidence rules for proof. Reopen a settled finding or exclusion only by citing its
@@ -551,6 +552,29 @@ Bounds in the other direction: **An improvement you noticed is not a reason to r
 
 **No closeout artifact** is a non-blocking note, not a finding — many routes legitimately produce none. Judge the durable delta as §6 requires and never require the author to run a command to satisfy this section.
 
+### 6e. Spec Disposition (a final PR closes its spec)
+
+Apply this only when the PR's own `.devspark.work/specs/<branch>/work.md` names a Prospective Spec (its
+`Source` line or a `## Spec disposition` section). Otherwise skip it silently and never search for a
+roadmap. The disposition is defined in `/devspark-specify` (Continuity). Read it as recorded evidence;
+do not rediscover leftovers.
+
+| Work record state | Response |
+|---|---|
+| Names a PS but has no `## Spec disposition` section | **`PRD7` (BLOCKING)** — the PR cannot say whether it finishes the spec |
+| `closes_ps` is missing or is not `yes` or `no` | **`PRD7` (BLOCKING)** |
+| A leftover is not `done`, `moved to ps-NN` (an id that exists in the roadmap) or `dropped: <reason>` | **`PRD7` (BLOCKING)** — leftover scope has no owner |
+| `closes_ps: yes` and the PR description or Handoff Notes do not name the spec closeout (the PS to close, and any `stage: post-deploy` evidence still owed) | **`PRD7` (BLOCKING)** — the spec would stay open after merge |
+| `closes_ps: no` with every leftover homed | OK — a slice PR; the leftovers are owned elsewhere |
+| `closes_ps: yes` and the closeout is named | OK — record `Spec closeout: <ps>; awaiting <evidence or none>` under Handoff Notes |
+
+When a roadmap is configured, run the same `roadmap-check audit` used for `/devspark-roadmap` (add
+`--work-root` for the repositories involved) and cite its `disposition-*`, `leftover-target-missing` and
+`ps-closable` findings instead of re-deriving them. The audit is evidence, not a gate; a PR is never
+blocked because another repository is unavailable.
+
+`PRD7 — Spec left open or leftover unhomed (BLOCKING)` joins the `PRD{N}` family: stable `PRD7-{seq}` id, Findings Detail row, Immediate Actions entry.
+
 ### 7. Generate Review Report
 
 Create comprehensive report at `/.devspark.work/pr-review/pr-{PR_NUMBER}.md`:
@@ -597,6 +621,12 @@ from it on every write. Keep unrelated metadata and risk checks:
   review as historical unique concerns. `current_findings`, `current_state_counts`,
   `unresolved_blockers`, `recommendation` and `gate_status` are derived from the current record.
   `max_severity` is `none` when every count other than `con` is zero.
+- `review_state.conditions` holds review obligations that are not findings. Mark a condition
+  `required: true` only when this review can satisfy it itself, for example a reviewer-owned test
+  run required by the constitution or a repository policy. Record gates the review cannot complete
+  before merge as `required: false` with their actual result: hosted CI, coverage gates, branch
+  policies and approval votes. They stay visible as outstanding in the derived summary but never
+  set the local recommendation. Omit any condition you have no evidence for; do not invent one.
 - `risk_rating` and `risk_score` come from `PR_CONTEXT.risk` when present, so predicted risk can be
   compared with the findings above. If `PR_CONTEXT.risk` is null, omit `risk_score` and set
   `risk_rating` to your own assessment.
@@ -781,7 +811,10 @@ findings against the author — no finding ID, no severity, and they do not bloc
 
 *Useful facts that are not defects: behavior matching approved intent, unrelated inherited debt,
 unconfirmed risks (labeled unconfirmed), and deployment information that does not affect approval.
-No ID, no severity, no remediation required in this PR, and never a reason for REQUEST CHANGES.*
+No ID, no severity, no remediation required in this PR, and never a reason for REQUEST CHANGES.
+The review file describes the PR's code and behavior. Problems with the review tooling itself
+(script errors, test-collection quirks, framework workarounds) belong in the §10 chat summary, not
+here.*
 
 [If none, write "None."]
 
@@ -840,7 +873,8 @@ Display a concise summary: the review path, reviewed commit and date, counts of 
 Medium and Low findings and constitution improvements, the Recommendation
 (APPROVE / REQUEST CHANGES / REJECT), and, when blocking findings exist, each blocking finding ID
 with a one-line description. Blocking findings must be resolved or explicitly dispositioned under
-the applicable authority.
+the applicable authority. State outstanding non-blocking conditions (for example pending CI) in one
+line, and report any review-tooling problem here rather than in the review file.
 
 ## Guidelines
 
@@ -855,8 +889,9 @@ Every issue has a specific `file:line`, a 2-5 line code quote, the principle or 
 ### Approval Semantics
 
 - Observations do not imply REQUEST CHANGES.
-- Every REQUEST CHANGES decision must trace to at least one validated blocking finding — several
-  interesting concerns without a legitimate blocker are not a blocking verdict.
+- Every REQUEST CHANGES decision must trace to at least one validated blocking finding or an unmet
+  required review condition. Several interesting concerns without a legitimate blocker are not a
+  blocking verdict, and a pending external gate (for example hosted CI) is never one.
 - APPROVE may coexist with Low observations, deferred work, accepted limitations, and nonblocking
   handoff notes.
 

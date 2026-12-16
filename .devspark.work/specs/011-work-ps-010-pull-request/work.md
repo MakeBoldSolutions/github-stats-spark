@@ -86,7 +86,7 @@ Single administrator; trusted LAN; self-hosted stack; stewarded repositories fro
 - Gates: pytest 768 passed (25 new in `tests/unit/test_pull_requests.py`); black, flake8 clean; mypy
   only the existing yaml stub errors; vitest 29 files / 265 tests; frontend lint, format and build pass.
 - Knowledge: `.knowledge/architecture/self-hosted-stack.md`; guide:
-  `.documentation/guides/DOCKER_DEPLOYMENT.md` (token permissions, Pull requests and CI).
+  `.knowledge/guides/DOCKER_DEPLOYMENT.md` (token permissions, Pull requests and CI).
 - Post-deploy evidence still to collect: registry backup first, the view matches `gh search prs`, a
   merged pull request leaves the list after the next collection.
 

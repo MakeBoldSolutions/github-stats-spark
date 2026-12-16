@@ -54,7 +54,7 @@ spark config --validate
 
 1. Python generates `data/users/{username}/repositories.json` (unified data source)
 2. Frontend builds to `docs/` (a build output; not committed)
-3. GitHub Pages: the self-hosted worker pushes an allowlisted public export of every enabled source to the `pages-data` branch, and `publish-pages.yml` builds and deploys it (see `.documentation/guides/github-pages-publishing.md`)
+3. GitHub Pages: the self-hosted worker pushes an allowlisted public export of every enabled source to the `pages-data` branch, and `publish-pages.yml` builds and deploys it (see `.knowledge/guides/github-pages-publishing.md`)
 
 ## Module Architecture
 
@@ -211,7 +211,7 @@ spark cache --clear  # Or delete .cache/ directory
 - **Don't** hardcode usernames in config (use CLI args or env vars)
 - **Don't** ignore rate limit errors (workflow handles automatically with cache)
 - **Don't** classify `docs/` as stale documentation in harvest/release/archive prompts; it is a publishing source directory for GitHub Pages
-- **Don't** add new primary user guides outside `/.documentation`; approved exceptions in this repo are the root `README.md` and metadata READMEs under `frontend/`, `frontend/public/`, `docs/`, and `output/`
+- **Don't** add new primary user guides outside `/.knowledge`; approved exceptions in this repo are the root `README.md` and metadata READMEs under `frontend/`, `frontend/public/`, `docs/`, and `output/`
 
 ## Key Files Reference
 
@@ -222,7 +222,7 @@ spark cache --clear  # Or delete .cache/ directory
 - [frontend/src/App.jsx](frontend/src/App.jsx) - React app root with routing/state
 - [.github/workflows/publish-pages.yml](.github/workflows/publish-pages.yml) - GitHub Pages deployment from the public export
 - [data/users/markhazleton/repositories.json](data/users/markhazleton/repositories.json) - Unified data contract between backend/frontend
-- [.documentation/memory/constitution.md](.documentation/memory/constitution.md) - Project constitution (NON-NEGOTIABLE rules)
+- [.knowledge/governance/constitution.md](.knowledge/governance/constitution.md) - Project constitution (NON-NEGOTIABLE rules)
 
 ## Constitutional Requirements (MUST Follow)
 
@@ -236,12 +236,12 @@ spark cache --clear  # Or delete .cache/ directory
 8. **Themes**: WCAG AA contrast compliance (4.5:1 for text)
 9. **Demo Account**: Use `MakeBoldSolutions` for all examples
 10. **Versioning**: Semantic versioning (breaking config = MAJOR, new features = MINOR, fixes = PATCH)
-11. **Documentation Location**: Primary user-facing Markdown documentation MUST live in `/.documentation`; approved exceptions are the root README plus metadata READMEs under `frontend/`, `frontend/public/`, `docs/`, and `output/`
+11. **Documentation Location**: Primary user-facing Markdown documentation MUST live in `/.knowledge`; approved exceptions are the root README plus metadata READMEs under `frontend/`, `frontend/public/`, `docs/`, and `output/`
 
 ## Documentation Locations
 
-- User guides: [.documentation/guides/](.documentation/guides/)
-- API reference: [.documentation/api/api-reference.md](.documentation/api/api-reference.md)
-- Feature specs and planning artifacts: [.documentation/specs/](.documentation/specs/)
+- User guides: [.knowledge/guides/](.knowledge/guides/)
+- API reference: [.knowledge/reference/api-reference.md](.knowledge/reference/api-reference.md)
+- Feature specs and planning artifacts: [.devspark.work/specs/](.devspark.work/specs/)
 - Frontend docs: [frontend/README.md](frontend/README.md)
 - GitHub Pages publish source (not documentation corpus): [docs/](docs/)

@@ -12,4 +12,4 @@ while [[ $# -gt 0 ]]; do
     *) args+=("$1"); shift ;;
   esac
 done
-exec python3 "$SCRIPT_DIR/../release-context.py" "${args[@]}"
+exec python3 "$SCRIPT_DIR/../release-context.py" ${args[@]+"${args[@]}"}

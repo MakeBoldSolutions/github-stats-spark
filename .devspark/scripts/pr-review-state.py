@@ -445,10 +445,13 @@ def _derive(record: dict[str, Any]) -> dict[str, Any]:
     pending = [f for f in active if f["status"] == "awaiting-verification"]
     blockers = [f for f in active if f["blocking"]]
     conditions = record.get("conditions", [])
-    unmet = [
+    outstanding = [
         c for c in conditions
-        if isinstance(c, dict) and c.get("required", True) and c.get("result") not in {"pass", "not-applicable"}
+        if isinstance(c, dict) and c.get("result") not in {"pass", "not-applicable"}
     ]
+    unmet = [c for c in outstanding if c.get("required", True)]
+    # Non-required gates (for example hosted CI) never set the recommendation but stay visible.
+    informational = [c for c in outstanding if not c.get("required", True)]
     recommendation = "request-changes" if blockers or unmet else "approve"
     compatibility_findings = [_compatibility_finding(finding) for finding in active]
     current_counts = {
@@ -474,6 +477,7 @@ def _derive(record: dict[str, Any]) -> dict[str, Any]:
         "pending_verification_count": len(pending),
         "unresolved_blockers": len(blockers),
         "unmet_conditions": unmet,
+        "outstanding_informational_conditions": informational,
         "gate_status": "fail" if any(c.get("result") == "fail" for c in unmet) else "pending" if unmet else "pass",
         "recommendation": recommendation,
         "diagnostics": [],
@@ -654,15 +658,22 @@ def _render_views(body: str, record: dict[str, Any]) -> str:
         f"- Unresolved blockers: {derived['unresolved_blockers']}",
         f"- Pending independent verification: {derived['pending_verification_count']}",
         f"- Review conditions: {derived['gate_status']}",
-        f"- Local recommendation: {derived['recommendation']}",
     ]
+    informational = ", ".join(
+        f"{c['condition_id']} ({c.get('result')})" for c in derived["outstanding_informational_conditions"]
+    )
+    if informational:
+        summary_lines.append(f"- Outstanding non-blocking conditions: {informational}")
+    summary_lines.append(f"- Local recommendation: {derived['recommendation']}")
     body = _replace_state_region(body, "summary", "\n".join(summary_lines))
     decision_lines = [
         "## Approval Decision", "",
         f"**Recommendation**: {derived['recommendation'].replace('-', ' ').upper()} — derived from current blockers and applicable review conditions.",
         "",
-        "*This local recommendation does not cast a hosted approval vote or authorize merge.*",
     ]
+    if informational:
+        decision_lines += [f"Outstanding non-blocking conditions, not verified by this review: {informational}.", ""]
+    decision_lines.append("*This local recommendation does not cast a hosted approval vote or authorize merge.*")
     return _replace_state_region(body, "decision", "\n".join(decision_lines))
 
 
@@ -721,7 +732,8 @@ def _verify_git_context(event: dict[str, Any], repo_root: Path, review_path: Pat
         if result.returncode:
             raise StateError("wrong-correction-context", "Git could not validate the evaluated correction context.",
                              "event", "Re-run the focused evaluation against a valid committed context.")
-        return result.stdout.strip()
+        # rstrip only: strip() would eat the leading space of " M path" and corrupt the first status line.
+        return result.stdout.rstrip()
     try:
         git("cat-file", "-e", f"{correction}^{{commit}}")
         git("cat-file", "-e", f"{evaluated}^{{commit}}")

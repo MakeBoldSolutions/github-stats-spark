@@ -195,6 +195,10 @@ def main() -> int:
     args, _ = parser.parse_known_args()
 
     repo = repository_root()
+    current_branch = git(repo, "branch", "--show-current")
+    if re.match(r"^(release/|\d+-hotfix-)", current_branch):
+        print("[release] Use /devspark-release-hotfix on release/hotfix branches.", file=sys.stderr)
+        return 1
     limit = max(1, args.sample_limit)
     last_tag = git(repo, "describe", "--tags", "--abbrev=0")
     base_ref = args.from_ref or last_tag

@@ -45,6 +45,11 @@ and nothing the change does not need.
 
 ## Understand
 
+For document work, establish the audience, decision context, approved sources, document owner,
+review path, and intended publication target as part of the same bounded delta. Reuse information
+already supplied by the user or repository. These are the document's acceptance criteria, not a
+separate workflow or a requirement to produce a planning bundle.
+
 1. Treat the user's request as the source of intent. Identify the desired outcome, the observable
    acceptance evidence, and material exclusions for the first useful increment. A smaller increment
    must still satisfy the requested outcome unless the developer authorizes splitting it. Derive
@@ -112,7 +117,8 @@ This applies **only when the developer explicitly names a Prospective Spec** fro
 matching PS, and never mention roadmaps.
 
 Run `roadmap-check.sh locate <id> --json` (or `roadmap-check.ps1 locate <id> -Json`), adding
-`--root <path>` when the developer gave a roadmap location. Use the team script override under `.devspark.work/scripts/bash/roadmap-check.sh`
+`--root <path>` when the developer gave a roadmap location. When they gave a PS path, pass it unchanged
+in place of the id. Use the team script override under `.devspark.work/scripts/bash/roadmap-check.sh`
 (or `powershell/roadmap-check.ps1`) when present; otherwise use `.devspark/scripts/` in installed
 repos or `scripts/` in the DevSpark source repo. Read the PS at `ITEM.path` (relative to `ROADMAP_ROOT`) as intake
 context: its outcome, current reality, scope and standalone boundary, future-health expectations,
@@ -128,7 +134,10 @@ workflow below. When `REQUESTED_SUPPORTING` is nonempty, also read that supporti
   original work as a new delivery; let the developer choose any distinct follow-on.
 - When the outcome looks larger than one independently shippable increment, say so and suggest
   `/devspark-roadmap` to right-size it. Do not split it here.
-- Do not edit the roadmap or the PS. Recording delivery progress is `/devspark-roadmap`'s job.
+- Do not edit the roadmap or the PS. Recording delivery progress and closing the PS is
+  `/devspark-roadmap`'s job, but this branch owns saying whether it finishes the PS: record the
+  **Spec disposition** (see Continuity) in `work.md` and state at the outset which part of the PS this
+  branch delivers and whether it is the final one.
 - The PS id is planning traceability. It may appear in the branch description, `work.md`, a commit
   message, or the pull request description, but never in shipped code, tests, or `.knowledge/`. Pass
   the PS id and title (for example `ps-004 storage format v2`), not its path or `--root`, as the
@@ -199,6 +208,25 @@ lost between sessions, create or update only
 - Required obligations, only for an applicable mandatory control, each naming its authority
   (assurance-contract.md §13); an unchecked one, or one checked without an evidence reference, blocks
   delivery
+- A `## Spec disposition` section, required whenever a Prospective Spec was named (otherwise omit it):
+
+  ```markdown
+  ## Spec disposition
+
+  ps: ps-NNN
+  closes_ps: yes | no
+
+  | Leftover | Disposition |
+  |---|---|
+  | <scope in the PS this branch does not finish> | done / moved to ps-NNN / dropped: <reason> |
+  ```
+
+  `closes_ps: yes` means this branch's merged PR plus any `stage: post-deploy` evidence completes the
+  PS; `no` means it delivers one slice and every leftover is owned elsewhere. List every piece of the
+  PS this branch leaves unfinished as a leftover row, or write `none`. Each is `done`, `moved to`
+  an existing PS id (create the new PS with `/devspark-roadmap` first), or `dropped:` with a reason.
+  A leftover is never left open inside the PS. Do not set `Status: Complete` while any leftover row
+  is blank or open, or while `closes_ps` is unset.
 
 Use `**Status**: In Progress` while work remains. Do not repeat facts recoverable from Git or point
 code, tests, or `.knowledge/` back to this temporary record. Mark it `Complete` when the work is

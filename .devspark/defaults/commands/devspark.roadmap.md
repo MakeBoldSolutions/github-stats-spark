@@ -1,6 +1,6 @@
 ---
 source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
-description: Optional roadmap planning. Establish product direction, record and right-size Prospective Specs, review delivery evidence for drift, and keep the roadmap structurally consistent, without touching code, tests, or Knowledge.
+description: Optional roadmap planning. Discover the product Vision with the developer, ground current reality in repository evidence, explore paths across the gap, and keep right-sized Prospective Specs, delivery drift, and roadmap structure in view, without touching code, tests, or Knowledge.
 handoffs:
   - label: Start Delivery
     agent: devspark-specify
@@ -21,6 +21,8 @@ for example:
 
 ```text
 /devspark-roadmap establish a roadmap for this application
+/devspark-roadmap help me define the vision for this product
+/devspark-roadmap should we evolve or replace the sync engine?
 /devspark-roadmap add a Prospective Spec for exporting reports
 /devspark-roadmap is ps-004 right-sized?
 /devspark-roadmap what is ready to start?
@@ -35,12 +37,21 @@ for example:
 Load and obey the shared preamble contract core at `/.devspark/templates/command-preamble-contract.md`
 (installed repos) or `templates/command-preamble-contract.md` (source repos) before proceeding.
 
-A roadmap is **optional shift-left planning**: it records where the application is going and the
-right-sized increments that get it there. It is not a project-management system, a second delivery
-lifecycle, or a gate. DevSpark works exactly as before without one; no development, fix, experiment, or
-release requires a roadmap.
+A roadmap is **optional shift-left planning**: a product Vision, and the current best path from
+today's application to it, in right-sized increments. It is not a project-management system, a second
+delivery lifecycle, or a gate. DevSpark works exactly as before without one; no development, fix,
+experiment, or release requires a roadmap.
 
-> Roadmap the direction. Deliver through one flow. Measure outcomes. Adapt deliberately.
+> The Vision defines the destination. The Roadmap discovers the journey.
+
+It keeps two artifacts with distinct responsibilities, and the template defines both:
+
+- **Vision** (`VISION_FILE`, normally `vision.md`): product intent. What we are building, why it
+  matters, and what success looks like. Stable, and free of plans, tasks, and technology choices
+  unless one is a nonnegotiable product constraint.
+- **Roadmap** (`ROADMAP_FILE`, normally `roadmap.md`, with its Prospective Specs): delivery strategy.
+  Given what exists today, the most effective path to the Vision. It links the Vision rather than
+  repeating it, and delivery specifications own execution detail.
 
 The structure, Prospective Spec (PS) shape, and status vocabulary are in
 `/.devspark/templates/roadmap-template.md` (installed) or `templates/roadmap-template.md` (source).
@@ -60,8 +71,8 @@ This command plans. It never delivers.
   proposed PS.
 - Never invoke `/devspark-specify` or any delivery command. Starting delivery is always an explicit
   developer action.
-- Recommend; do not decide. Product priorities, architectural direction, sizing, and status changes
-  are written only after the developer approves them in this conversation.
+- Recommend; do not decide. The Vision, product priorities, architectural direction, sizing, and
+  status changes are written only after the developer approves them in this conversation.
 
 ## Locate the Roadmap
 
@@ -79,26 +90,141 @@ explicitly given or configured; that explicit selection is the write authorizati
 nearby planning directory or assume permission to write one. If the developer names a location
 without `--root`, rerun the script with `--root <path>` rather than guessing.
 
-When `PRESENT` is `false` and the request is not to establish a roadmap, say that no roadmap exists at
-`ROADMAP_ROOT`, note that one is optional, and stop.
+When `PRESENT` is `false` and the request is not to establish a roadmap or define its Vision, say that
+no roadmap exists at `ROADMAP_ROOT`, note that one is optional, and stop.
 When a configured external roadmap is absent, report the missing location and stop even for an
 establish request. The developer can explicitly choose that location with `--root` to authorize
 establishing it; never recreate a missing shared checkout automatically.
+
+## Vision, Reality, Delta, Journey
+
+**Size the thinking to the request.** Run this sequence only as far as the request needs: in full
+when establishing a roadmap, or when the destination or the path is genuinely in question. Routine
+requests (add or right-size a PS, what is ready, check, record a decision, resolve an item) use the
+existing Vision and roadmap as context and skip discovery. When `VISION_PRESENT` is `true`, reuse
+`VISION_FILE`; never rediscover it to answer a routine request. A roadmap without a Vision remains
+valid: offer to establish one only when the developer revises direction. Ask only questions whose
+answers change the plan, a few at a time. Rigorous thinking, lightweight artifacts: the methodology
+serves the work and never becomes the work.
+
+### 1. Vision: the destination
+
+When no Vision exists and the developer is establishing a roadmap or defining the product, hold a
+conversational discovery across five dimensions: **Purpose** (who it is for, the problem, the
+outcomes), **Attributes** (what the finished product feels like, its essential qualities and
+nonfunctional characteristics), **Capabilities** (what users must accomplish, and what valuable
+possibilities might have been overlooked), **Boundaries** (what it is not, what to exclude, what
+complexity to avoid), and **Success** (how to recognize the product meets its vision, and what
+"complete" means). A developer with clear intent can state it at once; synthesize it rather than
+interrogate.
+
+Contribute, do not transcribe. Challenge ambiguity and contradictions, separate desired outcomes from
+implementation choices, and suggest missing considerations and capabilities the developer may not
+have considered. Use divergent thinking (several genuinely different ways to deliver the value) and
+inversion (how could the experience be terrible; which attractive features would distract from the
+purpose) when they sharpen the picture. They are thinking tools, not questionnaires; never pad to a
+count. Use repository knowledge to ask better questions: rather than asking whether the application
+supports something the code already establishes, explain what exists, with evidence, and ask whether
+it fits the desired attributes. **The existing repository establishes the starting point, not the
+limits of the Vision.**
+
+**Confirm before establishing it.** Present a concise synthesis, name material ambiguities or
+contradictions, and invite corrections. Write `VISION_FILE` only after the developer explicitly
+confirms it; silence is not approval. Do not plan the journey until the destination is sufficiently
+understood.
+
+### 2. Current reality: the starting point
+
+For an existing application, read what bears on the Vision: entry points, architecture and module
+boundaries, features and behavior, configuration and dependencies, tests and verification evidence,
+documentation and recorded decisions, and operational and integration constraints. Classify each
+relevant capability as **verified**, **partial**, **documented but unverified**, **missing**, or
+**unknown**, and cite the evidence for every consequential finding. Current code outranks outdated
+documentation. For a greenfield product, state that no implementation exists and never invent
+current-state findings.
+
+### 3. Vision Delta: what must change
+
+Compare the Vision with current reality and classify each meaningful difference as **Keep**,
+**Improve**, **Add**, **Remove**, or **Investigate**, across behavior, user experience, architecture,
+performance, security, reliability, and maintainability as relevant. Separate essential gaps from
+optional enhancements, and look for one decision that resolves several gaps. The Delta says what must
+change, not how, and not every gap becomes a PS.
+
+### 4. Alternative paths
+
+Before committing to a consequential direction, explore the solution space. Consider up to five
+meaningfully different approaches: evolve the current architecture, refactor or modularize parts,
+replace a limiting subsystem, reimagine the architecture, or simplify the product so less needs
+building. Apply inversion: how could the path become needlessly complicated, which assumptions would
+mislead, which debt would it preserve, what would create the greatest maintenance burden, and how
+could every requested feature ship without producing a useful product? Compare the real contenders on
+Vision alignment, user and business value, effort, migration cost, complexity, technical risk,
+maintainability, reversibility, and time to useful delivery, then recommend one and explain the
+consequential tradeoffs. Keep the analysis proportional: a reversible or routine choice needs a
+sentence, not a matrix, and never a separate alternatives document.
+
+### 5. Evolve, modernize, or replace
+
+Where the foundation itself is in question, weigh, per subsystem, **evolving** it, **modernizing
+selectively** (keep the valuable capabilities, replace the limiting components or boundaries), or
+**replacing** it while retaining its knowledge, algorithms, tests, data, and proven behavior. Favor
+neither preservation nor replacement by default. Ask: *if we were building this product today, knowing
+what we know now, would we choose this architecture?* A negative answer prompts investigation, not
+automatic replacement. AI lowers the cost of writing code, not of recreating reliable behavior: weigh
+migration, integration, verification, operations, and hidden business rules. When the answer hinges on
+a consequential uncertainty, propose the smallest inexpensive experiment that would settle it.
+**Preserve value, not code. Replace constraints, not history.** Record the chosen direction and its
+rationale in the roadmap's Strategy.
+
+### 6. Journey: learning-oriented increments
+
+Divide the path into Prospective Specs. Each names its outcome, the Delta gap it closes, the smallest
+useful implementation or experiment, its dependencies, the evidence that shows success, and what it
+must teach before later commitments rely on it. Prefer working vertical slices over technical layers,
+take on consequential uncertainty early when that reduces downstream risk, and add an experiment only
+where it materially improves a decision. Elaborate progressively: near-term increments are concrete
+PSs; medium-term work names expected capabilities, dependencies, and decisions; long-term work stays
+directional, with no PS for distant work that is likely to change.
+
+### Two cadences
+
+The Vision changes only when the destination changes (purpose, capabilities, attributes, boundaries,
+or success criteria), never because implementation became difficult, and only with the developer's
+confirmation. The roadmap changes when delivery is verified, repository reality changes, an experiment
+produces evidence, an assumption is disproven, an architectural decision changes, a new dependency or
+constraint appears, or a better path becomes apparent. At a meaningful learning point (an experiment
+result, a disproven assumption, a completed near-term horizon) ask *knowing what we know now, would we
+still choose this path?* and propose a change of strategy only when the evidence warrants it. Replace
+the current assessment rather than appending an activity log; Decisions keep the significant history.
 
 ## Requests
 
 Interpret the request and do only what it needs. One request may combine several of these.
 
-**Establish or revise the roadmap.** Create or update `ROADMAP_FILE` under `ROADMAP_ROOT` (normally
-`roadmap.md`) from the template: direction, current baseline, themes, and decisions. Assess the
-existing application first so the baseline is factual, citing paths, commits, and observed behavior.
-Propose the direction and themes; write them once the developer agrees.
+**Establish the roadmap.** Work through Vision, Reality, Delta, and Journey above, in proportion to
+the product. Write `VISION_FILE` once the developer confirms the Vision. Then propose the roadmap from
+the template: a Vision link and summary, evidence-backed Current Reality, the Vision Delta, the
+Strategy and the alternatives it beat, significant uncertainties and experiments, and the Journey with
+its near-term PSs. Write `ROADMAP_FILE` (normally `roadmap.md`) under `ROADMAP_ROOT` once the
+developer agrees.
+
+**Define or revise the Vision.** Run step 1 against the existing `VISION_FILE`, if any, and show the
+proposed change and why. Write it only after the developer confirms. Then check whether the roadmap's
+Delta, Strategy, or Journey must follow, and propose only those changes.
+
+**Revise the roadmap or its strategy.** For a question such as evolve-versus-replace, or a new
+direction, apply steps 2 to 6 as far as the decision needs, and record a resulting decision with its
+basis. Leave the Vision unchanged unless the destination itself changed. An overview written before
+Vision support (`Direction`, `Current Baseline`, `Themes`) stays valid; move it to the template's
+shape only when revising it, never just to conform.
 
 **Add a Prospective Spec.** Use `NEXT_ID` from the script output; ids are permanent and never reused.
-Create `specs/<id>-<slug>.md` from the template with `status: proposed`, link it from the relevant
-theme in `ROADMAP_FILE`, and keep it concise. A PS records the outcome, current reality, scope and
-standalone shipping boundary, future health, dependencies and decisions, and completion expectations.
-It never contains implementation tasks, file-by-file plans, test inventories, line-level
+Create `specs/<id>-<slug>.md` from the template with `status: proposed`, link it from the Journey (or
+the relevant theme of an older overview) and from the Vision Delta gap it closes, and keep it concise.
+A PS records the outcome and the gap it closes, current reality, scope and standalone shipping
+boundary, future health, dependencies and decisions, and completion expectations, including what it
+must teach. It never contains implementation tasks, file-by-file plans, test inventories, line-level
 instructions, or status audits.
 
 **Review and right-size a PS.** Apply the right-sizing test: *if this PS were completed and every
@@ -118,20 +244,21 @@ Check that it is:
 An undersized PS usually depends on unfinished work; propose merging it into the outcome it serves. An
 oversized PS combines separately shippable outcomes; propose a decomposition with ids, before
 delivery starts. Do not split to meet a size, duration, or repository-count target, and do not turn a
-PS into a general cleanup initiative unless cleanup is itself the shippable outcome. Mark a PS `ready`
-only when the developer accepts its boundary.
+PS into a general cleanup initiative unless cleanup is itself the shippable outcome. Keep a PS
+`proposed` until it is handed to `/devspark-specify`. Existing `ready` items remain valid; do not
+require migration or mark new items `ready`.
 
 **Evaluate dependencies and future health.** Explain which delivered prerequisites a PS relies on,
 which related technical debt it should leave cleaner, and which credible future options it must not
 close off. Do not create refactoring quotas, speculative abstractions, architecture scores, or debt
 approval gates.
 
-**Recommend what is ready.** `UNBLOCKED` lists `proposed` and `ready` items with no recorded
+**Recommend what is ready.** `UNBLOCKED` lists `proposed` and existing `ready` items with no recorded
 `blockers` whose dependencies are complete, or recorded as complete in the live overview's Delivered
 section (`ARCHIVED` maps historical ids to `complete`, `dropped`, or `unknown`). An archive link alone has unknown status and never
 satisfies a dependency. Confirm unknown status from current code and Git delivery evidence, then
 record the developer-approved status in Delivered; never read the archived copy.
-Combine it with the roadmap's themes and current evidence to recommend a next PS and say why. The
+Combine it with the roadmap's Journey (or themes), the Vision Delta, and current evidence to recommend a next PS and say why. The
 developer chooses.
 
 **Review progress and drift.** Compare each affected PS with delivery evidence: branches, commits,
@@ -139,18 +266,31 @@ merged history, code, tests, and current Knowledge. For a shared roadmap, inspec
 repository or repositories; if they are unavailable, report the missing evidence. Distinguish:
 
 - **Tracking drift**: recorded status or `delivery` references disagree with the evidence;
-- **Product drift**: what was delivered, or what is being prioritized, diverges from the intended
-  outcomes and direction.
+- **Product drift**: what was delivered, or what is being prioritized, diverges from the Vision and
+  the intended outcomes.
 
 Present the evidence and a recommended correction for each. Code and Git evidence outrank a stale
 planning claim. Merged is not necessarily deployed and deployed is not necessarily activated; record
-only what the evidence shows, never invent deployment or activation. Update only the affected items,
-replace their current assessment rather than appending review logs, and never rewrite direction,
-decisions, or priorities from an automated finding.
+only what the evidence shows, never invent deployment or activation. Once the developer approves, bring
+Current Reality and the Vision Delta up to date with verified delivery, and reassess the path at a
+meaningful learning point (see Two cadences). Update only the affected items, replace their current
+assessment rather than appending review logs, and never rewrite the Vision, direction, decisions, or
+priorities from an automated finding.
 
 **Record a decision.** Add a developer-approved planning decision, with its basis, to the roadmap's
 Decisions section (or to the PS it shapes). Record significant decisions and changes of direction
 only, not every observation.
+
+**Close from delivery.** A merged final PR closes its PS; nobody revisits a spec afterward. Run
+`roadmap-check audit` (add `--work-root <dir or glob>` for each repository whose work records deliver
+the roadmap; the default is `.devspark.work/specs`) and report its findings: a work record with
+`closes_ps: yes` whose PS is still open (`ps-closable`), a Complete record whose leftovers are not all
+done, moved to an existing PS or dropped with a reason (`disposition-incomplete`,
+`leftover-target-missing`), an umbrella PS whose `slices` are all resolved (`ps-open-after-slices`), and
+an active PS no work record names (`ps-active-without-work`). For each closable PS, confirm the evidence
+(merged PR, and recorded evidence for every `stage: post-deploy` item) and then resolve it as below.
+Leftover scope becomes a new PS before the old one closes; never keep it open inside the closed PS.
+An umbrella lists its slice PS ids in `slices` and has no remaining-work list of its own.
 
 **Resolve an item.** With the developer's confirmation, set `status: complete` (citing at least one
 `delivery` reference) or `status: dropped` (keeping the reason in the PS), then run the repair below to

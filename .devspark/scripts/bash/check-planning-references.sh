@@ -50,7 +50,7 @@ ALWAYS_EXCLUDED_FILES=("AGENTS.md" "CHANGELOG.md")
 # never legitimately appear in either. A tests/ directory at any depth is excluded by default to keep the
 # routine gate low-noise; pass --include-tests for a stricter, human-reviewed audit pass, since a
 # real leak can hide in a test file's own comment/docstring rather than its fixture data.
-GENERIC_ID_EXCLUDED=("${ALWAYS_EXCLUDED[@]}" "templates/" ".github/" "site/src/")
+GENERIC_ID_EXCLUDED=(${ALWAYS_EXCLUDED[@]+"${ALWAYS_EXCLUDED[@]}"} "templates/" ".github/" "site/src/")
 [[ "$INCLUDE_TESTS" == false ]] && GENERIC_ID_EXCLUDED+=("tests/")
 ID_PATTERN='\bFR-[0-9]{3}\b|\bT[0-9]{3}\b|\bQF-[0-9]{4}-[0-9]{3}\b'
 
@@ -64,7 +64,7 @@ is_excluded() {
 
 is_excluded_file() {
     local path="$1"
-    for name in "${ALWAYS_EXCLUDED_FILES[@]}"; do
+    for name in ${ALWAYS_EXCLUDED_FILES[@]+"${ALWAYS_EXCLUDED_FILES[@]}"}; do
         [[ "$path" == "$name" ]] && return 0
     done
     return 1
@@ -74,10 +74,10 @@ BRANCH_FINDINGS=()
 ID_FINDINGS=()
 
 while IFS= read -r file; do
-    is_excluded "$file" "${ALWAYS_EXCLUDED[@]}" && continue
+    is_excluded "$file" ${ALWAYS_EXCLUDED[@]+"${ALWAYS_EXCLUDED[@]}"} && continue
     is_excluded_file "$file" && continue
     in_generic_scope=true
-    is_excluded "$file" "${GENERIC_ID_EXCLUDED[@]}" && in_generic_scope=false
+    is_excluded "$file" ${GENERIC_ID_EXCLUDED[@]+"${GENERIC_ID_EXCLUDED[@]}"} && in_generic_scope=false
     [[ "$INCLUDE_TESTS" == false && "$file" == *"/tests/"* ]] && in_generic_scope=false
 
     if [[ -n "$BRANCH" ]]; then

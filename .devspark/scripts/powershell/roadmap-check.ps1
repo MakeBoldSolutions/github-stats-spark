@@ -5,6 +5,7 @@ param(
     [Parameter(Position = 0, ValueFromRemainingArguments)]
     [string[]]$Arguments,
     [string]$Root,
+    [string[]]$WorkRoot,
     [switch]$Apply,
     [switch]$Json
 )
@@ -18,6 +19,7 @@ if (-not $python) {
 }
 $engineArgs = @()
 if ($Root) { $engineArgs += @('--root', $Root) }
+foreach ($work in $WorkRoot) { $engineArgs += @('--work-root', $work) }
 if ($Apply) { $engineArgs += '--apply' }
 if ($Json) { $engineArgs += '--json' }
 $engineArgs += $Arguments

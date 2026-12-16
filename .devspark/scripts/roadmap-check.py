@@ -7,6 +7,11 @@ Commands:
   repair         Plan deterministic mechanical repairs (item placement, broken local links).
                  Writes nothing unless --apply is given, and never writes outside the roadmap root.
   locate <id>    Read-only. Report one Prospective Spec and the status of its dependencies.
+  audit          Read-only. Compare Prospective Spec status with the work records that deliver it
+                 (--work-root, repeatable; a directory of <branch>/work.md records or a glob). Reports
+                 a spec whose closing work is Complete but whose status is still open, a Complete
+                 record whose leftovers are not all done, moved to an existing spec, or dropped with a
+                 reason, and an umbrella whose slices are all resolved.
 
 The roadmap root is --root, else `roadmap.root` in .devspark.work/devspark.json, else
 .devspark.work/roadmap/. A missing roadmap is a normal state, never an error. Nothing here reads
@@ -16,6 +21,7 @@ the network, changes Git state, advances a status, or touches application files.
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -26,9 +32,9 @@ from pathlib import Path
 import yaml
 
 DEFAULT_ROOT = ".devspark.work/roadmap"
-STATUSES = ("proposed", "ready", "active", "complete", "dropped")
+STATUSES = ("proposed", "ready", "active", "complete", "dropped")  # ready remains valid for existing roadmaps
 RESOLVED = {"complete", "dropped"}
-FIELDS = {"id", "title", "status", "order", "depends_on", "blockers", "delivery"}
+FIELDS = {"id", "title", "status", "order", "depends_on", "blockers", "delivery", "slices"}
 REQUIRED = ("id", "title", "status")
 ID = re.compile(r"^ps-(\d{3,})$")
 FILENAME = re.compile(r"^(ps-\d{3,})(?:-[a-z0-9][a-z0-9-]*)?\.md$")
@@ -38,6 +44,15 @@ FRONTMATTER = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.
 LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)")
 DELIVERED = re.compile(r"^- \[[^\]\n]*\]\(([^)\s]+)\) — (complete|dropped|unknown); archived(?: with release [^\r\n]+)?[ \t]*\r?$", re.M)
 COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
+DEFAULT_WORK = ".devspark.work/specs"
+WORK_STATUS = re.compile(r"^\*\*Status\*\*:\s*(.+?)\s*$", re.M | re.I)
+WORK_SOURCE = re.compile(r"^\*\*Source\*\*:.*?\b(ps-\d{2,})\b", re.M | re.I)
+DISPOSITION = re.compile(r"^##[ \t]+Spec disposition[ \t]*\r?\n(.*?)(?=^##[ \t]|\Z)", re.M | re.S | re.I)
+DISPOSITION_PS = re.compile(r"^\W*ps\W*:\W*(ps-\d{2,})\b", re.M | re.I)
+DISPOSITION_CLOSES = re.compile(r"^\W*closes_ps\W*:\W*(yes|no)\b", re.M | re.I)
+LEFTOVER_DONE = re.compile(r"^done\b", re.I)
+LEFTOVER_MOVED = re.compile(r"^moved to (ps-\d{2,})\b", re.I)
+LEFTOVER_DROPPED = re.compile(r"^dropped:\s*\S", re.I)
 TIMEOUT = 30
 # Repository areas a roadmap root may never sit in: durable truth, history, framework-managed files,
 # delivery records, and work areas that every release sweeps.
@@ -137,29 +152,31 @@ def canonical_id(value: str, legacy: bool) -> str:
     return f"ps-{int(match.group(1)):03d}" if match else value
 
 
-def roadmap_layout(root: Path) -> tuple[Path, bool, bool, dict[Path, str]]:
+def markdown_filename(value: object) -> bool:
+    return isinstance(value, str) and value.endswith(".md") and Path(value).name == value and "\\" not in value
+
+
+def roadmap_layout(root: Path) -> tuple[Path, Path, bool, bool, dict[Path, str]]:
     config = root / ".devspark-roadmap.json"
     if config.is_symlink():
         raise UsageError("roadmap layout configuration must not be a symbolic link")
     if not config.exists():
-        return root / "roadmap.md", False, False, {}
+        return root / "roadmap.md", root / "vision.md", False, False, {}
     if not config.is_file():
         raise UsageError("roadmap layout configuration must be a regular file")
     try:
         layout = json.loads(read_text(config))
     except (OSError, ValueError) as error:
         raise UsageError(f"invalid roadmap layout configuration: {error}") from error
-    allowed = {"overview", "legacy_ids", "preserve_paths", "supporting_files"}
+    allowed = {"overview", "vision", "legacy_ids", "preserve_paths", "supporting_files"}
     if not isinstance(layout, dict) or set(layout) - allowed:
         raise UsageError("roadmap layout has unsupported fields or is not an object")
     overview = layout.get("overview", "roadmap.md")
-    if (
-        not isinstance(overview, str)
-        or not overview.endswith(".md")
-        or Path(overview).name != overview
-        or "\\" in overview
-    ):
+    if not markdown_filename(overview):
         raise UsageError("roadmap overview must be a Markdown filename directly inside the roadmap root")
+    vision = layout.get("vision", "vision.md")
+    if not markdown_filename(vision) or vision.lower() == overview.lower():
+        raise UsageError("roadmap vision must be a Markdown filename directly inside the roadmap root, distinct from the overview")
     legacy = layout.get("legacy_ids", False)
     if not isinstance(legacy, bool):
         raise UsageError("roadmap layout legacy_ids must be a boolean")
@@ -194,7 +211,7 @@ def roadmap_layout(root: Path) -> tuple[Path, bool, bool, dict[Path, str]]:
         if not ID.fullmatch(identity):
             raise UsageError(f"supporting file {name!r} must name a valid Prospective Spec id")
         supporting[path] = identity
-    return root / overview, legacy, preserve_paths, supporting
+    return root / overview, root / vision, legacy, preserve_paths, supporting
 
 
 def planning_repository(repo: Path, root: Path) -> Path:
@@ -217,12 +234,13 @@ class Roadmap:
         self.source = source
         self.specs = root / "specs"
         self.complete = self.specs / "complete"
-        self.overview, self.legacy_ids, self.preserve_paths, self.supporting = roadmap_layout(root)
+        self.overview, self.vision, self.legacy_ids, self.preserve_paths, self.supporting = roadmap_layout(root)
         self.archive = planning_repository(repo, root) / ".archive"
         self.items: list[dict[str, object]] = []
         self.findings: list[dict[str, object]] = []
         self.archived: dict[str, str] = {}
-        self.present = self.overview.is_file() or self.specs.is_dir()
+        self.delivered: dict[str, set[str]] = {}  # id -> archived file names in live Delivered records
+        self.present = self.overview.is_file() or self.vision.is_file() or self.specs.is_dir()
         if self.present:
             self.load()
             self.check()
@@ -237,7 +255,7 @@ class Roadmap:
         return not path.is_symlink() and inside(path, self.root)
 
     def documents(self) -> list[Path]:
-        found = [self.overview] if self.overview.is_file() and self.safe(self.overview) else []
+        found = [path for path in (self.overview, self.vision) if path.is_file() and self.safe(path)]
         return found + [item["_path"] for item in self.items] + list(self.supporting)  # type: ignore[misc]
 
     def filename_id(self, filename: str) -> str:
@@ -252,8 +270,9 @@ class Roadmap:
         return sorted(paths, key=lambda p: p.as_posix())
 
     def load(self) -> None:
-        if self.overview.is_file() and not self.safe(self.overview):
-            self.finding("unsafe-path", "error", self.overview, "is a symbolic link or resolves outside the roadmap root; it is never read or written")
+        for document in (self.overview, self.vision):
+            if document.is_file() and not self.safe(document):
+                self.finding("unsafe-path", "error", document, "is a symbolic link or resolves outside the roadmap root; it is never read or written")
         for path in self.candidates():
             if not self.safe(path):
                 self.finding("unsafe-path", "error", path, "is a symbolic link or resolves outside the roadmap root; it is never read or written")
@@ -295,11 +314,14 @@ class Roadmap:
             order = None
         depends = as_list(meta.get("depends_on"))
         delivery = as_list(meta.get("delivery"))
+        slices = as_list(meta.get("slices"))
         blockers = meta.get("blockers", [])
         if depends is None:
             self.finding("malformed-metadata", "error", path, "depends_on must be a list of ids")
         if delivery is None:
             self.finding("malformed-metadata", "error", path, "delivery must be a list of references")
+        if slices is None:
+            self.finding("malformed-metadata", "error", path, "slices must be a list of ids")
         if not isinstance(blockers, list) or not all(isinstance(value, str) and value.strip() for value in blockers):
             self.finding("malformed-metadata", "error", path, "blockers must be a list of non-empty descriptions")
             blockers = []
@@ -311,6 +333,7 @@ class Roadmap:
             "depends_on": [canonical_id(value, self.legacy_ids) for value in (depends or [])],
             "blockers": blockers,
             "delivery": delivery or [],
+            "slices": [canonical_id(value, self.legacy_ids) for value in (slices or [])],
             "path": display(path, self.root),
             "_path": path,
         }
@@ -326,6 +349,12 @@ class Roadmap:
                 paths = ", ".join(str(item["path"]) for item in group)
                 for item in group:
                     self.finding("duplicate-id", "error", item["_path"], f"id {identity} is used by more than one file: {paths}")  # type: ignore[arg-type]
+            for item in group:
+                # The same file name is the same item, for example while an interrupted release resumes.
+                path = item["_path"]
+                earlier = sorted(name for name in self.delivered.get(identity, ()) if name.lower() != path.name.lower())  # type: ignore[union-attr]
+                if earlier:
+                    self.finding("reused-archived-id", "error", path, f"id {identity} already belongs to archived {', '.join(earlier)}; ids are permanent, so give this item a new one")  # type: ignore[arg-type]
         for path, identity in self.supporting.items():
             if identity not in by_id and identity not in self.archived:
                 self.finding("orphaned-supporting-file", "error", path, f"supporting file refers to missing item {identity}")
@@ -343,6 +372,11 @@ class Roadmap:
                     self.finding("missing-dependency", "error", path, f"depends on {dependency}, which does not exist")
                 elif all(other["status"] == "dropped" for other in by_id[dependency]) and item["status"] not in RESOLVED:
                     self.finding("depends-on-dropped", "warning", path, f"depends on {dependency}, which was dropped")
+            for slice_id in item["slices"]:  # type: ignore[union-attr]
+                if slice_id == item["id"]:
+                    self.finding("slice-cycle", "error", path, f"{item['id']} lists itself as a slice")
+                elif slice_id not in by_id and slice_id not in self.archived:
+                    self.finding("missing-slice", "error", path, f"slice {slice_id} does not exist")
             wanted = self.complete if item["status"] in RESOLVED else self.specs
             if item["status"] in STATUSES and path.parent != wanted and not self.preserve_paths:
                 where = "specs/complete/" if wanted == self.complete else "specs/"
@@ -416,6 +450,7 @@ class Roadmap:
                 identity = self.filename_id(Path(target).name)
                 if identity and inside(overview.parent / target, self.archive):
                     records.setdefault(identity, set()).add(status)
+                    self.delivered.setdefault(identity, set()).add(Path(target).name)
             for identity, statuses in records.items():
                 found[identity] = next(iter(statuses)) if len(statuses) == 1 else "unknown"
                 if len(statuses) > 1:
@@ -437,6 +472,25 @@ class Roadmap:
         for item in self.items:
             names.setdefault(item["_path"].name, []).append(item["_path"])  # type: ignore[union-attr]
         return {name: paths[0] for name, paths in names.items() if len(paths) == 1}
+
+    def requested_file(self, reference: str) -> Path:
+        """The exact roadmap file a `.md` reference names; never another file that shares its id."""
+        files = [item["_path"] for item in self.items] + list(self.supporting)
+        requested = Path(reference)
+        if requested.name == reference:
+            matches = [path for path in files if path.name.lower() == reference.lower()]  # type: ignore[union-attr]
+            if len(matches) > 1:
+                raise UsageError(f"{reference} names more than one file in this roadmap; give its path")
+        else:
+            bases = (Path.cwd(), self.repo, self.root)
+            existing = next((base / requested for base in bases if (base / requested).is_file()), None)
+            matches = [path for path in files if existing and path.samefile(existing)]  # type: ignore[union-attr]
+        if matches:
+            return matches[0]  # type: ignore[return-value]
+        identity = self.filename_id(requested.name)
+        same_id = [str(item["path"]) for item in self.items if identity and item["id"] == identity]
+        hint = f"; {identity} here is {', '.join(same_id)}" if same_id else ""
+        raise LookupError(f"{reference} was not found under {self.root.as_posix()}{hint}. For another roadmap, pass its --root")
 
     def unblocked(self) -> list[str]:
         status = {str(item["id"]): item["status"] for item in self.items}
@@ -461,6 +515,71 @@ class Roadmap:
         width = max([3, *(len(number) for number in found)])
         return f"ps-{(max(int(number) for number in found) + 1 if found else 1):0{width}d}"
 
+    def audit(self, patterns: list[str]) -> list[dict[str, str]]:
+        """Compare spec status with the work records that deliver it. Reads only; never changes a status."""
+        found: list[dict[str, str]] = []
+        known = {str(item["id"]): str(item["status"]) for item in self.items}
+
+        def status_of(identity: str) -> str:
+            return known.get(identity) or self.archived.get(identity, "")
+
+        def report(code: str, severity: str, where: str, message: str) -> None:
+            found.append({"code": code, "severity": severity, "path": where, "message": message})
+
+        records: list[Path] = []
+        for pattern in patterns or [DEFAULT_WORK]:
+            base = pattern if os.path.isabs(pattern) else os.path.join(self.repo, pattern)
+            for folder in sorted(glob.glob(base)):
+                records += sorted(Path(folder).glob("*/work.md"))
+        referenced: set[str] = set()
+        for record in records:
+            where = os.path.relpath(record, self.repo).replace(os.sep, "/")
+            text = read_text(record)
+            status_match = WORK_STATUS.search(text)
+            complete = bool(status_match) and status_match.group(1).strip().lower().startswith("complete")  # type: ignore[union-attr]
+            section = DISPOSITION.search(text)
+            source = WORK_SOURCE.search(text)
+            if not section:
+                if source:
+                    referenced.add(canonical_id(source.group(1).lower(), self.legacy_ids))
+                    if complete:
+                        report("work-record-no-disposition", "warning", where, f"names {source.group(1).lower()} but has no Spec disposition section")
+                continue
+            body = section.group(1)
+            ps_match, closes_match = DISPOSITION_PS.search(body), DISPOSITION_CLOSES.search(body)
+            identity = canonical_id(ps_match.group(1).lower(), self.legacy_ids) if ps_match else ""
+            if identity:
+                referenced.add(identity)
+                if not status_of(identity):
+                    report("disposition-unknown-ps", "error", where, f"Spec disposition names {identity}, which is not in this roadmap")
+            elif complete:
+                report("disposition-incomplete", "error", where, "Spec disposition does not name a ps id")
+            if complete and not closes_match:
+                report("disposition-incomplete", "error", where, "Spec disposition needs closes_ps: yes or no")
+            rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in body.splitlines() if line.strip().startswith("|")]
+            rows = [row for row in rows[1:] if len(row) >= 2 and not set("".join(row)) <= set("-: ")]
+            for row in rows:
+                leftover, disposition = row[0], row[-1]
+                if leftover.lower() in ("none", "none.", "-", "n/a"):
+                    continue
+                moved = LEFTOVER_MOVED.match(disposition)
+                if moved:
+                    target = canonical_id(moved.group(1).lower(), self.legacy_ids)
+                    if not status_of(target):
+                        report("leftover-target-missing", "error", where, f"leftover '{leftover}' moves to {target}, which is not in this roadmap")
+                elif complete and not (LEFTOVER_DONE.match(disposition) or LEFTOVER_DROPPED.match(disposition)):
+                    report("disposition-incomplete", "error", where, f"leftover '{leftover}' is not done, moved to a ps id, or dropped with a reason")
+            if complete and closes_match and closes_match.group(1).lower() == "yes" and identity and status_of(identity) and status_of(identity) not in RESOLVED:
+                report("ps-closable", "error", where, f"closes {identity}, which is still {status_of(identity)}; close the spec")
+        for item in self.items:
+            identity = str(item["id"])
+            slices: list[str] = item["slices"]  # type: ignore[assignment]
+            if slices and item["status"] not in RESOLVED and all(status_of(s) in RESOLVED for s in slices):
+                report("ps-open-after-slices", "error", str(item["path"]), f"{identity} is {item['status']} but every slice is resolved; close the umbrella")
+            if records and item["status"] == "active" and not slices and identity not in referenced:
+                report("ps-active-without-work", "warning", str(item["path"]), f"{identity} is active but no scanned work record names it")
+        return found
+
     def payload(self, command: str) -> dict[str, object]:
         errors = [f for f in self.findings if f["severity"] == "error"]
         return {
@@ -468,6 +587,8 @@ class Roadmap:
             "REPO_ROOT": self.repo.as_posix(),
             "ROADMAP_ROOT": self.root.as_posix(),
             "ROADMAP_FILE": display(self.overview, self.root),
+            "VISION_FILE": display(self.vision, self.root),
+            "VISION_PRESENT": self.vision.is_file() and self.safe(self.vision),
             "PRESERVE_PATHS": self.preserve_paths,
             "ROOT_SOURCE": self.source,
             "EXTERNAL": not inside(self.root, self.repo),
@@ -645,10 +766,11 @@ def write_text(root: Path, path: Path, text: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("check", "repair", "locate"))
+    parser.add_argument("command", choices=("check", "repair", "locate", "audit"))
     parser.add_argument("id", nargs="?", default="")
     parser.add_argument("--root", default="", help="roadmap root (default: devspark.json roadmap.root, else .devspark.work/roadmap)")
     parser.add_argument("--repo-root", default="")
+    parser.add_argument("--work-root", action="append", default=[], help="audit: directory of <branch>/work.md records or a glob; repeatable (default: .devspark.work/specs)")
     parser.add_argument("--apply", action="store_true", help="repair: perform the planned mechanical repairs")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -660,20 +782,24 @@ def main() -> int:
         payload = roadmap.payload(args.command)
         code = 0 if payload["OK"] else 1
         if args.command == "locate":
-            identity = args.id.strip().lower()
-            requested_supporting = ""
+            reference = args.id.strip()
+            identity = reference.lower()
+            requested_supporting = not_found = ""
             if identity.endswith(".md"):
-                name = Path(identity).name
-                supporting = [path for path in roadmap.supporting if path.name.lower() == name]
-                if len(supporting) == 1:
-                    requested_supporting = display(supporting[0], root)
-                    identity = roadmap.supporting[supporting[0]]
+                try:
+                    requested = roadmap.requested_file(reference)
+                except LookupError as error:
+                    identity, not_found = "", str(error)
                 else:
-                    identity = roadmap.filename_id(name) or identity
+                    if requested in roadmap.supporting:
+                        requested_supporting = display(requested, root)
+                        identity = roadmap.supporting[requested]
+                    else:
+                        identity = next(str(i["id"]) for i in roadmap.items if i["_path"] == requested)
             identity = canonical_id(identity, roadmap.legacy_ids)
-            if not identity:
+            if not identity and not not_found:
                 raise UsageError("locate needs a Prospective Spec id, for example ps-001")
-            matches = [i for i in payload["ITEMS"] if i["id"] == identity]  # type: ignore[union-attr]
+            matches = [i for i in payload["ITEMS"] if identity and i["id"] == identity]  # type: ignore[union-attr]
             status = {i["id"]: i["status"] for i in payload["ITEMS"]}  # type: ignore[union-attr]
             item = matches[0] if len(matches) == 1 else None
             payload["ITEM"] = item
@@ -690,7 +816,12 @@ def main() -> int:
             if len(matches) > 1:
                 payload["ERROR"] = f"{identity} is not unique in this roadmap"
             elif not item:
-                payload["ERROR"] = f"{identity} was not found under {root.as_posix()}"
+                payload["ERROR"] = not_found or f"{identity} was not found under {root.as_posix()}"
+        elif args.command == "audit":
+            audit = roadmap.audit(args.work_root) if roadmap.present else []
+            payload["AUDIT"] = audit
+            payload["OK"] = not any(f["severity"] == "error" for f in audit)
+            code = 0 if payload["OK"] else 1
         elif args.command == "repair":
             planned, moves, rewrites, refused = plan_repairs(roadmap) if roadmap.present else ([], {}, {}, [])
             payload["REPAIRS"] = planned
@@ -720,9 +851,13 @@ def print_report(payload: dict[str, object]) -> None:
     if not payload["PRESENT"]:
         print("  no roadmap at this location (optional; nothing to check)")
         return
-    for item in payload["ITEMS"]:  # type: ignore[union-attr]
+    print(f"  vision: {payload['VISION_FILE']} ({'present' if payload['VISION_PRESENT'] else 'not established'})")
+    auditing = payload["COMMAND"] == "audit"
+    for item in [] if auditing else payload["ITEMS"]:  # type: ignore[union-attr]
         print(f"  {item['id'] or '?'} [{item['status'] or '?'}] {item['title']}")
-    for finding in payload["FINDINGS"]:  # type: ignore[union-attr]
+    for finding in [] if auditing else payload["FINDINGS"]:  # type: ignore[union-attr]
+        print(f"  {finding['severity'].upper()} {finding['code']}: {finding['path']} - {finding['message']}")
+    for finding in payload.get("AUDIT", []):  # type: ignore[union-attr]
         print(f"  {finding['severity'].upper()} {finding['code']}: {finding['path']} - {finding['message']}")
     for repair in payload.get("REPAIRS", []):  # type: ignore[union-attr]
         detail = f"{repair['from']} -> {repair['to']}" if repair["action"] == "move" else repair["file"]
@@ -731,7 +866,8 @@ def print_report(payload: dict[str, object]) -> None:
         print(f"  NOT REPAIRED: {refusal}")
     if payload.get("ERROR"):
         print(f"  {payload['ERROR']}")
-    print(f"  unblocked: {', '.join(payload['UNBLOCKED']) or 'none'}; next id: {payload['NEXT_ID']}")  # type: ignore[arg-type]
+    if not auditing:
+        print(f"  unblocked: {', '.join(payload['UNBLOCKED']) or 'none'}; next id: {payload['NEXT_ID']}")  # type: ignore[arg-type]
     print(f"  result: {'OK' if payload['OK'] else 'NOT OK'}")
 
 

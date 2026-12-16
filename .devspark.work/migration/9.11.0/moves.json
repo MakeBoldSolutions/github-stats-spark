@@ -1,0 +1,414 @@
+[
+  {
+    "from": ".documentation/CHANGELOG.md",
+    "to": ".knowledge/guides/CHANGELOG.md"
+  },
+  {
+    "from": ".documentation/DEVSPARK_VERSION",
+    "to": ".devspark.work/migration/9.11.0/legacy-framework/DEVSPARK_VERSION"
+  },
+  {
+    "from": ".documentation/README.md",
+    "to": ".knowledge/README.md"
+  },
+  {
+    "from": ".documentation/api/api-reference.md",
+    "to": ".knowledge/reference/api-reference.md"
+  },
+  {
+    "from": ".documentation/architecture/DASHBOARD_BUILD_PIPELINE.md",
+    "to": ".knowledge/architecture/DASHBOARD_BUILD_PIPELINE.md"
+  },
+  {
+    "from": ".documentation/architecture/DATA_FLOW_DIAGRAM.txt",
+    "to": ".knowledge/architecture/DATA_FLOW_DIAGRAM.txt"
+  },
+  {
+    "from": ".documentation/architecture/README.md",
+    "to": ".knowledge/architecture/README.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-03-28_results.md",
+    "to": ".devspark.work/audit/2026-03-28_results.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-03-28_suggestions-remediation.md",
+    "to": ".devspark.work/audit/2026-03-28_suggestions-remediation.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-03-29_results.md",
+    "to": ".devspark.work/audit/2026-03-29_results.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-03-30_remediation_results.md",
+    "to": ".devspark.work/audit/2026-03-30_remediation_results.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-03-30_results.md",
+    "to": ".devspark.work/audit/2026-03-30_results.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-04-02_results.md",
+    "to": ".devspark.work/audit/2026-04-02_results.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-05-05_results.md",
+    "to": ".devspark.work/audit/2026-05-05_results.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/2026-05-12_results.md",
+    "to": ".devspark.work/audit/2026-05-12_results.md"
+  },
+  {
+    "from": ".documentation/copilot/audit/_latest_prescan.json",
+    "to": ".devspark.work/audit/_latest_prescan.json"
+  },
+  {
+    "from": ".documentation/copilot/audit/_latest_prescan_after_fixes.json",
+    "to": ".devspark.work/audit/_latest_prescan_after_fixes.json"
+  },
+  {
+    "from": ".documentation/copilot/harvest-2026-03-27.md",
+    "to": ".archive/2026-12-16/copilot/harvest-2026-03-27.md"
+  },
+  {
+    "from": ".documentation/copilot/harvest-2026-03-29.md",
+    "to": ".archive/2026-12-16/copilot/harvest-2026-03-29.md"
+  },
+  {
+    "from": ".documentation/copilot/harvest-2026-04-02.md",
+    "to": ".archive/2026-12-16/copilot/harvest-2026-04-02.md"
+  },
+  {
+    "from": ".documentation/copilot/harvest-2026-04-19.md",
+    "to": ".archive/2026-12-16/copilot/harvest-2026-04-19.md"
+  },
+  {
+    "from": ".documentation/copilot/prompts/fix-score-remediation.md",
+    "to": ".archive/2026-12-16/copilot/prompts/fix-score-remediation.md"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/README.md",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/README.md"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/GitHubSpark.dc.html",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/GitHubSpark.dc.html"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/_adherence.oxlintrc.json",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/_adherence.oxlintrc.json"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/_ds_bundle.js",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/_ds_bundle.js"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/_ds_manifest.json",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/_ds_manifest.json"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Black.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Black.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Bold.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Bold.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-ExtraBold.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-ExtraBold.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Medium.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Medium.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Regular.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-Regular.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-SemiBold.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/BeVietnamPro-SemiBold.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/InterTight-Italic-VariableFont_wght.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/InterTight-Italic-VariableFont_wght.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/InterTight-VariableFont_wght.ttf",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/assets/fonts/InterTight-VariableFont_wght.ttf"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/readme.md",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/readme.md"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/styles.css",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/styles.css"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/base.css",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/base.css"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/colors.css",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/colors.css"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/effects.css",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/effects.css"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/fonts.css",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/fonts.css"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/spacing.css",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/spacing.css"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/typography.css",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/_ds/make-bold-solutions-design-system-692e6ae0-5229-4808-9466-27445662356d/tokens/typography.css"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/assets/logo-mark-wordmark.svg",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/assets/logo-mark-wordmark.svg"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/assets/logo-mark.svg",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/assets/logo-mark.svg"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/docs/data/users/makeboldsolutions/repositories.json",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/docs/data/users/makeboldsolutions/repositories.json"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/support.js",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/design/support.js"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Badge.d.ts",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Badge.d.ts"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Badge.jsx",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Badge.jsx"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Button.d.ts",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Button.d.ts"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Button.jsx",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Button.jsx"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Card.d.ts",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Card.d.ts"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Card.jsx",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Card.jsx"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Eyebrow.d.ts",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Eyebrow.d.ts"
+  },
+  {
+    "from": ".documentation/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Eyebrow.jsx",
+    "to": ".archive/2026-12-16/design-handoffs/githubspark-redesign/design_handoff_githubspark_redesign/ds-components/Eyebrow.jsx"
+  },
+  {
+    "from": ".documentation/development/CLEANUP_SUMMARY.md",
+    "to": ".archive/2026-12-16/development/CLEANUP_SUMMARY.md"
+  },
+  {
+    "from": ".documentation/guides/DOCKER_DEPLOYMENT.md",
+    "to": ".knowledge/guides/DOCKER_DEPLOYMENT.md"
+  },
+  {
+    "from": ".documentation/guides/TESTING.md",
+    "to": ".knowledge/guides/TESTING.md"
+  },
+  {
+    "from": ".documentation/guides/analyze-command.md",
+    "to": ".knowledge/guides/analyze-command.md"
+  },
+  {
+    "from": ".documentation/guides/configuration.md",
+    "to": ".knowledge/guides/configuration.md"
+  },
+  {
+    "from": ".documentation/guides/embedding-guide.md",
+    "to": ".knowledge/guides/embedding-guide.md"
+  },
+  {
+    "from": ".documentation/guides/frontend-repositories-json-guide.md",
+    "to": ".knowledge/guides/frontend-repositories-json-guide.md"
+  },
+  {
+    "from": ".documentation/guides/getting-started.md",
+    "to": ".knowledge/guides/getting-started.md"
+  },
+  {
+    "from": ".documentation/guides/github-pages-publishing.md",
+    "to": ".knowledge/guides/github-pages-publishing.md"
+  },
+  {
+    "from": ".documentation/guides/unified-pipeline.md",
+    "to": ".knowledge/guides/unified-pipeline.md"
+  },
+  {
+    "from": ".documentation/memory/constitution-history.md",
+    "to": ".archive/2026-12-16/memory/constitution-history.md"
+  },
+  {
+    "from": ".documentation/memory/constitution.md",
+    "to": ".archive/2026-12-16/memory/constitution.md"
+  },
+  {
+    "from": ".documentation/memory/proposals/CAP-2026-001.md",
+    "to": ".archive/2026-12-16/memory/proposals/CAP-2026-001.md"
+  },
+  {
+    "from": ".documentation/memory/proposals/CAP-2026-002.md",
+    "to": ".archive/2026-12-16/memory/proposals/CAP-2026-002.md"
+  },
+  {
+    "from": ".documentation/quickfixes/.gitkeep",
+    "to": null
+  },
+  {
+    "from": ".documentation/quickstart/QUICKSTART_UNIFIED.md",
+    "to": ".knowledge/guides/QUICKSTART_UNIFIED.md"
+  },
+  {
+    "from": ".documentation/quickstart/QUICK_REFERENCE.md",
+    "to": ".knowledge/guides/QUICK_REFERENCE.md"
+  },
+  {
+    "from": ".documentation/releases/v2.1.0/metrics.json",
+    "to": ".knowledge/releases/v2.1.0/metrics.json"
+  },
+  {
+    "from": ".documentation/releases/v2.1.0/release-notes.md",
+    "to": ".knowledge/releases/v2.1.0/release-notes.md"
+  },
+  {
+    "from": ".documentation/releases/v2.1.1/metrics.json",
+    "to": ".knowledge/releases/v2.1.1/metrics.json"
+  },
+  {
+    "from": ".documentation/releases/v2.1.1/quickfixes/.gitkeep",
+    "to": null
+  },
+  {
+    "from": ".documentation/releases/v2.1.1/release-notes.md",
+    "to": ".knowledge/releases/v2.1.1/release-notes.md"
+  },
+  {
+    "from": ".documentation/releases/v2.1.1/specs/.gitkeep",
+    "to": null
+  },
+  {
+    "from": ".documentation/repo-story/history.json",
+    "to": ".knowledge/guides/repo-story/history.json"
+  },
+  {
+    "from": ".documentation/repo-story/repo-story-2026-03-28.md",
+    "to": ".knowledge/guides/repo-story/repo-story-2026-03-28.md"
+  },
+  {
+    "from": ".documentation/repo-story/repo-story-2026-04-02.md",
+    "to": ".knowledge/guides/repo-story/repo-story-2026-04-02.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/checklists/requirements.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/checklists/requirements.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/contracts/ui-contract.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/contracts/ui-contract.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/data-model.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/data-model.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/comparison.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/comparison.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-drawer.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-drawer.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-error.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-error.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-health.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-health.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-insights.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-insights.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-offline.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-offline.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-overview.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/desktop-overview.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/mobile-health.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/mobile-health.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/mobile-overview.png",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/evidence/visual-comparison/mobile-overview.png"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/gates/analyze.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/gates/analyze.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/gates/critic.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/gates/critic.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/plan.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/plan.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/quickstart.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/quickstart.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/research.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/research.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/spec.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/spec.md"
+  },
+  {
+    "from": ".documentation/specs/001-make-bold-solutions-redesign/tasks.md",
+    "to": ".archive/2026-12-16/specs/001-make-bold-solutions-redesign/tasks.md"
+  },
+  {
+    "from": ".documentation/specs/pr-review/pr-3.md",
+    "to": ".devspark.work/pr-review/pr-3.md"
+  },
+  {
+    "from": ".documentation/templates/agent-file-template.md",
+    "to": ".devspark.work/migration/9.11.0/legacy-framework/templates/agent-file-template.md"
+  },
+  {
+    "from": ".documentation/web-properties.md",
+    "to": ".knowledge/guides/web-properties.md"
+  }
+]

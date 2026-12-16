@@ -34,7 +34,7 @@ SCRIPT_DIR="$(CDPATH="" cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 # Parse multi-app context if present
-parse_app_context "${ARGS[@]}" 2>/dev/null || true
+parse_app_context ${ARGS[@]+"${ARGS[@]}"} 2>/dev/null || true
 if [[ -n "${DEVSPARK_APP_ID:-}" || "${DEVSPARK_REPO_SCOPE:-false}" == "true" ]]; then
     resolve_app_scope 2>/dev/null || true
 fi
@@ -95,11 +95,11 @@ fi
         FEATURE_DOC="$FEATURE_DIR/knowledge/feature.md"
         PRIOR_HASH=""
         if [[ -f "$FEATURE_DOC" ]]; then
-            PRIOR_HASH="$(grep -m1 '^<!-- spec-hash: ' "$FEATURE_DOC" 2>/dev/null | sed -E 's/^<!-- spec-hash: (\S+) -->/\1/' || true)"
+            PRIOR_HASH="$(grep -m1 '^<!-- spec-hash: ' "$FEATURE_DOC" 2>/dev/null | sed -E 's/^<!-- spec-hash: ([^[:space:]]+) -->/\1/' || true)"
         fi
         if [[ -z "$SPEC_HASH" || "$PRIOR_HASH" != "$SPEC_HASH" ]]; then
             FEATURE_TITLE="$CURRENT_BRANCH"
-            EXTRACTED_TITLE="$(grep -m1 -E '^# Feature Specification:' "$FEATURE_SPEC" 2>/dev/null | sed -E 's/^# Feature Specification:\s*//' || true)"
+            EXTRACTED_TITLE="$(grep -m1 -E '^# Feature Specification:' "$FEATURE_SPEC" 2>/dev/null | sed -E 's/^# Feature Specification:[[:space:]]*//' || true)"
             [[ -n "$EXTRACTED_TITLE" ]] && FEATURE_TITLE="$EXTRACTED_TITLE"
 
             # Reference (never copy) the spec sections that carry consumed spec knowledge; a
@@ -113,8 +113,8 @@ fi
                     SECTIONS_ABSENT+=("$section")
                 fi
             done
-            PRESENT_JSON="$(printf '%s\n' "${SECTIONS_PRESENT[@]}" | jq -R . | jq -s . 2>/dev/null || echo '[]')"
-            ABSENT_JSON="$(printf '%s\n' "${SECTIONS_ABSENT[@]}" | jq -R . | jq -s . 2>/dev/null || echo '[]')"
+            PRESENT_JSON="$(printf '%s\n' ${SECTIONS_PRESENT[@]+"${SECTIONS_PRESENT[@]}"} | jq -R . | jq -s . 2>/dev/null || echo '[]')"
+            ABSENT_JSON="$(printf '%s\n' ${SECTIONS_ABSENT[@]+"${SECTIONS_ABSENT[@]}"} | jq -R . | jq -s . 2>/dev/null || echo '[]')"
             [[ ${#SECTIONS_PRESENT[@]} -eq 0 ]] && PRESENT_JSON='[]'
             [[ ${#SECTIONS_ABSENT[@]} -eq 0 ]] && ABSENT_JSON='[]'
             LINKS_JSON="$(jq -cn --argjson present "$PRESENT_JSON" --argjson absent "$ABSENT_JSON" '{requirements:[], spec_sections:$present, spec_sections_absent:$absent}' 2>/dev/null || echo '{"requirements":[]}')"

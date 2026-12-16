@@ -53,7 +53,7 @@ once it's Complete.
 
 - Bug fixes (runtime errors, UI glitches, data issues)
 - Small features (< 4 hours estimated work)
-- Production hotfixes requiring rapid deployment
+- Small fixes for the next standard release from `main`
 - Configuration changes
 - Documentation updates
 
@@ -68,6 +68,8 @@ acknowledgement is not a test result or an approval from the required authority.
 
 - Project constitution at `/.knowledge/governance/constitution.md` (REQUIRED)
 - Git repository with working branch
+- Not a `release/*` or `NNN-hotfix-*` branch. Stop on those branches and use
+  `/devspark-release-hotfix`; a quickfix is never the production-hotfix workflow.
 
 ## Actions
 
@@ -525,7 +527,7 @@ The project constitution defines validation criteria. Create one first:
 2. Define your project's core principles
 3. Then retry: /devspark-quickfix {description}
 
-Learn more: https://github.com/MarkHazleton/DevSpark
+Learn more: https://github.com/MakeBoldSolutions/devspark
 ```
 
 **High Risk Classification:**

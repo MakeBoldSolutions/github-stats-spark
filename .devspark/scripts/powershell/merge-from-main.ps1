@@ -125,6 +125,10 @@ if ($Abort) {
     Complete-Run 'aborted' 0
 }
 
+if ($result.branch -match '^(release/|\d+-hotfix-)' -or $Base -match '^(release/|\d+-hotfix-)') {
+    Complete-Run 'blocked' 2 'never merge main into a release/hotfix or merge a release back; use /devspark-cherry-pick'
+}
+
 if ($Continue) {
     if (-not (Test-MergeInProgress)) { Complete-Run 'blocked' 2 'no merge in progress; nothing to continue' }
     $unmerged = Get-UnmergedPaths

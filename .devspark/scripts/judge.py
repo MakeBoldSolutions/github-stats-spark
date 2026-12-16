@@ -1208,7 +1208,11 @@ EVIDENCE_TOKEN_RE = re.compile(
 
 
 def _obligation_entries(section: str) -> list[tuple[bool, str]]:
-    """Checkbox entries of a Required Obligations section; indented lines continue the entry above."""
+    """Checkbox entries of a Required Obligations section; indented lines continue the entry above.
+
+    An indented sub-item (``  - Evidence: ...``) starts a new segment of the entry; any other indented
+    line is wrapped text and joins the line above, so wrapping never splits an obligation or authority.
+    """
     entries: list[list] = []
     current = None
     for line in section.splitlines():
@@ -1217,7 +1221,12 @@ def _obligation_entries(section: str) -> list[tuple[bool, str]]:
             current = [mark.group(1) != " ", line[mark.end():].strip()]
             entries.append(current)
         elif current is not None and line[:1].isspace() and line.strip():
-            current[1] += " — " + re.sub(r"^[-*]\s+", "", line.strip())
+            continuation = line.strip()
+            sub_item = re.match(r"^[-*]\s+", continuation)
+            if sub_item:
+                current[1] += " — " + continuation[sub_item.end():]
+            else:
+                current[1] += " " + continuation
         elif line.strip():
             current = None
     return [(checked, text) for checked, text in entries]

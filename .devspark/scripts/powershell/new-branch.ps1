@@ -6,6 +6,7 @@
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$Type,
+    [string]$Base,
     [string]$ShortName,
     [int]$Number = 0,
     [switch]$Json,
@@ -25,7 +26,7 @@ function Write-Err { param([string]$Message) [Console]::Error.WriteLine($Message
 function Exit-WithError { param([string]$Message, [int]$Code) Write-Err "[new-branch] $Message"; exit $Code }
 
 if ($Help) {
-    Write-Err "Usage: ./new-branch.ps1 -Type <fix|work> [-ShortName <slug>] [-Number N] [-Json] [-DryRun] [-Yes] <description>"
+    Write-Err "Usage: ./new-branch.ps1 -Type <fix|work|hotfix|release> [-Base <ref|sha>] [-ShortName <slug>] [-Number N] [-Json] [-DryRun] [-Yes] <description>"
     exit 0
 }
 
@@ -33,9 +34,9 @@ if ($Help) {
 
 # Branch type is required and explicit (II. Explicit Over Implied). New work never scaffolds a
 # full-spec or quick-spec bundle; existing bundles continue on their own branches.
-$validTypes = @('fix', 'work')
+$validTypes = @('fix', 'work', 'hotfix', 'release')
 if (-not $Type -or $validTypes -notcontains $Type.ToLower()) {
-    Exit-WithError "type must be one of: fix, work" 1
+    Exit-WithError "type must be one of: fix, work, hotfix, release" 1
 }
 $Type = $Type.ToLower()
 
@@ -45,7 +46,10 @@ if (-not $ShortName -and -not $descText) {
 }
 
 # Use the shared normalizer; derive the slug from ShortName or description.
-if ($ShortName) {
+if ($Type -eq 'release') {
+    if (-not $ShortName) { Exit-WithError "release requires -ShortName <version>" 1 }
+    $slug = $ShortName
+} elseif ($ShortName) {
     $slug = ConvertTo-CleanBranchName -Name $ShortName
 } else {
     $slug = ConvertTo-CleanBranchName -Name $descText
@@ -56,23 +60,38 @@ if (-not $slug) { Exit-WithError "description did not yield a usable short name"
 
 $repoRoot = Get-RepoRoot
 $hasGit = Test-HasGit
-if ($Type -eq 'work' -and -not $hasGit) {
-    Exit-WithError "work branches require a Git repository" 1
+if ($Type -ne 'fix' -and -not $hasGit) {
+    Exit-WithError "$Type branches require a Git repository" 1
+}
+if ($Type -in @('hotfix', 'release') -and -not $Base) {
+    Exit-WithError "$Type requires an explicit -Base; never default to main" 1
+}
+if ($Base) {
+    if (-not $hasGit) { Exit-WithError "-Base requires a Git repository" 1 }
+    $resolvedBase = git rev-parse --verify --end-of-options "${Base}^{commit}" 2>$null
+    if ($LASTEXITCODE -ne 0) { Exit-WithError "base does not resolve to a commit" 1 }
+    $Base = "$resolvedBase"
+    if (git status --porcelain) { Exit-WithError "explicit-base branch creation requires a clean worktree" 1 }
+}
+if ($Type -eq 'fix' -and (Get-CurrentBranch) -match '^(release/|\d+-hotfix-)') {
+    Exit-WithError "use /devspark-release-hotfix on release/hotfix branches" 1
 }
 
 # Derive the global index unless -Number overrides it.
-if ($Number -le 0) { $Number = Get-NextUnifiedIndex } 
+if ($Type -ne 'release' -and $Number -le 0) { $Number = Get-NextUnifiedIndex }
 
 # Guard against index collisions.
-if (Test-IndexCollision -Number $Number -RepoRoot $repoRoot) {
+if ($Type -ne 'release' -and (Test-IndexCollision -Number $Number -RepoRoot $repoRoot)) {
     Exit-WithError "index $('{0:000}' -f $Number) is already in use by an existing branch or spec directory - recompute" 2
 }
 
 $featureNum = ('{0:000}' -f $Number)
 $branchName = "$featureNum-$Type-$slug"
+if ($Type -eq 'release') { $branchName = "release/$slug" }
 
 # 244-byte git/GitHub branch limit.
 if ($branchName.Length -gt 244) {
+    if ($Type -eq 'release') { Exit-WithError "release branch name exceeds 244 bytes" 1 }
     $keep = 244 - ($featureNum.Length + $Type.Length + 2)
     $slug = ($slug.Substring(0, [Math]::Min($slug.Length, $keep)) -replace '-$', '')
     $branchName = "$featureNum-$Type-$slug"
@@ -91,6 +110,8 @@ $qfDir = Join-Path $repoRoot '.devspark.work/quickfixes'
 switch ($Type) {
     'fix'   { $artifactPath = Join-Path $qfDir "$branchName.md" }
     'work'  { $artifactPath = Join-Path (Join-Path $specsDir $branchName) 'work.md' }
+    'hotfix' { $artifactPath = Join-Path $repoRoot ".devspark.work/hotfixes/$branchName.md" }
+    'release' { $artifactPath = '' }
 }
 
 $switched = $false
@@ -104,7 +125,8 @@ if ($DryRun) {
         $proceed = $Yes
         if (-not $proceed) {
             if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
-                Write-Err "[new-branch] Create and switch to '$branchName' from '$current'? (y/N)"
+                $start = if ($Base) { $Base } else { $current }
+                Write-Err "[new-branch] Create and switch to '$branchName' from '$start'? (y/N)"
                 $answer = [Console]::ReadLine()
                 $proceed = ($answer -match '^(y|yes)$')
             } else {
@@ -117,8 +139,10 @@ if ($DryRun) {
         # Create offline with bounded recompute and retry.
         $attempt = 0
         while ($true) {
-            git checkout -b $branchName *> $null
+            if ($Base) { git checkout -b $branchName $Base 1>$null }
+            else { git checkout -b $branchName 1>$null }
             if ($LASTEXITCODE -eq 0) { $switched = $true; break }
+            if ($Base) { Exit-WithError "failed to create '$branchName' at explicit base; no retry with a different name" 2 }
             $attempt++
             if ($attempt -ge 3) { Exit-WithError "failed to create branch '$branchName' after $attempt attempts (it may already exist)" 2 }
             # Recompute in case a colliding branch appeared (race / stale fetch).

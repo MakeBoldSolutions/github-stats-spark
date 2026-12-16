@@ -389,7 +389,7 @@ frontend/.prettiercache
 MagicMock/
 
 # DevSpark - personal overrides (never commit)
-.documentation/*/commands/
+.devspark.work/*/commands/
 
 
 # Local validation artifacts
@@ -398,7 +398,7 @@ frontend/.lighthouse/
 frontend/bundle-stats.html
 
 # DevSpark — personal overrides (never commit)
-.documentation/*/commands/
+.devspark.work/*/commands/
 
 # Built site (GitHub Pages is deployed by publish-pages.yml, not committed)
 /docs/

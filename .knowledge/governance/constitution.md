@@ -144,7 +144,7 @@ public export defined below.
 
 ### Documentation Standards
 
-- Primary user-facing documentation lives in `/.documentation`
+- Primary user-facing documentation lives in `/.knowledge`; temporary work lives in `/.devspark.work`
 - Approved metadata/framework exceptions are limited to the root `README.md`, `frontend/README.md`, `frontend/public/README.md`, `docs/README.md`, and `output/README.md`
 - `/docs` is a deployment output, not the project documentation corpus; governance and harvest workflows MUST treat it as deployment/source output, not as archival documentation content. Since v1.3.0 GitHub Pages is deployed by a workflow from the self-hosted public export, not from a committed `/docs` tree
 - Generated outputs go to `output/` and `data/`
@@ -212,4 +212,4 @@ Follow-up TODOs:
   - Open decision for ps-005: LAN HTTP vs internal TLS; whether private names appear in notifications
 -->
 
-*Last Amended: 2026-12-04 (v1.3.0 — self-hosted public export to Pages)*
+*Last Amended: 2026-12-16 (v1.3.1 — documentation moved from `/.documentation` to `/.knowledge`)*

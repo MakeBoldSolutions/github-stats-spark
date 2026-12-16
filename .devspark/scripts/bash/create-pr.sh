@@ -89,7 +89,8 @@ json_error() {
 
 get_default_base_branch() {
     local branch=""
-    if [[ "$DEVSPARK_PLATFORM_NAME" == "github" ]] && command -v gh >/dev/null 2>&1 && check_platform_auth; then
+    if [[ "$DEVSPARK_PLATFORM_NAME" == "github" ]] && command -v gh >/dev/null 2>&1; then
+        # Signed out, this prints nothing and the local lookup below answers instead.
         branch=$(gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name' 2>/dev/null || true)
     fi
     if [[ -z "$branch" ]]; then
@@ -106,7 +107,7 @@ resolve_body() {
     fi
     if [[ ${#ISSUES[@]} -gt 0 ]]; then
         local issue_line=""
-        issue_line=$(printf '%s, ' "${ISSUES[@]}")
+        issue_line=$(printf '%s, ' ${ISSUES[@]+"${ISSUES[@]}"})
         issue_line=${issue_line%, }
         if [[ -n "$body_value" ]]; then
             body_value+=$'\n\n'
@@ -198,8 +199,8 @@ count_tasks() {
         return
     fi
     local total completed incomplete
-    total=$(grep -cE '^\s*- \[([ xX])\]' "$tasks_path" 2>/dev/null || echo '0')
-    completed=$(grep -cE '^\s*- \[[xX]\]' "$tasks_path" 2>/dev/null || echo '0')
+    total=$(grep -cE '^[[:space:]]*- \[([ xX])\]' "$tasks_path" 2>/dev/null || echo '0')
+    completed=$(grep -cE '^[[:space:]]*- \[[xX]\]' "$tasks_path" 2>/dev/null || echo '0')
     incomplete=$((total - completed))
     printf '%s\t%s\t%s\n' "$total" "$completed" "$incomplete"
 }
@@ -216,8 +217,8 @@ collect_checklists_json() {
     shopt -s nullglob
     for file in "$checklist_dir"/*.md; do
         local total completed incomplete status
-        total=$(grep -cE '^\s*- \[([ xX])\]' "$file" 2>/dev/null || echo '0')
-        completed=$(grep -cE '^\s*- \[[xX]\]' "$file" 2>/dev/null || echo '0')
+        total=$(grep -cE '^[[:space:]]*- \[([ xX])\]' "$file" 2>/dev/null || echo '0')
+        completed=$(grep -cE '^[[:space:]]*- \[[xX]\]' "$file" 2>/dev/null || echo '0')
         incomplete=$((total - completed))
         if [[ "$incomplete" -eq 0 ]]; then
             status="pass"
@@ -230,7 +231,7 @@ collect_checklists_json() {
     if [[ ${#items[@]} -eq 0 ]]; then
         printf '[]\n'
     else
-        printf '%s\n' "${items[@]}" | jq -s '.'
+        printf '%s\n' ${items[@]+"${items[@]}"} | jq -s '.'
     fi
 }
 
@@ -259,7 +260,7 @@ scan_gate_artifacts_json() {
     if [[ ${#items[@]} -eq 0 ]]; then
         printf '[]\n'
     else
-        printf '%s\n' "${items[@]}" | jq -s '.'
+        printf '%s\n' ${items[@]+"${items[@]}"} | jq -s '.'
     fi
 }
 
@@ -293,7 +294,7 @@ collect_gate_acknowledgements_json() {
         printf '[]\n'
     else
         local json='[]'
-        for block in "${blocks[@]}"; do
+        for block in ${blocks[@]+"${blocks[@]}"}; do
             json=$(jq --arg e "$block" '. + [$e]' <<< "$json")
         done
         printf '%s\n' "$json"
@@ -301,12 +302,14 @@ collect_gate_acknowledgements_json() {
 }
 
 # The engine needs PyYAML and Python 3.11+, so an interpreter that cannot run it is "unavailable",
-# never a reason to report the Knowledge as broken.
+# never a reason to report the Knowledge as broken. Sets KNOWLEDGE_PYTHON once for both checks below;
+# call it directly, because a command substitution would lose the answer.
+KNOWLEDGE_PYTHON=""
 resolve_knowledge_python() {
     local name
     for name in python3 python; do
         if command -v "$name" >/dev/null 2>&1 && "$name" -c 'import sys, yaml; sys.exit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
-            printf '%s\n' "$name"
+            KNOWLEDGE_PYTHON="$name"
             return 0
         fi
     done
@@ -335,7 +338,8 @@ collect_knowledge_json() {
         knowledge_result_json not-applicable "no .knowledge content is tracked at HEAD" "$head" '[]' ""
         return 0
     fi
-    if ! python=$(resolve_knowledge_python); then
+    python="$KNOWLEDGE_PYTHON"
+    if [[ -z "$python" ]]; then
         knowledge_result_json unknown "no usable Python interpreter (python3 or python with PyYAML, 3.11+) found" "$head" '[]' ""
         return 0
     fi
@@ -411,7 +415,8 @@ collect_lifecycle_json() {
         lifecycle_unavailable_json "$feature_dir" "judge-missing"
         return 0
     fi
-    if ! python=$(resolve_knowledge_python); then
+    python="$KNOWLEDGE_PYTHON"
+    if [[ -z "$python" ]]; then
         lifecycle_unavailable_json "$feature_dir" "python-unavailable"
         return 0
     fi
@@ -483,6 +488,7 @@ collect_preflight() {
     local existing_pr=false existing_pr_number="" existing_pr_url="" existing_pr_title="" existing_pr_state="" existing_pr_draft=false
 
     repo_root=$(get_repo_root)
+    remember_repo_root "$repo_root"
     current_branch=$(get_current_branch)
     target_branch="${BASE_BRANCH:-$(get_default_base_branch)}"
     local_head=$(git rev-parse HEAD 2>/dev/null || echo "")
@@ -594,6 +600,7 @@ collect_preflight() {
         jq -R 'split("") | if length >= 4 then {hash: .[0], subject: .[1], author: .[2], date: .[3]} else empty end' | \
         jq -s '.' 2>/dev/null || printf '[]\n')
 
+    resolve_knowledge_python || true
     knowledge_json=$(collect_knowledge_json "$repo_root" "$local_head")
     lifecycle_json=$(collect_lifecycle_json "$feature_dir")
 
@@ -792,14 +799,14 @@ run_create_or_update() {
             [[ -z "$pr_to_edit" ]] && pr_to_edit=$(echo "$preflight_json" | jq -r '.existing_pr.number // empty')
             if [[ -z "$pr_to_edit" ]]; then json_error "No PR found to update" "Create a PR first or pass --pr-number"; return 1; fi
             az repos pr update --organization "$az_org_url" --id "$pr_to_edit" --title "$TITLE" --description "$body_value" >/dev/null 2>&1
-            for reviewer in "${REVIEWERS[@]}"; do az repos pr reviewer add --organization "$az_org_url" --id "$pr_to_edit" --reviewers "$reviewer" >/dev/null 2>&1; done
+            for reviewer in ${REVIEWERS[@]+"${REVIEWERS[@]}"}; do az repos pr reviewer add --organization "$az_org_url" --id "$pr_to_edit" --reviewers "$reviewer" >/dev/null 2>&1; done
             az_id="$pr_to_edit"
             az_show=$(az repos pr show --organization "$az_org_url" --id "$pr_to_edit" --output json 2>/dev/null)
         else
             local -a az_args=(repos pr create --organization "$az_org_url" --project "$azproject" --repository "$azrepo" --source-branch "$cur_branch" --target-branch "$base_branch" --title "$TITLE" --description "$body_value" --output json)
             $DRAFT && az_args+=(--draft true)
-            for reviewer in "${REVIEWERS[@]}"; do az_args+=(--reviewers "$reviewer"); done
-            az_show=$(az "${az_args[@]}" 2>/dev/null || true)
+            for reviewer in ${REVIEWERS[@]+"${REVIEWERS[@]}"}; do az_args+=(--reviewers "$reviewer"); done
+            az_show=$(az ${az_args[@]+"${az_args[@]}"} 2>/dev/null || true)
             az_id=$(echo "$az_show" | jq -r '.pullRequestId // empty')
             if [[ -z "$az_id" ]]; then json_error "Failed to create pull request" "az repos pr create did not return a pull request id"; return 1; fi
         fi
@@ -820,19 +827,19 @@ run_create_or_update() {
             return 1
         fi
         gh pr edit "$pr_to_edit" --title "$TITLE" --body "$body_value" --base "${BASE_BRANCH:-$(echo "$preflight_json" | jq -r '.target_branch')}" >/dev/null
-        for reviewer in "${REVIEWERS[@]}"; do gh pr edit "$pr_to_edit" --add-reviewer "$reviewer" >/dev/null; done
-        for label in "${LABELS[@]}"; do gh pr edit "$pr_to_edit" --add-label "$label" >/dev/null; done
-        for assignee in "${ASSIGNEES[@]}"; do gh pr edit "$pr_to_edit" --add-assignee "$assignee" >/dev/null; done
+        for reviewer in ${REVIEWERS[@]+"${REVIEWERS[@]}"}; do gh pr edit "$pr_to_edit" --add-reviewer "$reviewer" >/dev/null; done
+        for label in ${LABELS[@]+"${LABELS[@]}"}; do gh pr edit "$pr_to_edit" --add-label "$label" >/dev/null; done
+        for assignee in ${ASSIGNEES[@]+"${ASSIGNEES[@]}"}; do gh pr edit "$pr_to_edit" --add-assignee "$assignee" >/dev/null; done
         pr_view_json=$(gh pr view "$pr_to_edit" --json number,url,title,state,isDraft 2>/dev/null)
     else
         local -a gh_args=()
         gh_args+=(--title "$TITLE" --body "$body_value")
         gh_args+=(--base "${BASE_BRANCH:-$(echo "$preflight_json" | jq -r '.target_branch')}")
         if $DRAFT; then gh_args+=(--draft); fi
-        for reviewer in "${REVIEWERS[@]}"; do gh_args+=(--reviewer "$reviewer"); done
-        for label in "${LABELS[@]}"; do gh_args+=(--label "$label"); done
-        for assignee in "${ASSIGNEES[@]}"; do gh_args+=(--assignee "$assignee"); done
-        gh_output=$(gh pr create "${gh_args[@]}" 2>/dev/null || true)
+        for reviewer in ${REVIEWERS[@]+"${REVIEWERS[@]}"}; do gh_args+=(--reviewer "$reviewer"); done
+        for label in ${LABELS[@]+"${LABELS[@]}"}; do gh_args+=(--label "$label"); done
+        for assignee in ${ASSIGNEES[@]+"${ASSIGNEES[@]}"}; do gh_args+=(--assignee "$assignee"); done
+        gh_output=$(gh pr create ${gh_args[@]+"${gh_args[@]}"} 2>/dev/null || true)
         pr_url=$(printf '%s\n' "$gh_output" | tail -n 1)
         if [[ -z "$pr_url" ]]; then
             json_error "Failed to create pull request" "$gh_output"

@@ -80,6 +80,8 @@ export default function PropertyEditor({
     iis,
     hostnames,
     runtime,
+    server,
+    deployment,
     repository_relationship: relationship,
   } = property.facts;
 
@@ -96,6 +98,29 @@ export default function PropertyEditor({
         describe the export; live checks describe public availability.
       </p>
       <dl className={styles.facts}>
+        {server && (
+          <>
+            <dt>VM / observed</dt>
+            <dd>
+              {server.computer_name} ({server.key});{" "}
+              {property.facts.observed_at}
+            </dd>
+          </>
+        )}
+        <dt>Confirmed source repository</dt>
+        <dd>
+          {property.repository_name ? (
+            <a
+              href={`https://github.com/${property.repository_name}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {property.repository_name}
+            </a>
+          ) : (
+            "Needs mapping review"
+          )}
+        </dd>
         <dt>IIS site / pool</dt>
         <dd>
           {iis.site_name} / {iis.application_pool}
@@ -125,6 +150,46 @@ export default function PropertyEditor({
         </dd>
         <dt>Observed consolidation</dt>
         <dd>{PROPERTY_STATUSES[property.facts.consolidation.status]}</dd>
+        {deployment && (
+          <>
+            <dt>Deployed assembly / version</dt>
+            <dd>
+              {deployment.assembly || "Not reported"} /{" "}
+              {deployment.product_version || "Not reported"}; target{" "}
+              {deployment.target_framework || "Not reported"}
+            </dd>
+            <dt>Reported commit</dt>
+            <dd>
+              <code>{deployment.commit_sha || "Not reported"}</code>. Assembly
+              metadata does not verify source provenance.
+            </dd>
+            <dt>Assembly SHA-256</dt>
+            <dd>
+              <code>{deployment.assembly_sha256 || "Not reported"}</code>
+            </dd>
+          </>
+        )}
+        <dt>Recent transition observations</dt>
+        <dd>
+          {property.transition_history?.length ? (
+            <ul>
+              {property.transition_history.map((run, index) => (
+                <li key={`${run.plan_id}-${index}`}>
+                  <strong>{run.status}</strong> ({run.step});{" "}
+                  {run.restore_test_status}; started {run.started_at};{" "}
+                  {run.completed_at
+                    ? `completed ${run.completed_at}`
+                    : "completion not recorded"}
+                  . Plan <code>{run.plan_id}</code>.{" "}
+                  <code>{run.previous_path}</code> →{" "}
+                  <code>{run.release_path}</code>.
+                </li>
+              ))}
+            </ul>
+          ) : (
+            "No transition observations imported"
+          )}
+        </dd>
         <dt>Hostnames and DNS</dt>
         <dd>
           <ul>

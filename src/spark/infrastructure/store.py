@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -21,11 +22,34 @@ def _json(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
 
 
-def normalized(snapshot: Snapshot) -> list[dict[str, Any]]:
+def normalized(snapshot: Snapshot, registry: Registry) -> list[dict[str, Any]]:
     visibility = {r.nameWithOwner.lower(): r.isPrivate for r in snapshot.repositories}
     records = []
     for site in snapshot.iis_sites:
         facts = site.model_dump(mode="json")
+        old = registry.conn.execute(
+            "SELECT snapshot FROM web_property WHERE property_key = ?",
+            (site.inventory_key,),
+        ).fetchone()
+        previous = json.loads(old[0]) if old else {}
+        if snapshot.server:
+            assert snapshot.observed_at is not None  # enforced by the VM report contract
+            facts["server"] = snapshot.server.model_dump(mode="json")
+            facts["observed_at"] = snapshot.observed_at.isoformat()
+        # The VM has no DNS credentials. Retain dated observations for exact hosts.
+        dns = {h["hostname"]: h for h in previous.get("hostnames", [])}
+        for host in facts["hostnames"]:
+            prior = dns.get(host["hostname"])
+            if prior and (
+                host["dns_verification"] == "zone-not-reviewed"
+                or (
+                    host.get("cloudflare")
+                    and prior.get("cloudflare")
+                    and host["cloudflare"]["observed_on"]
+                    < prior["cloudflare"]["observed_on"]
+                )
+            ):
+                host.update(prior)
         facts["repository_relationship"]["candidates"] = [
             {"name": name, "is_private": visibility.get(name.lower(), True)}
             for name in site.repository_relationship.candidates
@@ -43,20 +67,59 @@ def _digest(snapshot, records):
 
 
 def preview(registry: Registry, snapshot: Snapshot) -> dict:
-    records = normalized(snapshot)
+    records = normalized(snapshot, registry)
     observed = snapshot.observed_on.isoformat()
     existing = {
         r["property_key"]: r
         for r in registry.conn.execute("SELECT * FROM web_property")
     }
+    identities = {}
+    for key, row in existing.items():
+        stored = json.loads(row["snapshot"])
+        if stored.get("server"):
+            identities[(stored["server"]["key"], stored["iis"]["site_id"])] = key
     rows = []
     for record in records:
         old = existing.get(record["key"])
-        if old and old["observed_on"] > observed:
+        facts = record["facts"]
+        if snapshot.server:
+            known_key = identities.get((snapshot.server.key, facts["iis"]["site_id"]))
+            if known_key and known_key != record["key"]:
+                raise RegistryError(
+                    f"{record['key']}: this VM site already uses key {known_key}; preserve its mapping"
+                )
+        prior = json.loads(old["snapshot"]) if old else {}
+        if old and prior["iis"]["site_id"] != facts["iis"]["site_id"]:
+            raise RegistryError(f"{record['key']}: IIS ID conflicts with this property")
+        if old and snapshot.server and not prior.get("server"):
+            old_hosts = {h["hostname"] for h in prior["hostnames"]}
+            new_hosts = {h["hostname"] for h in facts["hostnames"]}
+            if (
+                prior["iis"]["site_name"] != facts["iis"]["site_name"]
+                and not old_hosts & new_hosts
+            ):
+                raise RegistryError(
+                    f"{record['key']}: legacy property identity changed; review its mapping"
+                )
+        if prior.get("server") and (
+            not snapshot.server or prior["server"]["key"] != snapshot.server.key
+        ):
+            raise RegistryError(
+                f"{record['key']}: server identity conflicts with this property"
+            )
+        prior_time = datetime.fromisoformat(
+            prior.get(
+                "observed_at",
+                (old["observed_on"] if old else observed) + "T00:00:00+00:00",
+            )
+        )
+        incoming_time = snapshot.observed_at or datetime.fromisoformat(
+            observed + "T00:00:00+00:00"
+        )
+        if old and prior_time > incoming_time:
             raise RegistryError(
                 f"{record['key']}: snapshot is older than the stored observation; import a current snapshot"
             )
-        facts = record["facts"]
         same = (
             old and old["snapshot"] == _json(facts) and old["observed_on"] == observed
         )
@@ -68,10 +131,15 @@ def preview(registry: Registry, snapshot: Snapshot) -> dict:
                 "hostnames": [h["hostname"] for h in facts["hostnames"]],
                 "relationship": facts["repository_relationship"],
                 "status": facts["consolidation"]["status"],
+                "transition_observations": len(facts["transition_runs"]),
             }
         )
     return {
         "observed_on": observed,
+        "server": snapshot.server.model_dump() if snapshot.server else None,
+        "observed_at": (
+            snapshot.observed_at.isoformat() if snapshot.observed_at else None
+        ),
         "digest": _digest(snapshot, records),
         "properties": rows,
         "new": sum(r["action"] == "new" for r in rows),
@@ -105,7 +173,7 @@ def import_snapshot(
             ).fetchone()[0]
             return {**plan, "import_id": existing_id, "already_imported": True}
         imported = inserted.lastrowid
-        for record in normalized(snapshot):
+        for record in normalized(snapshot, registry):
             facts = record["facts"]
             relationship = facts["repository_relationship"]
             candidates = relationship["candidates"]
@@ -131,6 +199,22 @@ def import_snapshot(
                     imported,
                 ),
             )
+            property_id = registry.conn.execute(
+                "SELECT id FROM web_property WHERE property_key = ?", (record["key"],)
+            ).fetchone()[0]
+            for run in facts["transition_runs"]:
+                body = _json(run)
+                registry.conn.execute(
+                    "INSERT INTO web_property_run (property_id, digest, observed_at, import_id, record)"
+                    " VALUES (?, ?, ?, ?, ?) ON CONFLICT(property_id, digest) DO NOTHING",
+                    (
+                        property_id,
+                        hashlib.sha256(body.encode()).hexdigest(),
+                        facts["observed_at"],
+                        imported,
+                        body,
+                    ),
+                )
     return {**plan, "import_id": imported, "already_imported": False}
 
 
@@ -247,6 +331,13 @@ def inventory(registry: Registry) -> dict:
                     )
                 },
                 "facts": facts,
+                "transition_history": [
+                    {**json.loads(run["record"]), "observed_at": run["observed_at"]}
+                    for run in registry.conn.execute(
+                        "SELECT record, observed_at FROM web_property_run WHERE property_id = ? ORDER BY id DESC LIMIT 20",
+                        (row["id"],),
+                    )
+                ],
                 "monitoring": [
                     m
                     for h in facts["hostnames"]

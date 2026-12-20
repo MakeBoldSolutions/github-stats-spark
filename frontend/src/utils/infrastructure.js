@@ -39,7 +39,8 @@ export function filterProperties(properties, search, status) {
 }
 
 export function monitorUrl(property) {
-  const hostname = property.facts.hostnames[0].hostname;
+  const hostname = property.facts.hostnames[0]?.hostname;
+  if (!hostname) return "";
   const https = property.facts.iis.bindings.some(
     (binding) =>
       binding.startsWith("https ") && binding.endsWith(`:${hostname}`),

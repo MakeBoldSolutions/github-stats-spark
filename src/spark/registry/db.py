@@ -490,6 +490,19 @@ MIGRATIONS: List[str] = [
         import_id INTEGER NOT NULL REFERENCES infrastructure_import(id)
     );
     """,
+    # Allowlisted VM run observations stay in the private registry, never Pages.
+    """
+    CREATE TABLE web_property_run (
+        id INTEGER PRIMARY KEY,
+        property_id INTEGER NOT NULL REFERENCES web_property(id),
+        digest TEXT NOT NULL,
+        observed_at TEXT NOT NULL,
+        import_id INTEGER NOT NULL REFERENCES infrastructure_import(id),
+        record TEXT NOT NULL,
+        UNIQUE(property_id, digest)
+    );
+    CREATE INDEX web_property_run_history ON web_property_run(property_id, id DESC);
+    """,
 ]
 
 

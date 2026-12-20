@@ -61,9 +61,9 @@ export default function InventoryImport({ onImported, onUnauthorized }) {
           Import IIS and Cloudflare inventory
         </summary>
         <p>
-          Preview a reviewed JSON snapshot before importing. This adds private
-          inventory records; monitoring and application links remain under your
-          control.
+          Upload a VM Stats Spark report or reviewed inventory JSON. Preview
+          before importing. This adds private inventory records; monitoring and
+          application links remain under your control.
         </p>
         <div className={styles.controls}>
           <label>
@@ -91,6 +91,17 @@ export default function InventoryImport({ onImported, onUnauthorized }) {
               {preview.updated} updated, {preview.unchanged} unchanged
               properties.
             </p>
+            {preview.server && (
+              <p>
+                VM {preview.server.computer_name}; observed{" "}
+                {preview.observed_at}. Transition observations:{" "}
+                {preview.properties.reduce(
+                  (n, row) => n + (row.transition_observations || 0),
+                  0,
+                )}
+                .
+              </p>
+            )}
             <ul className={styles.preview}>
               {preview.properties.map((row) => (
                 <li key={row.key}>

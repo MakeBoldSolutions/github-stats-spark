@@ -65,6 +65,69 @@ afterEach(() => {
 });
 
 describe("Private web properties", () => {
+  it("shows VM deployment evidence and retained transition outcomes", async () => {
+    const user = userEvent.setup();
+    const reported = structuredClone(property);
+    reported.repository_name = "example/chosen";
+    reported.facts.server = { key: "vm-a", computer_name: "VM-A" };
+    reported.facts.observed_at = "2026-12-12T10:00:00Z";
+    reported.facts.deployment = {
+      assembly: "Example.dll",
+      product_version: "1.2.3",
+      commit_sha: "a".repeat(40),
+      target_framework: "net11.0",
+    };
+    reported.transition_history = [
+      {
+        plan_id: "b".repeat(32),
+        status: "Accepted",
+        step: "Complete",
+        started_at: "2026-12-12T09:00:00Z",
+        completed_at: "2026-12-12T09:05:00Z",
+        previous_path: "C:\\legacy",
+        release_path: "C:\\managed",
+        restore_test_status: "Restore test waived by owner",
+      },
+    ];
+    adminApi.infrastructure.mockResolvedValue({
+      ...inventory,
+      properties: [reported],
+    });
+    render(<InfrastructureView />);
+    await user.click(
+      await screen.findByRole("button", { name: "Example demo" }),
+    );
+    expect(screen.getByText(/VM-A/)).toBeInTheDocument();
+    expect(screen.getByText(/Example.dll/)).toBeInTheDocument();
+    expect(screen.getByText("a".repeat(40))).toBeInTheDocument();
+    expect(
+      screen.getByText(/does not verify source provenance/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Restore test waived by owner/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: "example/chosen" })[0],
+    ).toHaveAttribute("href", "https://github.com/example/chosen");
+  });
+
+  it("opens hostless sites without inventing a public URL", async () => {
+    const user = userEvent.setup();
+    const hostless = structuredClone(property);
+    hostless.facts.hostnames = [];
+    adminApi.infrastructure.mockResolvedValue({
+      ...inventory,
+      properties: [hostless],
+    });
+    render(<InfrastructureView />);
+    await user.click(
+      await screen.findByRole("button", { name: "Example demo" }),
+    );
+    expect(screen.getByLabelText("URL to monitor")).toHaveValue("");
+    expect(
+      screen.getByRole("button", { name: "Start monitoring this URL" }),
+    ).toBeDisabled();
+  });
   it("requires sign-in and clears private rows on a failed session", async () => {
     adminApi.infrastructure.mockRejectedValue(
       new ApiError(401, "sign in required"),

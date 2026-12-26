@@ -82,7 +82,15 @@ public export defined below.
   repository pushes, subject to rate-limit awareness and backoff (Principle III). Repository
   metadata remains change-driven under Principle IV.
 - **Scope.** The deployment is for a single trusted administrator. Exposing it to the public
-  internet, or adding other users, requires a further amendment.
+  internet, or adding other users, requires a further amendment, except for the machine
+  reporting endpoint below.
+- **Machine reporting endpoint.** A deployment MAY publish one HTTPS hostname so that registered
+  machines can report inventory. The hostname MUST reach the server through an outbound tunnel,
+  with no inbound port opened. The network edge MUST refuse every source address except those of
+  the registered machines, and every path except sign-in/sign-out, agent registration and report
+  ingestion; both limits MUST be in place before the hostname resolves. The dashboard, generated
+  data and all other API routes MUST NOT be reachable through it. Reports MUST be authenticated
+  with a revocable credential for one machine that cannot read data or act as the administrator.
 - **Public export.** A self-hosted deployment MAY publish a public export to GitHub Pages. The
   export MUST be built from an allowlist of fields safe to publish, MUST contain only public
   repositories, and MUST NOT contain security findings, client-identifying data, or anything else
@@ -176,6 +184,17 @@ Before merging code, ask:
 ---
 
 <!-- SYNC IMPACT REPORT
+Version change: 1.3.1 → 1.4.0 (MINOR: self-hosted mode may publish a restricted endpoint for
+registered machines; the dashboard itself stays private)
+Applied amendments: approved by the developer 2026-12-26 (automatic VM inventory reporting)
+Modified principles:
+  - VII Self-Hosted Mode: added the Machine reporting endpoint rule; Scope refers to it
+Removed sections: none
+Templates requiring updates: none
+Follow-up TODOs: none
+-->
+
+<!-- PREVIOUS SYNC IMPACT REPORT
 Version change: 1.2.0 → 1.3.0 (MINOR: self-hosted mode may feed GitHub Pages through a public,
 allowlisted export; the privacy rules are unchanged)
 Applied amendments: approved by the developer 2026-12-04 (ps-024 public multi-source Pages)
@@ -212,4 +231,4 @@ Follow-up TODOs:
   - Open decision for ps-005: LAN HTTP vs internal TLS; whether private names appear in notifications
 -->
 
-*Last Amended: 2026-12-16 (v1.3.1 — documentation moved from `/.documentation` to `/.knowledge`)*
+*Last Amended: 2026-12-26 (v1.4.0 — restricted machine reporting endpoint in self-hosted mode)*

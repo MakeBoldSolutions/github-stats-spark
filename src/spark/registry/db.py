@@ -503,6 +503,21 @@ MIGRATIONS: List[str] = [
     );
     CREATE INDEX web_property_run_history ON web_property_run(property_id, id DESC);
     """,
+    """
+    CREATE TABLE infrastructure_agent (
+        server_key TEXT PRIMARY KEY, computer_name TEXT NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE, property_keys TEXT NOT NULL,
+        last_received_at TEXT
+    );
+    CREATE TABLE infrastructure_cloud (
+        hostname TEXT PRIMARY KEY, zone_id TEXT NOT NULL,
+        observed_at TEXT NOT NULL, record TEXT NOT NULL
+    );
+    CREATE TABLE infrastructure_collector (
+        name TEXT PRIMARY KEY, last_success_at TEXT,
+        last_attempt_at TEXT NOT NULL, status TEXT NOT NULL
+    );
+    """,
 ]
 
 

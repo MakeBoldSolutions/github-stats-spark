@@ -190,6 +190,35 @@ export default function PropertyEditor({
             "No transition observations imported"
           )}
         </dd>
+        <dt>Scheduled Cloudflare observations</dt>
+        <dd>
+          {hostnames.map((h) => (
+            <div key={h.hostname}>
+              <strong>{h.hostname}</strong>:{" "}
+              {h.cloud_freshness?.status || "unknown"}
+              {h.cloud_observation?.dns_records?.map((r, index) => (
+                <div key={index}>
+                  {r.type} to {r.content}; {r.proxied ? "proxied" : "DNS only"}
+                </div>
+              ))}
+              {h.cloud_observation && (
+                <details>
+                  <summary>
+                    Zone redirect rules (matching depends on hostname, path and
+                    rule order)
+                  </summary>
+                  {h.cloud_observation.redirect_rules.map((r) => (
+                    <div key={r.id}>
+                      {r.description || r.id}:{" "}
+                      {r.enabled === false ? "disabled" : "enabled"}
+                      <pre>{r.expression}</pre>
+                    </div>
+                  ))}
+                </details>
+              )}
+            </div>
+          ))}
+        </dd>
         <dt>Hostnames and DNS</dt>
         <dd>
           <ul>

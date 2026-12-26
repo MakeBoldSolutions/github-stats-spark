@@ -11,14 +11,14 @@ PyYAML>=6.0.1,<7.0.0
 svgwrite>=1.4.3,<2.0.0
 
 # HTTP requests with retry logic
-requests>=2.34.0,<3.0.0
+requests>=2.34.2,<3.0.0
 # Website checks use urllib3 directly (connection pinned to the checked
 # address) with certifi's CA bundle; both also come with requests.
 urllib3>=2.0.0,<3.0.0
 certifi>=2026.11.20
 
 # HTML parsing for web scraping signals
-beautifulsoup4>=4.12.0,<5.0.0
+beautifulsoup4>=4.15.0,<5.0.0
 
 # Date and time utilities
 python-dateutil>=4.0.0,<5.0.0

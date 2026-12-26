@@ -20,7 +20,9 @@ try {
         @('-m', 'mypy'),
         @('-m', 'pytest', 'tests', '-q'),
         @('-m', 'spark.cli', 'config', '--validate'),
-        @('-m', 'pip_audit')
+        # CVE-2026-137940 (Pillow ImageMath crash) has no fixed release as of 2026-12-26, and this
+        # project does not use ImageMath. Remove the exception once a fixed Pillow is available.
+        @('-m', 'pip_audit', '--ignore-vuln', 'CVE-2026-137940')
     )
     foreach ($arguments in $checks) {
         & $python @arguments

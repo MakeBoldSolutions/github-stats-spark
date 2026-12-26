@@ -42,6 +42,7 @@ from spark.worker import maintenance as pull_request_refresh
 from spark.worker import security as security_refresh
 from spark.sites.homepages import sync_homepages
 from spark.worker.sites import SiteMonitor
+from spark.worker import cloudflare
 from spark.worker.rate_limit import fetch_rate_limit
 from spark.worker.runner import RunResult, build_command, run_collection
 from spark.worker.settings import WorkerSettings
@@ -655,6 +656,7 @@ class CollectionWorker:
         if s.registry_path.exists():
             self._with_registry(lambda registry: registry.end_collection())
         SiteMonitor(s, log=self.log).start(self.stop_event)
+        cloudflare.start(s, self.stop_event, self.log)
         while not self.stop_event.is_set():
             self.heartbeat()
             self.backup_if_due()

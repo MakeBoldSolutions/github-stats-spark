@@ -65,6 +65,36 @@ afterEach(() => {
 });
 
 describe("Private web properties", () => {
+  it("shows independent VM and Cloudflare freshness and collector failure", async () => {
+    const reported = structuredClone(property);
+    reported.freshness = {
+      vm: { status: "stale", observed_at: "2026-12-12T10:00:00Z" },
+    };
+    reported.facts.hostnames[0].cloud_freshness = {
+      status: "fresh",
+      observed_at: "2026-12-22T10:00:00Z",
+    };
+    adminApi.infrastructure.mockResolvedValue({
+      ...inventory,
+      properties: [reported],
+      collectors: [
+        {
+          name: "cloudflare:test-zone",
+          status: "failed",
+          last_success_at: null,
+        },
+      ],
+    });
+    render(<InfrastructureView />);
+    expect(await screen.findByText("VM: stale")).toBeInTheDocument();
+    expect(
+      screen.getByText(/old.example.com: Cloudflare fresh/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/cloudflare:test-zone: failed/),
+    ).toBeInTheDocument();
+  });
+
   it("shows VM deployment evidence and retained transition outcomes", async () => {
     const user = userEvent.setup();
     const reported = structuredClone(property);

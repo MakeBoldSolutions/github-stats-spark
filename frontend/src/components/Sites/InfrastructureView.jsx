@@ -37,6 +37,8 @@ export default function InfrastructureView() {
   }, [signedOut]);
   useEffect(() => {
     load();
+    const timer = setInterval(load, 60000);
+    return () => clearInterval(timer);
   }, [load]);
   const updated = async (inventory) => {
     setData(inventory);
@@ -53,6 +55,26 @@ export default function InfrastructureView() {
   const rows = filterProperties(properties, search, status);
   const current = properties.find((property) => property.id === selected);
   const columns = [
+    {
+      key: "freshness",
+      header: "Inventory freshness",
+      render: (p) => (
+        <div>
+          <div>VM: {p.freshness?.vm?.status || "unknown"}</div>
+          <small>
+            {p.freshness?.vm?.observed_at || "No automatic VM observation"}
+          </small>
+          {p.facts.hostnames.map((h) => (
+            <div key={h.hostname}>
+              {h.hostname}: Cloudflare {h.cloud_freshness?.status || "unknown"}
+              {h.cloud_freshness?.observed_at && (
+                <small> ({h.cloud_freshness.observed_at})</small>
+              )}
+            </div>
+          ))}
+        </div>
+      ),
+    },
     {
       key: "name",
       header: "Property",
@@ -96,8 +118,12 @@ export default function InfrastructureView() {
         <div className={styles.stacked}>
           <code>{p.facts.iis.physical_path}</code>
           <span>
-            {p.facts.hostnames.filter((h) => h.cloudflare).length}/
-            {p.facts.hostnames.length} DNS records verified
+            {
+              p.facts.hostnames.filter(
+                (h) => h.cloudflare || h.cloud_observation?.dns_records?.length,
+              ).length
+            }
+            /{p.facts.hostnames.length} DNS records verified
           </span>
         </div>
       ),
@@ -128,6 +154,23 @@ export default function InfrastructureView() {
           dashboard scope.
         </p>
       </div>
+      <details>
+        <summary>Connect automatic VM reporting</summary>
+        <p>
+          On the VM, open elevated Windows PowerShell in the installed tools
+          folder and run Register-IISStatsSparkSync.ps1 with -Endpoint pointing
+          to this private dashboard's /api/infrastructure/agent-reports URL.
+          Sign in once when prompted. Setup registers this VM and starts
+          reporting every 15 minutes; the task follows tools upgrades
+          automatically.
+        </p>
+      </details>
+      {data?.collectors?.map((collector) => (
+        <p key={collector.name} role="status">
+          {collector.name}: {collector.status}. Last successful collection:{" "}
+          {collector.last_success_at || "never"}
+        </p>
+      ))}
       <InventoryImport onImported={load} onUnauthorized={signedOut} />
       {message && <p role="alert">{message}</p>}
       {!data && !message && <p role="status">Loading private inventory…</p>}

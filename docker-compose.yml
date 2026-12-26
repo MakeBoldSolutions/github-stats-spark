@@ -89,6 +89,10 @@ services:
       SPARK_BACKUP_KEEP: ${SPARK_BACKUP_KEEP:-14}
       # Dependabot alert refresh, on its own timer ("off" disables it).
       SPARK_SECURITY_INTERVAL: ${SPARK_SECURITY_INTERVAL:-6h}
+      # Read-only Cloudflare DNS/redirect inventory; off unless both are set.
+      SPARK_CLOUDFLARE_TOKEN: ${SPARK_CLOUDFLARE_TOKEN:-}
+      SPARK_CLOUDFLARE_ZONE_IDS: ${SPARK_CLOUDFLARE_ZONE_IDS:-}
+      SPARK_CLOUDFLARE_INTERVAL_SECONDS: ${SPARK_CLOUDFLARE_INTERVAL_SECONDS:-1800}
       # Website availability checks, on their own timer ("off" disables them).
       SPARK_SITES_INTERVAL: ${SPARK_SITES_INTERVAL:-5m}
       SPARK_SITES_TIMEOUT: ${SPARK_SITES_TIMEOUT:-10}

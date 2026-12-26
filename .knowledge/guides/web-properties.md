@@ -51,7 +51,7 @@ Each site has a stable, server-scoped `inventory_key`, typed `iis` fields, a `ho
 
 Dates and confidence describe the evidence available to the importer. Preview/import performs no network discovery, DNS writes, IIS changes, repository transfers/archives or automatic reassignment of uncertain mappings. Monitoring registration remains an explicit administrator action.
 
-Refresh currently means importing another reviewed snapshot. Scheduled Cloudflare collection and direct ingestion of raw IIS ZIP files are future extensions; the current importer accepts the normalized JSON handoff. Continue using owner-produced IIS exports so no VM account access is required.
+Manual refresh accepts another reviewed snapshot. [Automatic infrastructure reporting](automatic-infrastructure.md) adds server-scoped VM ingestion and scheduled read-only Cloudflare DNS/Single Redirects collection. Raw IIS ZIP files are not accepted.
 
 ## VM report workflow
 

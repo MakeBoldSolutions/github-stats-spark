@@ -20,6 +20,7 @@ from github import Auth, Github
 from pydantic import BaseModel, Field, field_validator
 
 from spark.api import security
+from spark.api.agent_routes import build_agent_router
 from spark.api.baseline_routes import build_baseline_router
 from spark.api.catalog_routes import build_router, http_error
 from spark.api.inbox_routes import build_inbox_router
@@ -402,6 +403,7 @@ def create_app(
     app.include_router(build_router(admin, get_registry))
     app.include_router(build_site_router(admin, get_registry))
     app.include_router(build_infrastructure_router(admin, get_registry))
+    app.include_router(build_agent_router(admin, get_registry))
     app.include_router(build_baseline_router(admin, get_registry))
     app.include_router(build_inbox_router(admin, get_registry))
 

@@ -5,7 +5,7 @@ from typing import Any, Callable
 from fastapi import APIRouter, Depends
 
 from spark.api.catalog_routes import http_error
-from spark.infrastructure import store
+from spark.infrastructure import store, sync
 from spark.infrastructure.models import ImportRequest, PropertyPatch
 from spark.registry import Registry
 from spark.registry.store import RegistryError
@@ -23,7 +23,7 @@ def build_infrastructure_router(admin: Any, get_registry: Callable) -> APIRouter
 
     @router.get("/api/infrastructure")
     def inventory(session=admin, registry: Registry = registry_dep):
-        return store.inventory(registry)
+        return sync.enrich(registry, store.inventory(registry))
 
     @router.post("/api/infrastructure/preview")
     def preview(body: ImportRequest, session=admin, registry: Registry = registry_dep):
@@ -47,13 +47,13 @@ def build_infrastructure_router(admin: Any, get_registry: Callable) -> APIRouter
         registry: Registry = registry_dep,
     ):
         run(lambda: store.update_property(registry, property_id, body))
-        return store.inventory(registry)
+        return sync.enrich(registry, store.inventory(registry))
 
     @router.post("/api/infrastructure/properties/{property_id}/application")
     def create_application(
         property_id: int, session=admin, registry: Registry = registry_dep
     ):
         run(lambda: store.create_application(registry, property_id))
-        return store.inventory(registry)
+        return sync.enrich(registry, store.inventory(registry))
 
     return router

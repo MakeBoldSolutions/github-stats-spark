@@ -33,7 +33,9 @@ def normalized(snapshot: Snapshot, registry: Registry) -> list[dict[str, Any]]:
         ).fetchone()
         previous = json.loads(old[0]) if old else {}
         if snapshot.server:
-            assert snapshot.observed_at is not None  # enforced by the VM report contract
+            assert (
+                snapshot.observed_at is not None
+            )  # enforced by the VM report contract
             facts["server"] = snapshot.server.model_dump(mode="json")
             facts["observed_at"] = snapshot.observed_at.isoformat()
         # The VM has no DNS credentials. Retain dated observations for exact hosts.

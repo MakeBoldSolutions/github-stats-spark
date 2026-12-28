@@ -13,7 +13,7 @@ flake8>=6.1.0
 flake8-docstrings>=1.7.0
 
 # Type checking
-mypy>=2.1.0
+mypy>=2.5.0
 
 # Security scanning
 pip-audit>=2.9.0

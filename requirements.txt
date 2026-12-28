@@ -14,7 +14,7 @@ svgwrite>=1.4.3,<2.0.0
 requests>=2.34.2,<3.0.0
 # Website checks use urllib3 directly (connection pinned to the checked
 # address) with certifi's CA bundle; both also come with requests.
-urllib3>=2.0.0,<3.0.0
+urllib3>=2.8.1,<3.0.0
 certifi>=2026.11.20
 
 # HTML parsing for web scraping signals

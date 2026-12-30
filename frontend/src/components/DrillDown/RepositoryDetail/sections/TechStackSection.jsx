@@ -69,11 +69,15 @@ function TechStackSection({
                             : styles.scoreBarError
                       }`}
                       style={{
-                        width: `${repository.tech_stack.currency_score}%`,
+                        width: `${repository.tech_stack.currency_score ?? 0}%`,
                       }}
                     />
                   </div>
-                  <span>{repository.tech_stack.currency_score}/100</span>
+                  <span>
+                    {repository.tech_stack.currency_score == null
+                      ? "Unknown"
+                      : `${repository.tech_stack.currency_score}/100`}
+                  </span>
                 </dd>
               </div>
               <div className={styles.detailItem}>

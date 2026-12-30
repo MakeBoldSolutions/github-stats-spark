@@ -172,9 +172,11 @@ function SignalsSection({
           <div className={styles.detailItem}>
             <dt>Workflow Health</dt>
             <dd>
-              {formatNumber(diagnosticsSummary.actions?.failure_count || 0)}
+              {formatNumber(diagnosticsSummary.actions?.failure_count || 0)}{" "}
               failed in{" "}
               {formatNumber(diagnosticsSummary.actions?.recent_runs || 0)} runs
+              {diagnosticsSummary.actions?.default_branch &&
+                ` on ${diagnosticsSummary.actions.default_branch}`}
               {diagnosticsSummary.actions?.last_run_conclusion && (
                 <div className={styles.textMuted}>
                   Last run: {diagnosticsSummary.actions.last_run_conclusion}

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Fix score prompt: each problem appears once with links and package names; it says what was not measured, asks for checks the dashboard cannot make, and offers **Prepare for review** (default) or **Do it all**.
+- Attention formula 2.0: signals that could not be measured are left out instead of counting as good or bad, so scores shift. Withheld security no longer adds to public scores.
+- Dependencies, tests and docs are found in any folder, and workflow failures are counted on the default branch. The next collection reads every repository again once for these.
 - Automatic private inventory: registered VMs report IIS inventory with a revocable, server-scoped credential, and the worker can collect Cloudflare DNS and redirects read-only. Sites shows the freshness of each source.
 - Private web property inventory in the self-hosted Sites section, with reviewed snapshot import, IIS/Cloudflare evidence, repository mappings, lifecycle/next-action editing, managed application links and existing website checks. Imports preserve curation, reject stale observations and keep infrastructure out of public exports.
 

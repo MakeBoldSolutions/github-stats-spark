@@ -786,6 +786,29 @@
   font-weight: 600;
 }
 
+.promptModes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin: 0 0 var(--spacing-md);
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.promptModes legend {
+  margin-bottom: var(--spacing-sm);
+  font-weight: 600;
+}
+
+.promptModes label {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: baseline;
+  cursor: pointer;
+}
+
 .promptText {
   display: block;
   width: 100%;

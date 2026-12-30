@@ -301,8 +301,9 @@ function AttentionView({ repositories, onRepoClick, onToast }) {
             ))}
           </ul>
           <p className={styles.explainerFootnote}>
-            Bars show average component score across the portfolio. Tiers:
-            Healthy, Watch, Elevated, Critical.
+            Bars show average component score across the portfolio. A signal
+            that could not be measured is left out of the score. Tiers: Healthy,
+            Watch, Elevated, Critical.
           </p>
         </aside>
       </div>

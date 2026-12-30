@@ -114,10 +114,18 @@ def test_export_never_carries_alert_counts_and_rescored_attention(tmp_path):
     assert public["security_summary"]["reason"] == "not_published"
     assert "dependabot" not in json.dumps(public["diagnostics_summary"])
     assert public["diagnostics_summary"]["sources"] == ["rest.pulls.list"]
-    # 40*.25 + 10 (not published)*.35 + 0*.25 + 10*.15 = 15.0
-    assert public["attention_score"] == 15.0
+    # Security is withheld, so it is left out: (40*.25 + 0*.25 + 10*.15) / .65
+    assert public["attention_score"] == 17.7
+    assert public["attention_metrics"]["not_measured"] == ["security"]
     assert public["attention_metrics"]["tier"] == "healthy"
     assert public["attention_metrics"]["reasons"] == ["pull_requests"]
+
+
+def test_export_publishes_only_listed_diagnostic_fields():
+    repo = _repo("a")
+    repo["diagnostics_summary"]["actions"] = {"failure_count": 1, "internal": "x"}
+    public = public_repository(repo)
+    assert public["diagnostics_summary"]["actions"] == {"failure_count": 1}
 
 
 def test_export_drops_private_and_unknown_visibility_and_unlisted_fields(tmp_path):

@@ -74,7 +74,7 @@ class TechnologyStack:
     dependencies: List[DependencyInfo] = field(default_factory=list)
     version_info: Dict[str, str] = field(default_factory=dict)
     dependency_file_type: Optional[str] = None
-    currency_score: int = 0
+    currency_score: Optional[int] = None
     outdated_count: int = 0
     total_dependencies: int = 0
     known_versions_count: int = 0
@@ -96,43 +96,15 @@ class TechnologyStack:
         )
         self.currency_score = self._calculate_currency_score()
 
-    def _calculate_currency_score(self) -> int:
-        """Calculate currency score based on dependency status.
+    def _calculate_currency_score(self) -> Optional[int]:
+        """Average credit of the dependencies whose versions were compared.
 
-        Returns:
-            Score from 0-100, where 100 is all dependencies current
+        Current earns 100, a minor update behind 70, a major one 30. Unknown
+        versions are left out; ``None`` means nothing could be compared.
         """
-        if self.total_dependencies == 0:
-            return 100  # No dependencies = perfectly current
-
-        # Count dependencies by status
-        current_count = sum(1 for dep in self.dependencies if dep.status == "current")
-        minor_outdated = sum(
-            1 for dep in self.dependencies if dep.status == "minor_outdated"
-        )
-        major_outdated = sum(
-            1 for dep in self.dependencies if dep.status == "major_outdated"
-        )
-
-        # Weighted scoring:
-        # - Current: 100% credit
-        # - Minor outdated: 70% credit
-        # - Major outdated: 30% credit
-        # - Unknown: 50% credit
-        total_score = (
-            current_count * 100
-            + minor_outdated * 70
-            + major_outdated * 30
-            + (
-                self.total_dependencies
-                - current_count
-                - minor_outdated
-                - major_outdated
-            )
-            * 50
-        )
-
-        return min(100, int(total_score / self.total_dependencies))
+        credit = {"current": 100, "minor_outdated": 70, "major_outdated": 30}
+        scores = [credit[d.status] for d in self.dependencies if d.status in credit]
+        return int(sum(scores) / len(scores)) if scores else None
 
     @property
     def primary_language(self) -> Optional[str]:

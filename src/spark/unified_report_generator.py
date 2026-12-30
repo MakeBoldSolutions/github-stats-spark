@@ -259,12 +259,13 @@ class UnifiedReportGenerator:
 
         # Technology stack currency
         if analysis.tech_stack:
-            tech_score = analysis.tech_stack.currency_score or 0
+            currency = analysis.tech_stack.currency_score
+            tech_score = "unknown" if currency is None else f"✅ {currency}/100"
             dep_total = len(analysis.tech_stack.dependencies)
             dep_outdated = analysis.tech_stack.outdated_count or 0
             dep_current = dep_total - dep_outdated
 
-            lines.append(f"**Technology Stack Currency**: ✅ {tech_score}/100")
+            lines.append(f"**Technology Stack Currency**: {tech_score}")
             lines.append(
                 f"**Dependencies**: {dep_total} total "
                 f"({dep_current} current, {dep_outdated} outdated)"
@@ -294,7 +295,7 @@ class UnifiedReportGenerator:
                 f"Issues open: {issue_total} (stale>90d: {stale_90}) | "
                 f"Dependabot critical/high: {dep_critical}/{dep_high} | "
                 f"Code scanning open: {code_alerts} | "
-                f"Recent workflow failures: {actions_failures}"
+                f"Recent workflow failures on the default branch: {actions_failures}"
             )
             lines.append("")
 

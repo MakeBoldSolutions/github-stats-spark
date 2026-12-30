@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from spark import attention
 from spark.cache import APICache
 from spark.data_freshness import figures_fetched_at
 from spark.calculator import StatsCalculator
@@ -39,7 +40,6 @@ from spark.models import (
     CommitHistory,
     Repository,
 )
-from spark.models.tech_stack import TechnologyStack
 from spark.ranker import RepositoryRanker
 from spark.registry.eligibility import stewarded_repositories
 from spark.summarizer import RepositorySummarizer
@@ -160,172 +160,6 @@ class UnifiedDataGenerator:
                     ] += 1  # approximation: 1 active repo per day with commits
 
         return sorted(weeks.values(), key=lambda w: w["week"])
-
-    @staticmethod
-    def _calculate_staleness_score(days_since_last_push: Optional[int]) -> float:
-        if days_since_last_push is None:
-            return 60.0
-        if days_since_last_push <= 14:
-            return 0.0
-        if days_since_last_push <= 30:
-            return 12.0
-        if days_since_last_push <= 90:
-            return 35.0
-        if days_since_last_push <= 180:
-            return 65.0
-        if days_since_last_push <= 365:
-            return 85.0
-        return 100.0
-
-    @staticmethod
-    def _calculate_pull_request_pressure(repo: Repository) -> Dict[str, Any]:
-        summary = repo.pull_request_summary
-        if summary.availability != "available":
-            return {
-                "score": 0.0,
-                "availability": summary.availability,
-                "reason": summary.reason,
-                "total_open": summary.total_open,
-                "draft_count": summary.draft_count,
-                "review_requested_count": summary.review_requested_count,
-                "oldest_open_age_days": summary.oldest_open_age_days,
-            }
-
-        oldest_open_age_days = summary.oldest_open_age_days or 0
-        score = min(
-            100.0,
-            summary.total_open * 12.0
-            + summary.draft_count * 4.0
-            + summary.review_requested_count * 8.0
-            + min(oldest_open_age_days, 180) * 0.35,
-        )
-        return {
-            "score": round(score, 1),
-            "availability": summary.availability,
-            "reason": summary.reason,
-            "total_open": summary.total_open,
-            "draft_count": summary.draft_count,
-            "review_requested_count": summary.review_requested_count,
-            "oldest_open_age_days": summary.oldest_open_age_days,
-        }
-
-    @staticmethod
-    def _calculate_security_attention(repo: Repository) -> Dict[str, Any]:
-        summary = repo.security_summary
-        alert_counts = summary.active_alert_counts or {}
-        weighted_alerts = (
-            alert_counts.get("critical", 0) * 45
-            + alert_counts.get("high", 0) * 30
-            + alert_counts.get("medium", 0) * 15
-            + alert_counts.get("low", 0) * 8
-        )
-        availability_penalty = 0
-        if summary.availability == "partial":
-            availability_penalty = 10
-        elif summary.availability != "available":
-            availability_penalty = 20
-
-        score = min(100.0, float(weighted_alerts + availability_penalty))
-        return {
-            "score": round(score, 1),
-            "availability": summary.availability,
-            "reason": summary.reason,
-            "overall_state": summary.overall_state,
-            "active_alert_counts": alert_counts,
-        }
-
-    @staticmethod
-    def _calculate_dependency_attention(
-        tech_stack: Optional[TechnologyStack],
-    ) -> Dict[str, Any]:
-        if not tech_stack:
-            return {
-                "score": 0.0,
-                "total_dependencies": 0,
-                "outdated_count": 0,
-                "outdated_percentage": 0.0,
-                "currency_score": 100,
-                "version_coverage_percentage": 100.0,
-                "latest_version_coverage_percentage": 100.0,
-                "unknown_versions_count": 0,
-            }
-
-        unknown_pressure = max(0.0, 100.0 - tech_stack.version_coverage_percentage)
-        currency_pressure = max(0.0, 100.0 - float(tech_stack.currency_score))
-        score = min(
-            100.0,
-            currency_pressure * 0.65 + unknown_pressure * 0.35,
-        )
-        return {
-            "score": round(score, 1),
-            "total_dependencies": tech_stack.total_dependencies,
-            "outdated_count": tech_stack.outdated_count,
-            "outdated_percentage": tech_stack.outdated_percentage,
-            "currency_score": tech_stack.currency_score,
-            "version_coverage_percentage": tech_stack.version_coverage_percentage,
-            "latest_version_coverage_percentage": tech_stack.latest_version_coverage_percentage,
-            "unknown_versions_count": tech_stack.unknown_versions_count,
-        }
-
-    def _build_attention_metrics(
-        self,
-        repo: Repository,
-        tech_stack: Optional[TechnologyStack],
-        recent_commits_90d: int,
-    ) -> Dict[str, Any]:
-        pull_requests = self._calculate_pull_request_pressure(repo)
-        security = self._calculate_security_attention(repo)
-        dependency_health = self._calculate_dependency_attention(tech_stack)
-        staleness_score = self._calculate_staleness_score(repo.days_since_last_push)
-        if repo.open_issues > 0 and recent_commits_90d == 0:
-            staleness_score = min(100.0, staleness_score + 10.0)
-
-        components = {
-            "pull_requests": pull_requests,
-            "security": security,
-            "staleness": {
-                "score": round(staleness_score, 1),
-                "days_since_last_push": repo.days_since_last_push,
-                "recent_commits_90d": recent_commits_90d,
-                "open_issues": repo.open_issues,
-            },
-            "dependencies": dependency_health,
-        }
-
-        score = round(
-            pull_requests["score"] * 0.25
-            + security["score"] * 0.35
-            + staleness_score * 0.25
-            + dependency_health["score"] * 0.15,
-            1,
-        )
-
-        if score >= 70:
-            tier = "critical"
-        elif score >= 45:
-            tier = "elevated"
-        elif score >= 20:
-            tier = "watch"
-        else:
-            tier = "healthy"
-
-        reasons = []
-        if security["score"] >= 20:
-            reasons.append("security")
-        if pull_requests["score"] >= 20:
-            reasons.append("pull_requests")
-        if staleness_score >= 35:
-            reasons.append("staleness")
-        if dependency_health["score"] >= 20:
-            reasons.append("dependencies")
-
-        return {
-            "score": score,
-            "tier": tier,
-            "needs_attention": score >= 20,
-            "reasons": reasons,
-            "components": components,
-        }
 
     def generate(self, single_repository: Optional[str] = None) -> Dict[str, Any]:
         """Generate unified data using clean 4-phase architecture.
@@ -625,6 +459,9 @@ class UnifiedDataGenerator:
                         repo_data["security_summary"] = security_summary
                     if diagnostics_summary:
                         repo_data["diagnostics_summary"] = diagnostics_summary
+                        issues = diagnostics_summary.get("issues") or {}
+                        if issues.get("availability") == "available":
+                            repo_data["open_issues"] = issues.get("total_open", 0)
 
                 if "pull_request_summary" not in repo_data:
                     logger.debug(
@@ -816,7 +653,7 @@ class UnifiedDataGenerator:
                         languages=repo.language_stats or {},
                     )
 
-            attention_metrics = self._build_attention_metrics(
+            attention_metrics = attention.build_metrics(
                 repo,
                 tech_stack,
                 commit_history.recent_90d if commit_history else 0,
@@ -877,6 +714,7 @@ class UnifiedDataGenerator:
                 "stars": repo.stars,
                 "forks": repo.forks,
                 "watchers": repo.watchers,
+                "open_issues": attention.open_issue_count(repo),
                 "language": repo.primary_language,
                 "language_stats": repo.language_stats,
                 "languages": repo.language_stats,
@@ -928,13 +766,7 @@ class UnifiedDataGenerator:
             }
             unified_repos.append(repo_dict)
 
-        attention_sorted = sorted(
-            unified_repos,
-            key=lambda item: item.get("attention_score", 0),
-            reverse=True,
-        )
-        for attention_rank, repo_dict in enumerate(attention_sorted, 1):
-            repo_dict["attention_rank"] = attention_rank
+        attention.worst_first(unified_repos)
 
         # Build activity_calendar: aggregate daily_commits across all repos
         # Primary source: daily_commits captured from commit_counts cache during the assembly loop above
@@ -980,7 +812,7 @@ class UnifiedDataGenerator:
                 "dependency_version_coverage",
                 "activity_calendar",
             ],
-            "attention_formula_version": "1.0",
+            "attention_formula_version": attention.FORMULA_VERSION,
         }
 
         return {"profile": profile, "repositories": unified_repos, "metadata": metadata}

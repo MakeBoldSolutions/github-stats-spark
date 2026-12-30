@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from spark import attention
+
 SCHEMA_VERSION = 1
 
 # Repository fields published as they are (no security content inside).
@@ -42,6 +44,7 @@ REPOSITORY_FIELDS = frozenset(
         "stars",
         "forks",
         "watchers",
+        "open_issues",
         "language",
         "languages",
         "language_stats",
@@ -114,14 +117,38 @@ SVG_SUFFIX = ".svg"
 SCREENSHOT_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 NOT_PUBLISHED = "not_published"
-# The same weights and penalty as the collector (unified_data_generator).
-_WEIGHTS = {
-    "pull_requests": 0.25,
-    "security": 0.35,
-    "staleness": 0.25,
-    "dependencies": 0.15,
+# Everything here is already visible to anyone on the public repository's page.
+_DIAGNOSTIC_FIELDS = {
+    "pull_requests": (
+        "availability",
+        "reason",
+        "total_open",
+        "oldest_open_age_days",
+        "items",
+    ),
+    "issues": (
+        "availability",
+        "reason",
+        "total_open",
+        "oldest_open_age_days",
+        "stale_over_30d",
+        "stale_over_90d",
+        "items",
+    ),
+    "actions": (
+        "availability",
+        "reason",
+        "default_branch",
+        "recent_runs",
+        "success_count",
+        "failure_count",
+        "last_run_status",
+        "last_run_conclusion",
+        "last_run_age_days",
+        "failing_workflows",
+        "other_branches",
+    ),
 }
-_SECURITY_NOT_PUBLISHED_SCORE = 10.0  # the collector's "partial" penalty
 _ZERO_ALERTS = {"total_open": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
 
 
@@ -203,11 +230,7 @@ def _public_payload(payload: Dict[str, Any], dropped: set) -> tuple:
             continue
         repositories.append(public_repository(repo, dropped))
 
-    for rank, repo in enumerate(
-        sorted(repositories, key=lambda r: r.get("attention_score", 0), reverse=True),
-        1,
-    ):
-        repo["attention_rank"] = rank
+    attention.worst_first(repositories)
 
     profile = _pick(payload.get("profile") or {}, PROFILE_FIELDS, dropped, "profile")
     if "total_repositories" in profile:
@@ -268,11 +291,11 @@ def _security_summary() -> Dict[str, Any]:
 def _diagnostics(summary: Any) -> Optional[Dict[str, Any]]:
     if not isinstance(summary, dict):
         return None
-    public = {
-        key: summary[key]
-        for key in ("availability", "reason", "pull_requests", "issues", "actions")
-        if key in summary
-    }
+    public = {key: summary[key] for key in ("availability", "reason") if key in summary}
+    for section, fields in _DIAGNOSTIC_FIELDS.items():
+        value = summary.get(section)
+        if isinstance(value, dict):
+            public[section] = {key: value[key] for key in fields if key in value}
     public["security"] = {"availability": "partial", "reason": NOT_PUBLISHED}
     public["sources"] = [
         s
@@ -289,40 +312,13 @@ def _attention(metrics: Any) -> Optional[Dict[str, Any]]:
         return None
     components = dict(metrics.get("components") or {})
     components["security"] = {
-        "score": _SECURITY_NOT_PUBLISHED_SCORE,
+        "score": None,  # withheld, so left out of the score
         "availability": "partial",
         "reason": NOT_PUBLISHED,
         "overall_state": "unknown",
         "active_alert_counts": dict(_ZERO_ALERTS),
     }
-
-    def part(name: str) -> float:
-        value = (components.get(name) or {}).get("score", 0.0)
-        return float(value or 0.0)
-
-    score = round(sum(part(name) * weight for name, weight in _WEIGHTS.items()), 1)
-    if score >= 70:
-        tier = "critical"
-    elif score >= 45:
-        tier = "elevated"
-    elif score >= 20:
-        tier = "watch"
-    else:
-        tier = "healthy"
-    reasons = []
-    if part("pull_requests") >= 20:
-        reasons.append("pull_requests")
-    if part("staleness") >= 35:
-        reasons.append("staleness")
-    if part("dependencies") >= 20:
-        reasons.append("dependencies")
-    return {
-        "score": score,
-        "tier": tier,
-        "needs_attention": score >= 20,
-        "reasons": reasons,
-        "components": components,
-    }
+    return attention.combine(components)
 
 
 def _screenshots_used(repositories: List[Dict[str, Any]]) -> set:

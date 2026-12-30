@@ -275,10 +275,12 @@ class ReportGenerator:
         lines = []
 
         # Currency indicator
-        currency_emoji = self._get_currency_emoji(tech_stack.currency_score)
-        lines.append(
-            f"**Technology Stack Currency**: {currency_emoji} {tech_stack.currency_score}/100"
-        )
+        currency = tech_stack.currency_score
+        if currency is None:
+            lines.append("**Technology Stack Currency**: unknown")
+        else:
+            emoji = self._get_currency_emoji(currency)
+            lines.append(f"**Technology Stack Currency**: {emoji} {currency}/100")
 
         # Dependency summary
         current_count = tech_stack.total_dependencies - tech_stack.outdated_count

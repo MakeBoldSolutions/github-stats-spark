@@ -111,7 +111,7 @@ if (!Array.isArray(data.repositories)) {
     "schema_version": "2.3.0",
     "generator": "unified_data_generator",
     "schema_features": ["attention_metrics", "dependency_version_coverage", "activity_calendar", "bus_factor"],
-    "attention_formula_version": "1.0"
+    "attention_formula_version": "2.0"
   }
 }
 ```
@@ -1044,6 +1044,11 @@ const summary = useMemo(() => {
 | Pull Requests | 25% | Backlog count, age, review load |
 | Staleness | 25% | Days since last push |
 | Dependencies | 15% | Outdated packages, version coverage gaps |
+
+Formula 2.0: a component that could not be measured has a `null` score and is listed in
+`attention_metrics.not_measured`. It is left out and the other weights are scaled up, so missing
+data neither raises nor lowers the score. The public export withholds security, so its scores
+always leave security out. The code is `src/spark/attention.py`, shared by the collector and the export.
 
 ### Feature Gating
 

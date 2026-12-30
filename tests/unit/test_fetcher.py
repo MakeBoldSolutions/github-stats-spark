@@ -181,6 +181,9 @@ def test_fetch_diagnostics_summary_partial(fetcher, monkeypatch):
         "/repos/markhazleton/github-stats-spark/code-scanning/alerts": FakeResponse(
             404, {"message": "not found"}
         ),
+        "/repos/markhazleton/github-stats-spark": FakeResponse(
+            200, {"default_branch": "main"}
+        ),
         "/repos/markhazleton/github-stats-spark/actions/runs": FakeResponse(
             200,
             {
@@ -188,6 +191,7 @@ def test_fetch_diagnostics_summary_partial(fetcher, monkeypatch):
                     {
                         "status": "completed",
                         "conclusion": "failure",
+                        "head_branch": "main",
                         "created_at": recent,
                     },
                     {
@@ -216,6 +220,7 @@ def test_fetch_diagnostics_summary_partial(fetcher, monkeypatch):
     assert summary["issues"]["stale_over_30d"] == 1
     assert summary["security"]["dependabot"]["high"] == 1
     assert summary["actions"]["failure_count"] == 1
+    assert summary["actions"]["other_branches"]["recent_runs"] == 1
 
 
 def test_fetch_repositories_excludes_private(fetcher, monkeypatch):

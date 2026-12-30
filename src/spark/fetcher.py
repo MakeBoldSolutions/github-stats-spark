@@ -18,6 +18,7 @@ import requests
 from github import Auth, Github, GithubException
 from github.Repository import Repository
 
+from spark import diagnostics
 from spark.cache import APICache
 from spark.cache_status import CacheStatusTracker
 from spark.logger import get_logger
@@ -1167,22 +1168,7 @@ class GitHubFetcher:
             if response.status_code < 400:
                 any_success = True
                 sources.append("rest.pulls.list")
-                payload = response.json() or []
-                oldest_open = None
-                pr_summary["availability"] = "available"
-                pr_summary["reason"] = "none"
-                if isinstance(payload, list):
-                    pr_summary["total_open"] = len(payload)
-                    for pr in payload:
-                        created_at = self._parse_iso_datetime(pr.get("created_at"))
-                        if created_at and (
-                            oldest_open is None or created_at < oldest_open
-                        ):
-                            oldest_open = created_at
-                if oldest_open is not None:
-                    pr_summary["oldest_open_age_days"] = max(
-                        0, (datetime.now(timezone.utc) - oldest_open).days
-                    )
+                pr_summary = diagnostics.summarize_pull_requests(response.json())
             else:
                 mark_failure(response.status_code)
                 pr_summary["reason"] = self._map_failure_reason(response.status_code)
@@ -1202,36 +1188,7 @@ class GitHubFetcher:
             if response.status_code < 400:
                 any_success = True
                 sources.append("rest.issues.list")
-                payload = response.json() or []
-                oldest_open = None
-                stale_30 = 0
-                stale_90 = 0
-                issues_summary["availability"] = "available"
-                issues_summary["reason"] = "none"
-                if isinstance(payload, list):
-                    for issue in payload:
-                        # GitHub issues endpoint includes PRs; exclude those for issue hygiene.
-                        if "pull_request" in issue:
-                            continue
-                        issues_summary["total_open"] += 1
-                        created_at = self._parse_iso_datetime(issue.get("created_at"))
-                        if created_at is None:
-                            continue
-                        age_days = max(
-                            0, (datetime.now(timezone.utc) - created_at).days
-                        )
-                        if oldest_open is None or created_at < oldest_open:
-                            oldest_open = created_at
-                        if age_days >= 30:
-                            stale_30 += 1
-                        if age_days >= 90:
-                            stale_90 += 1
-                issues_summary["stale_over_30d"] = stale_30
-                issues_summary["stale_over_90d"] = stale_90
-                if oldest_open is not None:
-                    issues_summary["oldest_open_age_days"] = max(
-                        0, (datetime.now(timezone.utc) - oldest_open).days
-                    )
+                issues_summary = diagnostics.summarize_issues(response.json())
             else:
                 mark_failure(response.status_code)
                 issues_summary["reason"] = self._map_failure_reason(
@@ -1314,44 +1271,20 @@ class GitHubFetcher:
 
         # Actions diagnostics.
         try:
-            response = self._rest_get(
-                f"/repos/{username}/{repo_name}/actions/runs",
-                params={"per_page": 20},
-                include_version=True,
-            )
+            response = self._rest_get(f"/repos/{username}/{repo_name}")
+            default_branch = None
+            if response.status_code < 400:
+                default_branch = (response.json() or {}).get("default_branch")
+                response = self._rest_get(
+                    f"/repos/{username}/{repo_name}/actions/runs",
+                    params={"per_page": 100},
+                    include_version=True,
+                )
             if response.status_code < 400:
                 any_success = True
                 sources.append("rest.actions.runs")
-                payload = response.json() or {}
-                runs = payload.get("workflow_runs") if isinstance(payload, dict) else []
-                if not isinstance(runs, list):
-                    runs = []
-
-                actions_summary["availability"] = "available"
-                actions_summary["reason"] = "none"
-                actions_summary["recent_runs"] = len(runs)
-                for run in runs:
-                    conclusion = (run.get("conclusion") or "").lower()
-                    if conclusion == "success":
-                        actions_summary["success_count"] += 1
-                    elif conclusion in {
-                        "failure",
-                        "timed_out",
-                        "cancelled",
-                        "action_required",
-                        "startup_failure",
-                    }:
-                        actions_summary["failure_count"] += 1
-
-                if runs:
-                    latest = runs[0]
-                    actions_summary["last_run_status"] = latest.get("status")
-                    actions_summary["last_run_conclusion"] = latest.get("conclusion")
-                    created_at = self._parse_iso_datetime(latest.get("created_at"))
-                    if created_at:
-                        actions_summary["last_run_age_days"] = max(
-                            0, (datetime.now(timezone.utc) - created_at).days
-                        )
+                runs = (response.json() or {}).get("workflow_runs")
+                actions_summary = diagnostics.summarize_runs(runs, default_branch)
             else:
                 mark_failure(response.status_code)
                 actions_summary["reason"] = self._map_failure_reason(

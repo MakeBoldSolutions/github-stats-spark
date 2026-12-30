@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from typing import TypedDict, Dict, List, Optional, Tuple
 
 import requests
+from github import GithubException
 from packaging.version import InvalidVersion, Version
 
+from . import manifests
 from .parser import DependencyParser, Dependency
 
 
@@ -71,7 +73,7 @@ class RepositoryDependencyAnalyzer:
         )
         return {
             "enabled": lookup.get("enabled", True),
-            "max_dependencies": int(lookup.get("max_dependencies", 25)),
+            "max_dependencies": int(lookup.get("max_dependencies", 100)),
             "timeout_seconds": float(lookup.get("timeout_seconds", 2.0)),
             "supported_ecosystems": set(supported),
         }
@@ -145,8 +147,10 @@ class RepositoryDependencyAnalyzer:
                 response.raise_for_status()
                 payload = response.json()
                 versions = payload.get("versions") or []
+                # Oldest first, previews included: prefer the last real release.
+                releases = [v for v in versions if "-" not in v] or versions
                 result = (
-                    versions[-1] if versions else None,
+                    releases[-1] if releases else None,
                     "resolved" if versions else "not_found",
                     "nuget",
                 )
@@ -252,29 +256,38 @@ class RepositoryDependencyAnalyzer:
         settings = self._version_lookup_settings()
         parsed_dependencies: List[Tuple[str, Dependency]] = []
 
-        # Parse all dependency files
+        # .NET repositories can keep every package version in one shared file.
+        central: Dict[str, str] = {}
+        for filename, content in dependency_files.items():
+            if filename.endswith("Directory.Packages.props"):
+                central.update(self.parser.parse_central_versions(content))
+
+        # Parse all dependency files; several projects often share a package.
+        seen: set[Tuple[str, str, str]] = set()
         for filename, content in dependency_files.items():
             deps = self.parser.parse_file(filename, content)
-            parsed_dependencies.extend((filename, dep) for dep in deps)
             ecosystems.update(dep.ecosystem for dep in deps)
+            for dep in deps:
+                if dep.ecosystem == "nuget" and dep.version_constraint == "latest":
+                    dep.version_constraint = central.get(dep.name.lower(), "latest")
+                key = (dep.ecosystem, dep.name.lower(), dep.version_constraint)
+                if key not in seen:
+                    seen.add(key)
+                    parsed_dependencies.append((filename, dep))
 
         if not parsed_dependencies:
             return RepositoryDependencyReport(
                 total_dependencies=0, ecosystems=[], details=[]
             )
 
-        lookup_enabled = (
-            bool(settings["enabled"])
-            and len(parsed_dependencies) <= settings["max_dependencies"]
-        )
-
         # Convert to status objects
         statuses = []
-        for source_file, dep in parsed_dependencies:
+        for position, (source_file, dep) in enumerate(parsed_dependencies):
             status = self._build_dependency_status(
                 dep,
                 source_file=source_file,
-                lookup_enabled=lookup_enabled,
+                lookup_enabled=settings["enabled"]
+                and position < settings["max_dependencies"],
                 settings=settings,
             )
             statuses.append(status)
@@ -362,48 +375,14 @@ class RepositoryDependencyAnalyzer:
         Returns:
             TechnologyStack object with dependency analysis, or None if no dependencies
         """
-
-        # Known dependency files to check
-        dependency_files_to_check = [
-            "package.json",  # NPM
-            "requirements.txt",  # PyPI
-            "pyproject.toml",  # PyPI (modern)
-            "Gemfile",  # RubyGems
-            "go.mod",  # Go
-            "pom.xml",  # Maven
-        ]
-
-        dependency_files = {}
-
-        # Try to fetch each dependency file
-        for filename in dependency_files_to_check:
-            try:
-                file_content = github_repo.get_contents(filename)
-                if file_content and hasattr(file_content, "decoded_content"):
-                    content = file_content.decoded_content.decode("utf-8")
-                    dependency_files[filename] = content
-                    self.logger.debug(f"Found dependency file: {filename}")
-            except Exception as e:
-                # File doesn't exist or error fetching, skip
-                self.logger.debug(f"Skipping {filename}: {e}")
-                continue
-
-        # Look for .csproj files (can be anywhere in root directory)
         try:
-            contents = github_repo.get_contents("")
-            for item in contents:
-                if item.name.endswith(".csproj") and item.type == "file":
-                    try:
-                        file_content = github_repo.get_contents(item.name)
-                        if file_content and hasattr(file_content, "decoded_content"):
-                            content = file_content.decoded_content.decode("utf-8")
-                            dependency_files[item.name] = content
-                            self.logger.debug(f"Found .NET project file: {item.name}")
-                            break  # Only process first .csproj found
-                    except Exception as e:
-                        self.logger.debug(f"Error reading {item.name}: {e}")
-        except Exception as e:
-            self.logger.debug(f"Error listing repository contents: {e}")
+            paths = manifests.read_paths(github_repo)
+            dependency_files = manifests.read_manifests(github_repo, paths)
+        except GithubException as error:
+            self.logger.warning(
+                f"Could not read the manifests of {github_repo.name}: {error}"
+            )
+            return None
 
         if not dependency_files:
             self.logger.debug(f"No dependency files found in {github_repo.name}")

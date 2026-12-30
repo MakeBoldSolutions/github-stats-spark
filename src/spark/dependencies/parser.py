@@ -12,7 +12,7 @@ Supports parsing:
 import json
 import re
 import xml.etree.ElementTree as ET
-from typing import List
+from typing import Dict, List
 from pathlib import Path
 import logging
 
@@ -59,8 +59,11 @@ class DependencyParser:
         """
         filename = Path(file_path).name
 
-        # Check for .csproj files (any name ending with .csproj)
-        if filename.endswith(".csproj"):
+        if filename == "Directory.Packages.props":
+            return []  # versions only; see parse_central_versions
+
+        # Project files, and the settings file that every project inherits
+        if filename.endswith(".csproj") or filename == "Directory.Build.props":
             try:
                 return self._parse_csproj(content)
             except Exception as e:
@@ -89,6 +92,19 @@ class DependencyParser:
             return []
 
         return []
+
+    def parse_central_versions(self, content: str) -> Dict[str, str]:
+        """Package versions by lower-case name from Directory.Packages.props."""
+        try:
+            root = ET.fromstring(content)
+        except ET.ParseError as error:
+            self.logger.warning(f"Invalid Directory.Packages.props: {error}")
+            return {}
+        return {
+            item.get("Include", "").lower(): item.get("Version", "")
+            for item in root.findall(".//PackageVersion")
+            if item.get("Include") and item.get("Version")
+        }
 
     def _parse_package_json(self, content: str) -> List[Dependency]:
         """Parse NPM package.json file."""

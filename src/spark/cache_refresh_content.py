@@ -1,11 +1,12 @@
 """Refresh of repository content: languages, README, quality indicators and dependency files."""
 
 from datetime import datetime
-from typing import Dict
+
 
 from github import GithubException
 
 from spark.cache_refresh_base import RefreshBase, RefreshResult
+from spark.dependencies import manifests
 from spark.time_utils import sanitize_timestamp_for_filename
 
 
@@ -136,31 +137,12 @@ class ContentRefresher(RefreshBase):
             except GithubException:
                 pass
 
-            has_tests = False
-            has_docs = False
-            test_dirs = {"test", "tests", "spec", "specs", "__tests__"}
-            doc_dirs = {"docs", "doc", "documentation"}
-            doc_files = {"contributing.md", "changelog.md"}
-
-            try:
-                contents = repo.get_contents("")
-                for item in contents:
-                    name_lower = item.name.lower()
-                    if item.type == "dir":
-                        if name_lower in test_dirs:
-                            has_tests = True
-                        if name_lower in doc_dirs:
-                            has_docs = True
-                    elif item.type == "file" and name_lower in doc_files:
-                        has_docs = True
-            except GithubException:
-                pass
-
+            paths = manifests.read_paths(repo)
             quality_data = {
                 "has_license": has_license,
                 "has_ci_cd": has_ci_cd,
-                "has_tests": has_tests,
-                "has_docs": has_docs,
+                "has_tests": manifests.has_tests(paths),
+                "has_docs": manifests.has_docs(paths),
             }
             metadata = {
                 "repository": {"owner": username, "name": repo_name},
@@ -202,42 +184,11 @@ class ContentRefresher(RefreshBase):
                 repo_name=repo_name, category=category, was_cached=True, refreshed=False
             )
 
-        dependency_files: Dict[str, str] = {}
-        target_files = [
-            "package.json",
-            "requirements.txt",
-            "pyproject.toml",
-            "Gemfile",
-            "go.mod",
-            "pom.xml",
-            "*.csproj",
-            "Cargo.toml",
-            "composer.json",
-        ]
-
         try:
             repo = self._get_repo(username, repo_name)
-            for filename in target_files:
-                try:
-                    if "*" in filename:
-                        contents = repo.get_contents("")
-                        pattern = filename.replace("*", "")
-                        for item in contents:
-                            if item.name.endswith(pattern):
-                                dependency_files[item.name] = (
-                                    item.decoded_content.decode("utf-8")
-                                )
-                    else:
-                        file_content = repo.get_contents(filename)
-                        dependency_files[filename] = (
-                            file_content.decoded_content.decode("utf-8")
-                        )
-                except GithubException as error:
-                    if getattr(error, "status", None) == 404:
-                        continue
-                    raise
-                except Exception:
-                    continue
+            dependency_files = manifests.read_manifests(
+                repo, manifests.read_paths(repo)
+            )
 
             metadata = {
                 "repository": {"owner": username, "name": repo_name},

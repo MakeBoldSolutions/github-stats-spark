@@ -22,6 +22,15 @@ from typing import Any, Optional, Dict, List
 
 from spark.config import SparkConfig
 
+# Categories whose collector now reads more than it used to. The new name makes
+# older entries count as missing, so each repository is read again once, and
+# nothing else in the cache (such as paid AI summaries) is touched.
+_STORED_AS = {
+    "quality_indicators": "quality_indicators_v2",
+    "dependency_files": "dependency_files_v2",
+    "diagnostics_summary": "diagnostics_summary_v2",
+}
+
 
 class _CacheFileLock:
     """Cross-platform file lock to coordinate cache access."""
@@ -176,6 +185,7 @@ class APICache:
 
     def _get_key_path(self, category: str, owner: str, repo: Optional[str]) -> str:
         """Generate the logical key for manifest lookup."""
+        category = _STORED_AS.get(category, category)
         if repo:
             return f"{owner}/{repo}/{category}"
         return f"{owner}/_global_/{category}"
@@ -184,6 +194,7 @@ class APICache:
         self, category: str, owner: str, repo: Optional[str], week: str
     ) -> Path:
         """Generate the filesystem path."""
+        category = _STORED_AS.get(category, category)
         if repo:
             return self.cache_dir / owner / repo / category / f"{week}.json"
         return self.cache_dir / owner / "_global_" / category / f"{week}.json"

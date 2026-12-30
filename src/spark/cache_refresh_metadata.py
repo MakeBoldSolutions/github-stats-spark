@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Dict, List
 
 from spark.cache_refresh_base import RefreshBase, RefreshResult
+from spark.dependencies import manifests
 from spark.time_utils import sanitize_timestamp_for_filename
 
 
@@ -173,6 +174,43 @@ query RepoMetadata($owner: String!, $name: String!) {
                 "ttl_enforced": False,
             }
 
+            # --- File list: tests, docs and manifests can be in any folder ---
+            paths: List[str] = []
+            dependency_files: Dict[str, str] = {}
+            from_files = {"quality_indicators", "dependency_files"} & set(needed)
+            if from_files:
+                try:
+                    repo_obj = self._get_repo(username, repo_name)
+                    paths = manifests.read_paths(repo_obj)
+                    self._increment_api_calls()
+                    if "dependency_files" in needed:
+                        known = {
+                            filename: (repo_data.get(key) or {}).get("text") or ""
+                            for key, filename in self._DEP_FILE_MAP.items()
+                        }
+                        dependency_files = manifests.read_manifests(
+                            repo_obj, paths, known
+                        )
+                        self._increment_api_calls(
+                            sum(1 for path in dependency_files if not known.get(path))
+                        )
+                except Exception as error:
+                    # Not cached, so the next run tries again.
+                    self.logger.warning(
+                        f"Could not read the files of {repo_name}: {error}"
+                    )
+                    for cat in sorted(from_files):
+                        needed.remove(cat)
+                        results.append(
+                            RefreshResult(
+                                repo_name=repo_name,
+                                category=cat,
+                                was_cached=False,
+                                refreshed=False,
+                                error=str(error),
+                            )
+                        )
+
             # --- Languages ---
             if "languages" in needed:
                 lang_edges = (repo_data.get("languages") or {}).get("edges") or []
@@ -231,34 +269,14 @@ query RepoMetadata($owner: String!, $name: String!) {
                 workflow_tree = repo_data.get("workflowEntries")
                 has_ci_cd = bool(workflow_tree and workflow_tree.get("entries"))
 
-                root_tree = repo_data.get("rootEntries")
-                root_entries = (root_tree.get("entries") or []) if root_tree else []
-
-                test_dirs = {"test", "tests", "spec", "specs", "__tests__"}
-                doc_dirs = {"docs", "doc", "documentation"}
-                doc_files = {"contributing.md", "changelog.md"}
-
-                has_tests = False
-                has_docs = False
-                for entry in root_entries:
-                    name_lower = entry.get("name", "").lower()
-                    entry_type = entry.get("type", "")
-                    if entry_type == "tree":
-                        if name_lower in test_dirs:
-                            has_tests = True
-                        if name_lower in doc_dirs:
-                            has_docs = True
-                    elif entry_type == "blob" and name_lower in doc_files:
-                        has_docs = True
-
                 self.cache.set(
                     "quality_indicators",
                     username,
                     {
                         "has_license": has_license,
                         "has_ci_cd": has_ci_cd,
-                        "has_tests": has_tests,
-                        "has_docs": has_docs,
+                        "has_tests": manifests.has_tests(paths),
+                        "has_docs": manifests.has_docs(paths),
                     },
                     repo=repo_name,
                     week=cache_key,
@@ -275,29 +293,6 @@ query RepoMetadata($owner: String!, $name: String!) {
 
             # --- Dependency Files ---
             if "dependency_files" in needed:
-                dependency_files: Dict[str, str] = {}
-                for gql_key, filename in self._DEP_FILE_MAP.items():
-                    blob = repo_data.get(gql_key)
-                    if blob and blob.get("text"):
-                        dependency_files[filename] = blob["text"]
-
-                # Handle *.csproj: check root tree for .csproj files
-                root_tree = repo_data.get("rootEntries")
-                if root_tree:
-                    for entry in root_tree.get("entries") or []:
-                        if entry.get("type") == "blob" and entry.get(
-                            "name", ""
-                        ).endswith(".csproj"):
-                            try:
-                                repo_obj = self._get_repo(username, repo_name)
-                                self._increment_api_calls()
-                                file_content = repo_obj.get_contents(entry["name"])
-                                dependency_files[entry["name"]] = (
-                                    file_content.decoded_content.decode("utf-8")
-                                )
-                            except Exception:
-                                pass
-
                 self.cache.set(
                     "dependency_files",
                     username,

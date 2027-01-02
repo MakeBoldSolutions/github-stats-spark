@@ -1,0 +1,48 @@
+{
+  "generated_at": "2027-01-02T11:11:03.390920+00:00",
+  "schema_version": 1,
+  "sources": [
+    {
+      "generated_at": "2027-01-02T11:09:29.004601+00:00",
+      "identifier": "Oatville-Community-Church",
+      "repository_count": 1,
+      "slug": "oatville-community-church",
+      "type": "org"
+    },
+    {
+      "generated_at": "2027-01-02T11:09:38.592986+00:00",
+      "identifier": "ShareSmallBiz",
+      "repository_count": 2,
+      "slug": "sharesmallbiz",
+      "type": "org"
+    },
+    {
+      "generated_at": "2027-01-02T11:09:55.707717+00:00",
+      "identifier": "West-Wichita-Rotary-Club",
+      "repository_count": 3,
+      "slug": "west-wichita-rotary-club",
+      "type": "org"
+    },
+    {
+      "generated_at": "2027-01-02T11:10:02.997030+00:00",
+      "identifier": "controlorigins",
+      "repository_count": 2,
+      "slug": "controlorigins",
+      "type": "org"
+    },
+    {
+      "generated_at": "2027-01-02T11:10:57.444714+00:00",
+      "identifier": "MakeBoldSolutions",
+      "repository_count": 19,
+      "slug": "makeboldsolutions",
+      "type": "user"
+    },
+    {
+      "generated_at": "2027-01-02T11:11:02.067165+00:00",
+      "identifier": "markhazleton",
+      "repository_count": 3,
+      "slug": "markhazleton",
+      "type": "user"
+    }
+  ]
+}

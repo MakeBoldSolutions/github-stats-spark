@@ -1,0 +1,1545 @@
+{
+  "metadata": {
+    "attention_formula_version": "2.0",
+    "generated_at": "2027-01-02T11:09:38.592986+00:00",
+    "generator": "unified_data_generator",
+    "schema_features": [
+      "attention_metrics",
+      "dependency_version_coverage",
+      "activity_calendar"
+    ],
+    "schema_version": "2.3.0"
+  },
+  "profile": {
+    "activity_calendar": {
+      "2026-03-09": 4,
+      "2026-03-11": 4,
+      "2026-12-14": 8,
+      "2026-12-15": 1,
+      "2026-12-16": 2,
+      "2026-12-18": 1,
+      "2026-12-28": 7,
+      "2026-12-29": 22,
+      "2026-12-30": 13
+    },
+    "total_commits": 62,
+    "total_forks": 0,
+    "total_repositories": 2,
+    "total_stars": 0,
+    "username": "ShareSmallBiz",
+    "weekly_activity": [
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 29",
+        "week": "2026-W01"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 5",
+        "week": "2026-W02"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 12",
+        "week": "2026-W03"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 19",
+        "week": "2026-W04"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jan 26",
+        "week": "2026-W05"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 2",
+        "week": "2026-W06"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 9",
+        "week": "2026-W07"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 16",
+        "week": "2026-W08"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Feb 23",
+        "week": "2026-W09"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 2",
+        "week": "2026-W10"
+      },
+      {
+        "active_repos": 2,
+        "commits": 8,
+        "label": "Mar 9",
+        "week": "2026-W11"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 16",
+        "week": "2026-W12"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 23",
+        "week": "2026-W13"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Mar 30",
+        "week": "2026-W14"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 6",
+        "week": "2026-W15"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 13",
+        "week": "2026-W16"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 20",
+        "week": "2026-W17"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Apr 27",
+        "week": "2026-W18"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 4",
+        "week": "2026-W19"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 11",
+        "week": "2026-W20"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 18",
+        "week": "2026-W21"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "May 25",
+        "week": "2026-W22"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 1",
+        "week": "2026-W23"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 8",
+        "week": "2026-W24"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 15",
+        "week": "2026-W25"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 22",
+        "week": "2026-W26"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jun 29",
+        "week": "2026-W27"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 6",
+        "week": "2026-W28"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 13",
+        "week": "2026-W29"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 20",
+        "week": "2026-W30"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Jul 27",
+        "week": "2026-W31"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 3",
+        "week": "2026-W32"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 10",
+        "week": "2026-W33"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 17",
+        "week": "2026-W34"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 24",
+        "week": "2026-W35"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Aug 31",
+        "week": "2026-W36"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 7",
+        "week": "2026-W37"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 14",
+        "week": "2026-W38"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 21",
+        "week": "2026-W39"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Sep 28",
+        "week": "2026-W40"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 5",
+        "week": "2026-W41"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 12",
+        "week": "2026-W42"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 19",
+        "week": "2026-W43"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Oct 26",
+        "week": "2026-W44"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 2",
+        "week": "2026-W45"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 9",
+        "week": "2026-W46"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 16",
+        "week": "2026-W47"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 23",
+        "week": "2026-W48"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Nov 30",
+        "week": "2026-W49"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 7",
+        "week": "2026-W50"
+      },
+      {
+        "active_repos": 4,
+        "commits": 12,
+        "label": "Dec 14",
+        "week": "2026-W51"
+      },
+      {
+        "active_repos": 0,
+        "commits": 0,
+        "label": "Dec 21",
+        "week": "2026-W52"
+      },
+      {
+        "active_repos": 3,
+        "commits": 42,
+        "label": "Dec 28",
+        "week": "2026-W53"
+      }
+    ]
+  },
+  "repositories": [
+    {
+      "age_days": 708,
+      "ai_summary": null,
+      "attention_metrics": {
+        "components": {
+          "dependencies": {
+            "availability": "available",
+            "currency_score": 82,
+            "latest_version_coverage_percentage": 98.2,
+            "outdated_count": 18,
+            "outdated_percentage": 32.1,
+            "reason": "none",
+            "score": 11.7,
+            "total_dependencies": 56,
+            "unknown_versions_count": 0,
+            "version_coverage_percentage": 100.0
+          },
+          "pull_requests": {
+            "availability": "available",
+            "draft_count": 0,
+            "oldest_open_age_days": null,
+            "reason": "none",
+            "review_requested_count": 0,
+            "score": 0.0,
+            "total_open": 0
+          },
+          "security": {
+            "active_alert_counts": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total_open": 0
+            },
+            "availability": "partial",
+            "overall_state": "unknown",
+            "reason": "not_published",
+            "score": null
+          },
+          "staleness": {
+            "days_since_last_push": 2,
+            "open_issues": 0,
+            "recent_commits_90d": 54,
+            "score": 0.0
+          }
+        },
+        "needs_attention": false,
+        "not_measured": [
+          "security"
+        ],
+        "reasons": [],
+        "score": 2.7,
+        "tier": "healthy"
+      },
+      "attention_rank": 2,
+      "attention_score": 2.7,
+      "avg_commit_size": null,
+      "commit_history": {
+        "activity_rate": 0.6,
+        "commit_frequency": 18.0,
+        "consistency_score": 0,
+        "days_since_last_commit": 3,
+        "first_commit_date": "2025-01-23T20:37:35+00:00",
+        "last_commit_date": "2026-12-30T00:00:00+00:00",
+        "patterns": [
+          "highly_active",
+          "recently_updated",
+          "accelerating"
+        ],
+        "recent_180d": 54,
+        "recent_365d": 62,
+        "recent_90d": 54,
+        "repository_name": "ShareSmallBiz.com",
+        "total_commits": 62
+      },
+      "commit_metrics": null,
+      "commit_velocity": 18.0,
+      "composite_score": 69.38,
+      "created_at": "2025-01-23T20:37:35+00:00",
+      "days_since_last_push": 2,
+      "description": "The Website for ShareSmallBiz.com",
+      "diagnostics_summary": {
+        "actions": {
+          "availability": "available",
+          "default_branch": "main",
+          "failing_workflows": [],
+          "failure_count": 0,
+          "last_run_age_days": 0,
+          "last_run_conclusion": "success",
+          "last_run_status": "completed",
+          "other_branches": {
+            "failure_count": 2,
+            "recent_runs": 12
+          },
+          "reason": "none",
+          "recent_runs": 4,
+          "success_count": 4
+        },
+        "availability": "partial",
+        "issues": {
+          "availability": "available",
+          "items": [],
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "stale_over_30d": 0,
+          "stale_over_90d": 0,
+          "total_open": 0
+        },
+        "pull_requests": {
+          "availability": "available",
+          "items": [],
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "total_open": 0
+        },
+        "reason": "permission_denied",
+        "security": {
+          "availability": "partial",
+          "reason": "not_published"
+        },
+        "sources": [
+          "rest.pulls.list",
+          "rest.issues.list",
+          "rest.actions.runs"
+        ]
+      },
+      "figures_fetched_at": "2026-12-30T22:47:13.285764+00:00",
+      "first_commit_date": "2025-01-23T20:37:35+00:00",
+      "forks": 0,
+      "has_ci_cd": true,
+      "has_docs": true,
+      "has_license": true,
+      "has_pages": false,
+      "has_readme": true,
+      "has_tests": true,
+      "homepage": null,
+      "is_archived": false,
+      "is_fork": false,
+      "is_private": false,
+      "language": "C#",
+      "language_count": 8,
+      "language_stats": {},
+      "languages": {},
+      "largest_commit": null,
+      "last_commit_date": "2026-12-30T00:00:00+00:00",
+      "name": "ShareSmallBiz.com",
+      "open_issues": 0,
+      "pages_url": null,
+      "pull_request_summary": {
+        "availability": "available",
+        "draft_count": 0,
+        "has_open_pull_requests": false,
+        "oldest_open_age_days": null,
+        "reason": "none",
+        "review_requested_count": 0,
+        "source": "rest.pulls.list",
+        "total_open": 0
+      },
+      "pushed_at": "2026-12-30T21:17:30+00:00",
+      "rank": 1,
+      "recent_commits_90d": 54,
+      "security_summary": {
+        "active_alert_counts": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "total_open": 0
+        },
+        "availability": "partial",
+        "feature_status": {},
+        "overall_state": "unknown",
+        "reason": "not_published",
+        "sources": []
+      },
+      "size_kb": 33631,
+      "smallest_commit": null,
+      "stars": 0,
+      "summary": {
+        "ai_generated": false,
+        "confidence_score": 60,
+        "generated_at": "2027-01-02T11:09:38.589647",
+        "generation_method": "enhanced-template",
+        "model_used": null,
+        "text": "[![Portal CI](https://github.com/ShareSmallBiz/ShareSmallBiz.com/actions/workflows/portal-ci.yml/badge.svg?branch=main)](https://github.com/ShareSmallBiz/ShareSmallBiz.com/actions/workflows/portal-ci.yml) [![API CI](https://github.com/ShareSmallBiz/ShareSmallBiz.com/actions/workflows/api-ci.yml/badg Built with C#. Actively maintained with regular updates.",
+        "tokens_used": 0
+      },
+      "tech_stack": {
+        "currency_score": 82,
+        "dependencies": [
+          {
+            "current_version": "11.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": null,
+            "latest_version_source": null,
+            "latest_version_status": "not_found",
+            "name": ".NET SDK",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "unknown",
+            "version_requirement": "11.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.AspNetCore.Authentication.JwtBearer",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.AspNetCore.Identity.EntityFrameworkCore",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.AspNetCore.Identity.UI",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.AspNetCore.OpenApi",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.Data.Sqlite",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.EntityFrameworkCore.Design",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.EntityFrameworkCore.Sqlite",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.EntityFrameworkCore.Tools",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "8.26.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "8.26.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.IdentityModel.JsonWebTokens",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "8.26.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "8.26.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "8.26.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.IdentityModel.Protocols",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "8.26.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "8.26.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "8.26.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.IdentityModel.Protocols.OpenIdConnect",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "8.26.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "8.26.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "8.26.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.IdentityModel.Tokens",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "8.26.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "1.10.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "1.10.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "QRCoder",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "1.10.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "3.6.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "3.6.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Scalar.AspNetCore",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "3.6.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Serilog.AspNetCore",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "6.1.2",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "6.1.2",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Serilog.Sinks.Console",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "6.1.2",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "4.159.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "4.159.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "SkiaSharp",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "4.159.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "System.Drawing.Common",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "5.6.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": true,
+            "latest_version": "5.9.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "WebSpark.HttpClientUtility",
+            "source_file": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+            "status": "minor_outdated",
+            "version_requirement": "5.6.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "7.0.1",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "7.3.1",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "@fortawesome/fontawesome-free",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "minor_outdated",
+            "version_requirement": "7.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "10.0.0",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "11.0.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "@microsoft/signalr",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "10.0.0",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "2.11.8",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "2.11.8",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "@popperjs/core",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "2.11.8",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "5.3.8",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "5.3.9",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "bootstrap",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "minor_outdated",
+            "version_requirement": "5.3.8",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "1.13.1",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "1.13.2",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "bootstrap-icons",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "minor_outdated",
+            "version_requirement": "1.13.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "2.3.4",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "3.1.8",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "datatables.net",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "2.3.4",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "2.3.4",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "3.1.8",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "datatables.net-bs5",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "2.3.4",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "2.1.1",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "3.1.3",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "datatables.net-colreorder-bs5",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "2.1.1",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "3.0.6",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "4.1.1",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "datatables.net-responsive-bs5",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "3.0.6",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "3.7.1",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "4.1.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "jquery",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "3.7.1",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "1.21.0",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "1.23.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "jquery-validation",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "minor_outdated",
+            "version_requirement": "1.21.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "4.0.0",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "4.0.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "jquery-validation-unobtrusive",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "4.0.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "1.30.0",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "1.30.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "prismjs",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "1.30.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "2.31.0",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "2.31.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "trumbowyg",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "2.31.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "10.7.1",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "10.7.1",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "autoprefixer",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "10.7.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "3.0.4",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "3.0.4",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "browser-sync",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "3.0.4",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "4.0.3",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "6.0.1",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "chokidar",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "4.0.3",
+            "versions_behind": 2
+          },
+          {
+            "current_version": "9.2.5",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "10.1.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "concurrently",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "9.2.5",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "10.3.0",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "10.3.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "cssnano",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "10.3.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "15.0.19",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "15.0.21",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "glob",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "minor_outdated",
+            "version_requirement": "15.0.19",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "8.5.35",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "8.5.35",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "postcss",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "8.5.35",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "1.92.1",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "2.3.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "sass",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "1.92.1",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "0.10.0",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "0.10.0",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "shelljs",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "0.10.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "3.19.3",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": false,
+            "latest_version": "3.19.3",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "uglify-js",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "current",
+            "version_requirement": "3.19.3",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "2.0.1",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "3.0.8",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "upath",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "2.0.1",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "9.3.4",
+            "current_version_known": true,
+            "ecosystem": "npm",
+            "is_outdated": true,
+            "latest_version": "10.0.3",
+            "latest_version_source": "npm",
+            "latest_version_status": "resolved",
+            "name": "workerpool",
+            "source_file": "ShareSmallBiz.Portal/package.json",
+            "status": "major_outdated",
+            "version_requirement": "9.3.4",
+            "versions_behind": 1
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.EntityFrameworkCore.InMemory",
+            "source_file": "ShareSmallBiz.Tests/ShareSmallBiz.Tests.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "4.21.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "4.21.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Moq",
+            "source_file": "ShareSmallBiz.Tests/ShareSmallBiz.Tests.csproj",
+            "status": "current",
+            "version_requirement": "4.21.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "4.5.3",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "4.5.3",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "MSTest",
+            "source_file": "ShareSmallBiz.Tests/ShareSmallBiz.Tests.csproj",
+            "status": "current",
+            "version_requirement": "4.5.3",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "5.6.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": true,
+            "latest_version": "5.9.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "ApiTestSpark",
+            "source_file": "src/ShareSmallBiz.Api/ShareSmallBiz.Api.csproj",
+            "status": "minor_outdated",
+            "version_requirement": "5.6.0",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.Bcl.Cryptography",
+            "source_file": "src/ShareSmallBiz.Api/ShareSmallBiz.Api.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.Extensions.ApiDescription.Server",
+            "source_file": "src/ShareSmallBiz.Api/ShareSmallBiz.Api.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.Extensions.Identity.Stores",
+            "source_file": "src/ShareSmallBiz.Core/ShareSmallBiz.Core.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.0.1",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.0.1",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.AspNetCore.Mvc.Testing",
+            "source_file": "tests/ShareSmallBiz.Api.IntegrationTests/ShareSmallBiz.Api.IntegrationTests.csproj",
+            "status": "current",
+            "version_requirement": "11.0.1",
+            "versions_behind": 0
+          },
+          {
+            "current_version": "11.1.0",
+            "current_version_known": true,
+            "ecosystem": "nuget",
+            "is_outdated": false,
+            "latest_version": "11.1.0",
+            "latest_version_source": "nuget",
+            "latest_version_status": "resolved",
+            "name": "Microsoft.Extensions.TimeProvider.Testing",
+            "source_file": "tests/ShareSmallBiz.Api.IntegrationTests/ShareSmallBiz.Api.IntegrationTests.csproj",
+            "status": "current",
+            "version_requirement": "11.1.0",
+            "versions_behind": 0
+          }
+        ],
+        "dependency_file_type": "ShareSmallBiz.Portal/ShareSmallBiz.Portal.csproj",
+        "frameworks": [],
+        "known_versions_count": 56,
+        "language_diversity": 0,
+        "languages": {},
+        "latest_version_coverage_percentage": 98.2,
+        "outdated_count": 18,
+        "outdated_percentage": 32.1,
+        "primary_language": null,
+        "repository_name": "ShareSmallBiz.com",
+        "resolved_latest_versions_count": 55,
+        "total_dependencies": 56,
+        "unknown_versions_count": 0,
+        "version_coverage_percentage": 100.0,
+        "version_info": {}
+      },
+      "total_commits": 62,
+      "updated_at": "2026-03-11T19:21:22+00:00",
+      "url": "https://github.com/ShareSmallBiz/ShareSmallBiz.com",
+      "watchers": 0,
+      "website_url": null
+    },
+    {
+      "age_days": 677,
+      "ai_summary": null,
+      "attention_metrics": {
+        "components": {
+          "dependencies": {
+            "availability": "unavailable",
+            "currency_score": null,
+            "latest_version_coverage_percentage": null,
+            "outdated_count": null,
+            "outdated_percentage": null,
+            "reason": "no_dependencies_found",
+            "score": null,
+            "total_dependencies": null,
+            "unknown_versions_count": null,
+            "version_coverage_percentage": null
+          },
+          "pull_requests": {
+            "availability": "available",
+            "draft_count": 0,
+            "oldest_open_age_days": null,
+            "reason": "none",
+            "review_requested_count": 0,
+            "score": 0.0,
+            "total_open": 0
+          },
+          "security": {
+            "active_alert_counts": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total_open": 0
+            },
+            "availability": "partial",
+            "overall_state": "unknown",
+            "reason": "not_published",
+            "score": null
+          },
+          "staleness": {
+            "days_since_last_push": 677,
+            "open_issues": 0,
+            "recent_commits_90d": 0,
+            "score": 100.0
+          }
+        },
+        "needs_attention": true,
+        "not_measured": [
+          "security",
+          "dependencies"
+        ],
+        "reasons": [
+          "staleness"
+        ],
+        "score": 50.0,
+        "tier": "elevated"
+      },
+      "attention_rank": 1,
+      "attention_score": 50.0,
+      "avg_commit_size": null,
+      "commit_history": {
+        "activity_rate": 0.0,
+        "commit_frequency": 0.0,
+        "consistency_score": 0,
+        "days_since_last_commit": null,
+        "first_commit_date": "2025-02-24T03:10:45+00:00",
+        "last_commit_date": null,
+        "patterns": [
+          "stale"
+        ],
+        "recent_180d": 0,
+        "recent_365d": 0,
+        "recent_90d": 0,
+        "repository_name": ".github",
+        "total_commits": 0
+      },
+      "commit_metrics": null,
+      "commit_velocity": 0.0,
+      "composite_score": 0.0,
+      "created_at": "2025-02-24T03:10:45+00:00",
+      "days_since_last_push": 677,
+      "description": null,
+      "diagnostics_summary": {
+        "actions": {
+          "availability": "available",
+          "default_branch": "main",
+          "failing_workflows": [],
+          "failure_count": 0,
+          "last_run_age_days": null,
+          "last_run_conclusion": null,
+          "last_run_status": null,
+          "other_branches": {
+            "failure_count": 0,
+            "recent_runs": 0
+          },
+          "reason": "none",
+          "recent_runs": 0,
+          "success_count": 0
+        },
+        "availability": "partial",
+        "issues": {
+          "availability": "available",
+          "items": [],
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "stale_over_30d": 0,
+          "stale_over_90d": 0,
+          "total_open": 0
+        },
+        "pull_requests": {
+          "availability": "available",
+          "items": [],
+          "oldest_open_age_days": null,
+          "reason": "none",
+          "total_open": 0
+        },
+        "reason": "permission_denied",
+        "security": {
+          "availability": "partial",
+          "reason": "not_published"
+        },
+        "sources": [
+          "rest.pulls.list",
+          "rest.issues.list",
+          "rest.actions.runs"
+        ]
+      },
+      "figures_fetched_at": "2026-11-16T18:11:31.740952+00:00",
+      "first_commit_date": "2025-02-24T03:10:45+00:00",
+      "forks": 0,
+      "has_ci_cd": false,
+      "has_docs": false,
+      "has_license": false,
+      "has_pages": false,
+      "has_readme": true,
+      "has_tests": false,
+      "homepage": null,
+      "is_archived": false,
+      "is_fork": false,
+      "is_private": false,
+      "language": null,
+      "language_count": 0,
+      "language_stats": {},
+      "languages": {},
+      "largest_commit": null,
+      "last_commit_date": "2025-02-24T03:12:07+00:00",
+      "name": ".github",
+      "open_issues": 0,
+      "pages_url": null,
+      "pull_request_summary": {
+        "availability": "available",
+        "draft_count": 0,
+        "has_open_pull_requests": false,
+        "oldest_open_age_days": null,
+        "reason": "none",
+        "review_requested_count": 0,
+        "source": "rest.pulls.list",
+        "total_open": 0
+      },
+      "pushed_at": "2025-02-24T03:12:07+00:00",
+      "rank": 2,
+      "recent_commits_90d": 0,
+      "security_summary": {
+        "active_alert_counts": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 0,
+          "total_open": 0
+        },
+        "availability": "partial",
+        "feature_status": {},
+        "overall_state": "unknown",
+        "reason": "not_published",
+        "sources": []
+      },
+      "size_kb": 3,
+      "smallest_commit": null,
+      "stars": 0,
+      "summary": {
+        "ai_generated": false,
+        "confidence_score": 60,
+        "generated_at": "2027-01-02T11:09:38.590143",
+        "generation_method": "enhanced-template",
+        "model_used": null,
+        "text": "No description available.",
+        "tokens_used": 0
+      },
+      "tech_stack": null,
+      "total_commits": 0,
+      "updated_at": "2025-02-24T03:12:10+00:00",
+      "url": "https://github.com/ShareSmallBiz/.github",
+      "watchers": 0,
+      "website_url": null
+    }
+  ]
+}
